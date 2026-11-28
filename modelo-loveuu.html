@@ -1,0 +1,241 @@
+<title>Modelo de negocio Love uu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: columna de lectura con tablas y tarjetas; calculadora de dos columnas que se apila en móvil */
+:root{
+  --bg:#F5EEEA; --surface:#FFFFFF; --ink:#3B2220; --muted:#7A5A55; --line:#E3D3CC;
+  --brand:#A03A69; --brand-soft:#F7D5DC; --arena:#E6DAD3; --heart:#E8697D;
+  --good:#2F6B4F; --good-soft:#E1EFE7; --bad:#A33A2E; --bad-soft:#F6E0DC;
+  --display:"Fredoka","Nunito","Segoe UI",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1E1412; --surface:#2A1C1A; --ink:#F5EEEA; --muted:#C9B3AD; --line:#3E2D2A;
+  --brand:#E8869A; --brand-soft:#3E2030; --arena:#3A2A26; --heart:#E8697D;
+  --good:#7FC8A2; --good-soft:#1C3328; --bad:#F09A8C; --bad-soft:#3A1F1B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1E1412; --surface:#2A1C1A; --ink:#F5EEEA; --muted:#C9B3AD; --line:#3E2D2A;
+  --brand:#E8869A; --brand-soft:#3E2030; --arena:#3A2A26; --heart:#E8697D;
+  --good:#7FC8A2; --good-soft:#1C3328; --bad:#F09A8C; --bad-soft:#3A1F1B; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:40px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:700}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:600}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.05rem}
+.small{font-size:.88rem;color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.hl{border:2px solid var(--brand)}
+.price{font-family:var(--display);font-weight:700;font-size:2rem;color:var(--brand);line-height:1}
+.tag{align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--brand-soft);color:var(--ink)}
+ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.yes{color:var(--good);font-weight:800}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.calc{grid-template-columns:1fr}}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:460px){.inputs{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.82rem;font-weight:700}
+.field input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-family:var(--body);font-size:1rem;font-variant-numeric:tabular-nums;width:100%}
+.field input:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.out{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:.95rem;border-bottom:1px solid var(--line);padding-bottom:8px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.result{border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.result .big{font-family:var(--display);font-weight:700;font-size:1.8rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.pos{background:var(--good-soft);color:var(--good)}
+.neg{background:var(--bad-soft);color:var(--bad)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.rule{background:var(--arena);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
+footer{font-size:.85rem;color:var(--muted)}
+footer a{color:var(--brand)}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <span class="eyebrow">Love uu · Precios y modelo · versión 1</span>
+    <h1>Gratis lo esencial, Plus para la pareja, créditos para los detalles</h1>
+    <p class="lede">Propuesta de precios para el lanzamiento en Perú, con las referencias que la sostienen y una calculadora para probar escenarios. Todos los precios están por validar con usuarios reales.</p>
+  </header>
+
+  <section>
+    <span class="eyebrow">Referencias</span>
+    <h2>Con qué se va a comparar el precio</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Referencia</th><th>Precio</th><th>Qué nos dice</th></tr></thead>
+      <tbody>
+        <tr><td>Sueldo mínimo en Perú (desde oct. 2026)</td><td class="n">S/ 1,230 al mes</td><td>Un plan de S/ 11.90 es menos del 1 % del sueldo mínimo.</td></tr>
+        <tr><td>Spotify Premium Individual, Perú</td><td class="n">S/ 20.90 al mes</td><td>El techo mental de "una app que pago cada mes".</td></tr>
+        <tr><td>Spotify Premium Duo, Perú</td><td class="n">S/ 26.90 al mes</td><td>Las parejas ya conocen el modelo "un plan para dos".</td></tr>
+        <tr><td>Paired Premium (EE. UU.)</td><td class="n">US$ 79.99 al año por pareja</td><td>El líder global cobra por pareja, no por persona.</td></tr>
+        <tr><td>Conversión típica de apps gratis a pago</td><td class="n">2.1 % a los 35 días</td><td>Mediana global de apps freemium. En Latinoamérica suele ser menor.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Planes</span>
+    <h2>Tres formas de usar Love uu</h2>
+    <div class="grid3">
+      <div class="card">
+        <span class="tag">Gratis</span>
+        <div class="price">S/ 0</div>
+        <ul>
+          <li>Pregunta diaria, rachas y mascota</li>
+          <li>Zumbidos, chat y widgets</li>
+          <li>Recuerdos hasta 1 GB por pareja</li>
+          <li>Ánimo y modo cuidados</li>
+          <li>Despedida y Modo yo guiado</li>
+        </ul>
+        <p class="small">Todo lo que hace que la app valga la pena. Nadie paga por cuidar su relación ni su duelo.</p>
+      </div>
+      <div class="card hl">
+        <span class="tag">Love uu Plus · por pareja</span>
+        <div class="price">S/ 11.90 <span style="font-size:1rem;color:var(--muted)">al mes</span></div>
+        <p style="font-weight:800">o S/ 99.90 al año (ahorran 30 %)</p>
+        <ul>
+          <li>Uno paga, los dos lo disfrutan</li>
+          <li>50 GB para recuerdos</li>
+          <li>Preguntas temáticas sin límite</li>
+          <li>50 créditos de regalo cada mes</li>
+          <li>Accesorios de temporada para la mascota</li>
+          <li>Coach con IA en Modo yo</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">Créditos</span>
+        <div class="price">desde S/ 4.90</div>
+        <ul>
+          <li>100 créditos · S/ 4.90</li>
+          <li>250 créditos · S/ 9.90</li>
+          <li>600 créditos · S/ 19.90</li>
+        </ul>
+        <p class="small">Para gustitos puntuales, sin compromiso mensual. Funciona bien con quien no quiere suscribirse.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Catálogo</span>
+    <h2>Qué se compra con créditos</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Artículo</th><th>Créditos</th><th>Equivale a</th><th>Fase</th></tr></thead>
+      <tbody>
+        <tr><td>Raza nueva (perro sin pelo, callejero, gato negro)</td><td class="n">150</td><td class="n">~S/ 6</td><td>MVP</td></tr>
+        <tr><td>Accesorio para la mascota</td><td class="n">40 a 80</td><td class="n">~S/ 2 a 3</td><td>MVP</td></tr>
+        <tr><td>Camita o casita</td><td class="n">60</td><td class="n">~S/ 2.50</td><td>MVP</td></tr>
+        <tr><td>Zumbido especial (patrón y sonido nuevos)</td><td class="n">20</td><td class="n">~S/ 1</td><td>MVP</td></tr>
+        <tr><td>Paquete de preguntas temáticas</td><td class="n">100</td><td class="n">~S/ 4</td><td>MVP</td></tr>
+        <tr><td>Regalo digital: carta, polaroid o sorpresa con zumbido</td><td class="n">30 a 60</td><td class="n">~S/ 1.50 a 2.50</td><td>Fase 2</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">La equivalencia usa el paquete de 250 créditos. Los créditos comprados en la app no se cambian por vales reales del marketplace, que se pagan aparte con Yape o Mercado Pago.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Reglas</span>
+    <h2>Cómo se cobra sin generar peleas</h2>
+    <div class="rules">
+      <div class="rule"><h3>Uno paga, los dos disfrutan</h3><p class="small" style="color:var(--ink)">La membresía cubre a la pareja vinculada. Cualquiera de los dos puede ser quien paga.</p></div>
+      <div class="rule"><h3>Si se separan</h3><p class="small" style="color:var(--ink)">La suscripción sigue solo para quien paga, que conserva el coach con IA en Modo yo y puede cancelar cuando quiera. Nadie sigue pagando por el otro.</p></div>
+      <div class="rule"><h3>Lo comprado se queda</h3><p class="small" style="color:var(--ink)">Razas y accesorios son de la mascota. Si se separan, cada uno se lleva una copia de su mascota con lo comprado.</p></div>
+      <div class="rule"><h3>Solo mayores de 18</h3><p class="small" style="color:var(--ink)">El público es de 18 a 25 años. Las compras requieren ser mayor de edad.</p></div>
+      <div class="rule"><h3>Pago por la tienda</h3><p class="small" style="color:var(--ink)">Membresía y créditos se cobran por Google Play y App Store. El precio incluye IGV.</p></div>
+      <div class="rule"><h3>Sin anuncios</h3><p class="small" style="color:var(--ink)">Un espacio privado no debería tener publicidad. Lo revisaríamos solo si los números no cierran.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Calculadora</span>
+    <h2>¿Cuántas parejas necesitamos?</h2>
+    <p class="lede">Cambia cualquier número y el resultado se actualiza. Los valores iniciales son supuestos conservadores, no datos reales.</p>
+    <div class="calc">
+      <div class="card">
+        <div class="inputs">
+          <div class="field"><label for="parejas">Parejas activas al mes</label><input id="parejas" type="number" min="0" step="500" value="10000"></div>
+          <div class="field"><label for="conv">% que paga Plus</label><input id="conv" type="number" min="0" max="100" step="0.5" value="3"></div>
+          <div class="field"><label for="precio">Precio Plus al mes (S/)</label><input id="precio" type="number" min="0" step="0.5" value="11.90"></div>
+          <div class="field"><label for="comision">Comisión de la tienda (%)</label><input id="comision" type="number" min="0" max="50" step="1" value="15"></div>
+          <div class="field"><label for="compran">% que compra créditos</label><input id="compran" type="number" min="0" max="100" step="0.5" value="2"></div>
+          <div class="field"><label for="gasto">Gasto en créditos al mes (S/)</label><input id="gasto" type="number" min="0" step="0.5" value="8"></div>
+          <div class="field"><label for="costo">Costo por pareja al mes (S/)</label><input id="costo" type="number" min="0" step="0.05" value="0.20"></div>
+          <div class="field"><label for="fijos">Costos fijos al mes (S/)</label><input id="fijos" type="number" min="0" step="100" value="2000"></div>
+        </div>
+        <p class="small">El costo por pareja incluye servidores, fotos guardadas y revisión de contenido. Los fijos son herramientas, dominio y servicios base, sin sueldos.</p>
+      </div>
+      <div class="card out" aria-live="polite">
+        <div class="row"><span>Parejas en Plus</span><b id="o-subs">300</b></div>
+        <div class="row"><span>Ingreso neto de Plus</span><b id="o-plus">S/ 2,572</b></div>
+        <div class="row"><span>Ingreso neto de créditos</span><b id="o-cred">S/ 1,153</b></div>
+        <div class="row"><span>Costos variables</span><b id="o-var">S/ 2,000</b></div>
+        <div class="row"><span>Costos fijos</span><b id="o-fij">S/ 2,000</b></div>
+        <div id="o-box" class="result neg"><span style="font-weight:800">Resultado mensual</span><span class="big" id="o-res">–S/ 275</span></div>
+        <div class="row" style="border-bottom:none"><span>Parejas para no perder plata</span><b id="o-be">11,640</b></div>
+        <p class="small">Neto significa después de IGV (18 %) y de la comisión de la tienda.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Lo que dicen los números</span>
+    <h2>Tres conclusiones</h2>
+    <div class="grid3">
+      <div class="card"><h3>El costo por pareja manda</h3><p class="small" style="color:var(--ink)">Con 3 % pagando, cada pareja deja unos S/ 0.37 al mes. Si cuesta S/ 0.20 mantenerla, el margen es chico. Bajar ese costo (fotos comprimidas, revisión eficiente) pesa tanto como subir el precio.</p></div>
+      <div class="card"><h3>Hay que llegar a escala</h3><p class="small" style="color:var(--ink)">Con estos supuestos, el punto de equilibrio está cerca de 12 mil parejas activas. Por eso la invitación por WhatsApp es el motor de crecimiento: cada usuario trae a su pareja.</p></div>
+      <div class="card"><h3>El plan anual ayuda mucho</h3><p class="small" style="color:var(--ink)">Cobrar S/ 99.90 por adelantado da caja para crecer y reduce cancelaciones. Conviene ofrecerlo en fechas clave como el 14 de febrero.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Por validar</span>
+    <h2>Antes de fijar precios</h2>
+    <ul>
+      <li>Encuesta y prueba de precio con 50 a 100 parejas: S/ 9.90 contra S/ 11.90 contra S/ 14.90.</li>
+      <li>Confirmar la comisión vigente de Google Play y App Store para Perú (Google anunció rebajas en 2026 en algunas regiones).</li>
+      <li>Medir el costo real por pareja en la beta: espacio usado, fotos al mes y costo de revisión.</li>
+      <li>Decidir el nombre del plan: "Love uu Plus" es provisional.</li>
+    </ul>
+  </section>
+
+  <footer>Fuentes: <a href="https://elperuano.pe/noticia/305879-desde-hoy-rige-la-nueva-rmv-sueldo-minimo-sube-a-s-1230-y-cambia-otros-conceptos-laborales">El Peruano, sueldo mínimo</a> · <a href="https://www.spotify.com/pe/intro/">Spotify Perú</a> · <a href="https://www.paired.com/frequently-asked-questions">Paired FAQ</a> · <a href="https://www.revenuecat.com/blog/growth/subscription-app-trends-benchmarks-2026.md">RevenueCat 2026</a> · <a href="https://android-developers.googleblog.com/2026/03/a-new-era-for-choice-and-openness.html">Google Play 2026</a>. Precios consultados en noviembre de 2026.</footer>
+</div>
+
+<script>
+(function(){
+  var ids=["parejas","conv","precio","comision","compran","gasto","costo","fijos"];
+  function v(id){var n=parseFloat(document.getElementById(id).value);return isFinite(n)&&n>0?n:0;}
+  function soles(n){var s=Math.round(Math.abs(n)).toLocaleString("es-PE");return (n<0?"–":"")+"S/ "+s;}
+  function calc(){
+    var p=v("parejas"),conv=v("conv")/100,precio=v("precio"),fee=Math.min(v("comision"),100)/100,
+        buy=v("compran")/100,gasto=v("gasto"),costo=v("costo"),fijos=v("fijos");
+    var netFactor=(1-fee)/1.18;
+    var subs=p*conv, plus=subs*precio*netFactor, cred=p*buy*gasto*netFactor, vari=p*costo;
+    var res=plus+cred-vari-fijos;
+    var margin=(conv*precio+buy*gasto)*netFactor-costo;
+    document.getElementById("o-subs").textContent=Math.round(subs).toLocaleString("es-PE");
+    document.getElementById("o-plus").textContent=soles(plus);
+    document.getElementById("o-cred").textContent=soles(cred);
+    document.getElementById("o-var").textContent=soles(vari);
+    document.getElementById("o-fij").textContent=soles(fijos);
+    document.getElementById("o-res").textContent=soles(res);
+    document.getElementById("o-box").className="result "+(res>=0?"pos":"neg");
+    document.getElementById("o-be").textContent=margin>0?Math.ceil(fijos/margin).toLocaleString("es-PE"):"No se alcanza: cada pareja cuesta más de lo que deja";
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
+  calc();
+})();
+</script>

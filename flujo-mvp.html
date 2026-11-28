@@ -1,0 +1,479 @@
+<title>Flujo MVP App Parejas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Layout: columna de lectura + carriles de flujo horizontales + galería de teléfonos lo-fi que se apilan en móvil */
+:root{
+  --bg:#FAF7FB; --surface:#FFFFFF; --ink:#24152E; --muted:#6E6078; --line:#E6DDEB;
+  --buzz:#E8436A; --buzz-soft:#FDE6EC; --care:#2E9C86; --care-soft:#DDF3EE;
+  --plum:#5B2A7A; --plum-soft:#EFE4F6; --warn:#B86E00; --warn-soft:#FBEFD9;
+  --phone:#FFFFFF; --phone-edge:#2A1B33;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"DM Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#15101A; --surface:#1F1826; --ink:#F3ECF7; --muted:#B3A6BC; --line:#352B3E;
+  --buzz:#FF6F8E; --buzz-soft:#3A1E29; --care:#4CC4AA; --care-soft:#16302B;
+  --plum:#C9A2E6; --plum-soft:#2E2238; --warn:#F0A940; --warn-soft:#33270F;
+  --phone:#1A1420; --phone-edge:#4A3A56; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#15101A; --surface:#1F1826; --ink:#F3ECF7; --muted:#B3A6BC; --line:#352B3E;
+  --buzz:#FF6F8E; --buzz-soft:#3A1E29; --care:#4CC4AA; --care-soft:#16302B;
+  --plum:#C9A2E6; --plum-soft:#2E2238; --warn:#F0A940; --warn-soft:#33270F;
+  --phone:#1A1420; --phone-edge:#4A3A56; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:40px 64px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0;max-width:65ch}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lede{color:var(--muted);font-size:1.08rem}
+section{display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:16px}
+
+.rules{display:flex;flex-wrap:wrap;gap:10px}
+.rule{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--plum-soft);color:var(--plum);font-weight:600;font-size:.9rem}
+.rule i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* navegación */
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px}
+.tab{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;min-width:0}
+.tab b{font-family:var(--display);font-size:1rem}
+.tab span{font-size:.82rem;color:var(--muted)}
+.tab.home{background:var(--buzz-soft)}
+@media (max-width:720px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* carriles de flujo */
+.lanes{display:flex;flex-direction:column;gap:14px}
+.lane{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.lane-head{display:flex;flex-direction:column;gap:4px}
+.lane-head small{color:var(--muted);font-size:.82rem}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;min-width:0}
+.step{padding:7px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.88rem;font-weight:500}
+.step.key{background:var(--buzz-soft);border-color:transparent;color:var(--ink)}
+.step.care{background:var(--care-soft);border-color:transparent}
+.step.end{background:var(--plum-soft);border-color:transparent}
+.step.alt{border-style:dashed}
+.arrow{color:var(--muted);font-size:.9rem;padding:0 2px}
+.branch{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding-left:14px;border-left:2px solid var(--line);margin-top:4px}
+.branch em{font-style:normal;font-size:.8rem;color:var(--muted);font-weight:700;letter-spacing:.04em}
+@media (max-width:720px){.lane{grid-template-columns:1fr}}
+
+/* teléfonos lo-fi */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 20px}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+figcaption{display:flex;flex-direction:column;gap:2px}
+figcaption b{font-family:var(--display);font-size:1rem}
+figcaption span{font-size:.85rem;color:var(--muted)}
+.phone{width:100%;max-width:270px;aspect-ratio:9/18.5;background:var(--phone);border:2px solid var(--phone-edge);border-radius:30px;padding:14px 14px 10px;display:flex;flex-direction:column;gap:9px;overflow:hidden;font-size:.8rem;line-height:1.35}
+.notch{width:70px;height:6px;border-radius:6px;background:var(--line);align-self:center;flex:none}
+.ph-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.85rem}
+.ph-top span{color:var(--muted);font-weight:500;font-size:.75rem}
+.card{background:var(--bg);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
+.card.buzz{background:var(--buzz-soft)}
+.card.care{background:var(--care-soft)}
+.card.plum{background:var(--plum-soft)}
+.card.warn{background:var(--warn-soft)}
+.tiny{font-size:.7rem;color:var(--muted)}
+.big{font-family:var(--display);font-size:1.6rem;font-weight:800;line-height:1}
+.btn{border-radius:999px;padding:8px 10px;text-align:center;font-weight:700;font-size:.78rem;background:var(--ink);color:var(--bg)}
+.btn.buzz{background:var(--buzz);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:6px;align-items:center}
+.row.sb{justify-content:space-between}
+.chip{padding:3px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:.68rem;font-weight:600}
+.chip.on{background:var(--buzz);border-color:var(--buzz);color:#fff}
+.field{border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--muted);font-size:.72rem;min-height:38px}
+.blur{filter:blur(3px);user-select:none}
+.code{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:.12em;text-align:center}
+.check{display:flex;gap:6px;align-items:flex-start;font-size:.72rem}
+.check i{flex:none;width:12px;height:12px;border-radius:3px;background:var(--care);margin-top:2px}
+.pet{width:46px;height:40px;border-radius:50% 50% 45% 45%;background:var(--plum);opacity:.85;flex:none;position:relative}
+.pet::before,.pet::after{content:"";position:absolute;top:13px;width:6px;height:6px;border-radius:50%;background:var(--bg)}
+.pet::before{left:13px}.pet::after{right:13px}
+.ring{width:110px;height:110px;border-radius:50%;background:var(--buzz);align-self:center;display:grid;place-items:center;color:#fff;font-weight:800;font-family:var(--display);text-align:center;font-size:.8rem;box-shadow:0 0 0 10px var(--buzz-soft),0 0 0 20px color-mix(in srgb,var(--buzz-soft) 50%,transparent)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.scale div{height:30px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:.62rem;color:var(--muted)}
+.scale div.sel{background:var(--care);border-color:var(--care);color:#fff}
+.toggle{width:30px;height:17px;border-radius:999px;background:var(--care);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tl{display:flex;flex-direction:column;gap:7px;border-left:2px solid var(--line);margin-left:4px;padding-left:10px}
+.tl .card{position:relative}
+.tl .card::before{content:"";position:absolute;left:-15px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--plum)}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.photos div{aspect-ratio:1;border-radius:8px;background:var(--line)}
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding-top:7px;font-size:.58rem;color:var(--muted);text-align:center;flex:none}
+.nav b{color:var(--buzz)}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:20%;background:var(--plum)}
+.widgets{display:flex;flex-direction:column;gap:9px}
+.w{border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:3px}
+
+/* decisiones */
+.decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.dec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.dec .tag{align-self:flex-start;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+.dec p{font-size:.92rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+footer{font-size:.85rem;color:var(--muted)}
+.dec .tag.ok{background:var(--care-soft);color:var(--care)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.9rem}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:none}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pick td{background:var(--care-soft)}
+.note{font-size:.85rem;color:var(--muted);max-width:80ch}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.ref{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ref ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted)}
+.ref ol i{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.ring{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">MVP · Perú · parejas de 18 a 25 años</span>
+    <h1>Flujo de pantallas del MVP</h1>
+    <p class="lede">Un espacio privado solo para dos, con un ritual diario, toques que vibran, recuerdos compartidos y una despedida cuidada si la relación termina. Este mapa cubre lo que entra en la primera versión.</p>
+    <div class="rules">
+      <span class="rule"><i></i>Nada se comparte sin el sí de los dos</span>
+      <span class="rule"><i></i>Sin desnudos ni contenido sexual</span>
+      <span class="rule"><i></i>Cualquiera puede salir cuando quiera</span>
+      <span class="rule"><i></i>Liviana: Android de gama media</span>
+    </div>
+  </header>
+
+  <section>
+    <span class="eyebrow">Navegación principal</span>
+    <h2>Cinco pestañas</h2>
+    <div class="tabs">
+      <div class="tab home"><b>Inicio</b><span>Contador, mascota, ánimo de los dos, zumbido y pregunta del día</span></div>
+      <div class="tab"><b>Chat</b><span>Conversación privada simple: texto, fotos, stickers y zumbidos</span></div>
+      <div class="tab"><b>Pregunta</b><span>Pregunta de hoy, historial y coincidencias mutuas</span></div>
+      <div class="tab"><b>Recuerdos</b><span>Línea de tiempo, álbum privado e hitos automáticos</span></div>
+      <div class="tab"><b>Yo</b><span>Mi ánimo, privacidad, membresía y cerrar espacio</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Recorridos</span>
+    <h2>Seis flujos que definen el MVP</h2>
+    <div class="legend">
+      <span><i style="background:var(--buzz-soft)"></i>Momento clave</span>
+      <span><i style="background:var(--care-soft)"></i>Cuidado y bienestar</span>
+      <span><i style="background:var(--plum-soft)"></i>Resultado</span>
+      <span><i style="border:1px dashed var(--muted)"></i>Opcional</span>
+    </div>
+    <div class="lanes">
+      <div class="lane">
+        <div class="lane-head"><h3>1 · Llegada y vinculación</h3><small>Una sola vez por pareja</small></div>
+        <div class="steps">
+          <span class="step">Descarga</span><span class="arrow">→</span>
+          <span class="step">Registro con celular o Google</span><span class="arrow">→</span>
+          <span class="step">Nombre y cumpleaños</span><span class="arrow">→</span>
+          <span class="step">¿Desde cuándo están juntos?</span><span class="arrow">→</span>
+          <span class="step key">Invitar por WhatsApp o código</span><span class="arrow">→</span>
+          <span class="step">Tu pareja acepta</span><span class="arrow">→</span>
+          <span class="step key">Los dos aceptan las reglas del espacio</span><span class="arrow">→</span>
+          <span class="step">Nombran a su mascota</span><span class="arrow">→</span>
+          <span class="step end">Inicio</span>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-head"><h3>2 · Ritual diario</h3><small>El motor de la retención</small></div>
+        <div class="steps">
+          <span class="step">Aviso a la hora que eligieron</span><span class="arrow">→</span>
+          <span class="step">Respondes</span><span class="arrow">→</span>
+          <span class="step">Esperas a tu pareja</span><span class="arrow">→</span>
+          <span class="step key">Se revelan las dos respuestas</span><span class="arrow">→</span>
+          <span class="step alt">Reaccionan o comentan</span><span class="arrow">→</span>
+          <span class="step end">Racha +1 y la mascota crece</span>
+          <div class="branch"><em>CADA SEMANA</em>
+            <span class="step">Tarjetas de coincidencia mutua</span><span class="arrow">→</span>
+            <span class="step">Cada uno marca sí o no en privado</span><span class="arrow">→</span>
+            <span class="step end">Solo se muestran los sí de los dos</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-head"><h3>3 · Zumbidos</h3><small>Toques que vibran, sin escribir</small></div>
+        <div class="steps">
+          <span class="step">Inicio, chat o widget</span><span class="arrow">→</span>
+          <span class="step">Eliges el tipo de toque</span><span class="arrow">→</span>
+          <span class="step key">Vibra el celular de tu pareja</span><span class="arrow">→</span>
+          <span class="step alt">Responde con otro zumbido</span>
+          <div class="branch"><em>LÍMITE</em>
+            <span class="step care">Máximo de zumbidos seguidos y modo no molestar, para que no se use como presión</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-head"><h3>4 · Ánimo y cuidados</h3><small>Ella controla qué se comparte</small></div>
+        <div class="steps">
+          <span class="step">Registrar ánimo del día</span><span class="arrow">→</span>
+          <span class="step care alt">Activar "Necesito cuidados"</span><span class="arrow">→</span>
+          <span class="step">Tu pareja solo ve el estado, nunca el detalle</span><span class="arrow">→</span>
+          <span class="step end">Sugerencia de un gesto para tu pareja</span>
+          <div class="branch"><em>OPCIONAL</em>
+            <span class="step care alt">Ella activa el registro del ciclo en Yo</span><span class="arrow">→</span>
+            <span class="step">Consentimiento expreso</span><span class="arrow">→</span>
+            <span class="step">La app le sugiere activar cuidados; ella decide</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-head"><h3>5 · Recuerdos</h3><small>El valor que se acumula</small></div>
+        <div class="steps">
+          <span class="step">+ Recuerdo</span><span class="arrow">→</span>
+          <span class="step">Elegir foto</span><span class="arrow">→</span>
+          <span class="step key">Compresión y revisión automática de contenido</span><span class="arrow">→</span>
+          <span class="step">Fecha y nota</span><span class="arrow">→</span>
+          <span class="step end">Línea de tiempo</span>
+          <div class="branch"><em>AUTOMÁTICO</em>
+            <span class="step">Mesiversarios, 100 días, primera pregunta y rachas largas se agregan solos como hitos</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-head"><h3>6 · Despedida</h3><small>Gratis y sin pedir permiso</small></div>
+        <div class="steps">
+          <span class="step">Yo</span><span class="arrow">→</span>
+          <span class="step">Cerrar espacio</span><span class="arrow">→</span>
+          <span class="step alt">Mensaje de despedida</span><span class="arrow">→</span>
+          <span class="step key">Corte inmediato: zumbidos, ánimo y cuidados</span><span class="arrow">→</span>
+          <span class="step">Aviso cuidadoso a la otra persona</span><span class="arrow">→</span>
+          <span class="step care">Los dos pasan a Modo yo</span>
+          <div class="branch"><em>CÁPSULA · 30 DÍAS</em>
+            <span class="step">Recuerdos cerrados con cuenta regresiva</span><span class="arrow">→</span>
+            <span class="step alt">Si los dos quieren volver: se reabre todo</span>
+          </div>
+          <div class="branch"><em>DÍA 30</em>
+            <span class="step">"Recuerdos archivados por 2 años": nadie puede verlos</span><span class="arrow">→</span>
+            <span class="step end">Recuperación solo con carta formal y solo de lo que subiste tú</span>
+            <span class="arrow">·</span><span class="step alt">Borrado definitivo a pedido, en cualquier momento</span>
+          </div>
+          <div class="branch"><em>MODO YO</em>
+            <span class="step care">Fases de la ruptura explicadas con evidencia</span><span class="arrow">→</span>
+            <span class="step care">Check-in de ánimo diario</span><span class="arrow">→</span>
+            <span class="step care">Si hay varios días difíciles: invitar a buscar ayuda profesional</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Wireframes de baja fidelidad</span>
+    <h2>Pantallas clave</h2>
+    <p class="lede">Los nombres y datos son de ejemplo. La mascota aparece como una figura simple hasta que definamos personaje e identidad.</p>
+    <div class="gallery">
+
+      <figure>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="ph-top">Vincúlate <span>Paso 5 de 7</span></div>
+          <div class="card plum"><span class="tiny">Tu código</span><div class="code">K7P·2QX</div></div>
+          <div class="btn buzz">Enviar invitación por WhatsApp</div>
+          <div class="card">
+            <b>Reglas de nuestro espacio</b>
+            <div class="check"><i></i>Nada se comparte sin el sí de los dos</div>
+            <div class="check"><i></i>Sin desnudos ni contenido sexual</div>
+            <div class="check"><i></i>Cualquiera puede cerrar el espacio cuando quiera</div>
+            <div class="check"><i></i>Los zumbidos son cariño, no control</div>
+          </div>
+          <span class="tiny">Luis aceptó · falta tu confirmación</span>
+          <div class="btn">Acepto las reglas</div>
+        </div>
+        <figcaption><b>Vinculación y reglas</b><span>Los dos aceptan las mismas reglas antes de entrar.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="ph-top">Ana y Luis <span>Inicio</span></div>
+          <div class="card buzz"><span class="tiny">Juntos hace</span><div class="big">247 días</div><span class="tiny">Mesiversario en 3 días · 9 meses</span></div>
+          <div class="card row"><div class="pet"></div><div><b>Pancho</b><div class="tiny">Nivel 4 · racha de 12 días</div></div></div>
+          <div class="row">
+            <div class="card" style="flex:1"><span class="tiny">Tú</span><b>Tranquilo</b></div>
+            <div class="card care" style="flex:1"><span class="tiny">Ana</span><b>Necesita cuidados</b></div>
+          </div>
+          <div class="card plum"><span class="tiny">Pregunta de hoy</span><b>¿Qué canción te recuerda a mí?</b><span class="tiny">Ana ya respondió</span></div>
+          <div class="btn buzz">Enviar zumbido</div>
+          <div class="nav"><b>Inicio</b><span>Chat</span><span>Pregunta</span><span>Recuerdos</span><span>Yo</span></div>
+        </div>
+        <figcaption><b>Inicio</b><span>Todo lo del día en una pantalla, sin tener que buscar.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="ph-top">Pregunta del día <span>12 días seguidos</span></div>
+          <div class="card plum"><b style="font-size:.95rem">¿Qué canción te recuerda a mí?</b></div>
+          <div class="field">Escribe tu respuesta…</div>
+          <div class="card"><span class="tiny">Respuesta de Ana</span><span class="blur">La que sonaba en el micro cuando nos conocimos en Barranco</span></div>
+          <span class="tiny">Se revela cuando respondas tú</span>
+          <div class="btn buzz">Responder y revelar</div>
+          <div class="card"><span class="tiny">Coincidencias de la semana</span><b>3 planes en los que los dos dijeron sí</b></div>
+          <div class="nav"><span>Inicio</span><span>Chat</span><b>Pregunta</b><span>Recuerdos</span><span>Yo</span></div>
+        </div>
+        <figcaption><b>Pregunta y revelación</b><span>La curiosidad por la respuesta del otro sostiene la racha.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="ph-top">Zumbido <span>para Ana</span></div>
+          <div class="row" style="flex-wrap:wrap">
+            <span class="chip on">Toque</span><span class="chip">Doble toque</span><span class="chip">Te extraño</span><span class="chip">Llámame</span>
+          </div>
+          <div style="flex:1;display:grid;place-items:center"><div class="ring">Mantén<br>para zumbar</div></div>
+          <div class="card"><span class="tiny">Último zumbido</span><b>Ana te respondió con un doble toque · 9:14</b></div>
+          <span class="tiny">Puedes enviar 5 seguidos. Ana tiene el modo no molestar de 11 p. m. a 7 a. m.</span>
+        </div>
+        <figcaption><b>Zumbidos</b><span>El homenaje al Messenger de antes, con límites sanos.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="ph-top">¿Cómo estás hoy? <span>Solo tú lo editas</span></div>
+          <div class="scale"><div>Mal</div><div class="sel">Bajón</div><div>Normal</div><div>Bien</div><div>Feliz</div></div>
+          <div class="field">Nota para mí (privada)…</div>
+          <div class="card care row sb"><div><b>Necesito cuidados</b><div class="tiny">Hoy quiero mimos y paciencia</div></div><div class="toggle"></div></div>
+          <div class="card"><span class="tiny">Luis solo verá</span><b>"Ana necesita cuidados hoy"</b></div>
+          <div class="card"><span class="tiny">Registro de ciclo</span><b>Desactivado</b><span class="tiny">Opcional. Requiere tu consentimiento y nunca se comparte el detalle.</span></div>
+          <div class="btn">Guardar</div>
+        </div>
+        <figcaption><b>Ánimo y modo cuidados</b><span>Ella decide qué se comparte; su pareja solo ve el estado.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="ph-top">Recuerdos <span>Espacio 82 % usado</span></div>
+          <div class="tl">
+            <div class="card"><span class="tiny">Hoy</span><b>Ceviche en Chorrillos</b><div class="photos"><div></div><div></div></div></div>
+            <div class="card plum"><span class="tiny">15 oct · hito automático</span><b>Cumplieron 8 meses</b></div>
+            <div class="card"><span class="tiny">2 oct</span><b>Primera racha de 7 días</b></div>
+          </div>
+          <div class="btn buzz">+ Recuerdo</div>
+          <div class="card warn"><b>Su espacio está casi lleno</b><span class="tiny">Consigan más espacio con la membresía de pareja</span></div>
+          <div class="nav"><span>Inicio</span><span>Chat</span><span>Pregunta</span><b>Recuerdos</b><span>Yo</span></div>
+        </div>
+        <figcaption><b>Línea de tiempo</b><span>Fotos, notas e hitos que la app agrega sola.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="ph-top">Cerrar espacio <span>Yo › Relación</span></div>
+          <p style="font-size:.85rem"><b>Esto pasará al cerrar:</b></p>
+          <div class="check"><i></i>Se apagan al instante zumbidos, ánimo y cuidados</div>
+          <div class="check"><i></i>Tus widgets dejan de mostrar fotos de la pareja</div>
+          <div class="check"><i></i>Los recuerdos quedan en una cápsula cerrada por 30 días</div>
+          <div class="check"><i></i>Ana recibirá un aviso cuidadoso</div>
+          <div class="field">Mensaje de despedida (opcional)…</div>
+          <span class="tiny">No necesitas el permiso de nadie para cerrar.</span>
+          <div class="btn buzz">Cerrar espacio</div>
+          <div class="btn ghost">Volver</div>
+        </div>
+        <figcaption><b>Cerrar el espacio</b><span>Claro y sin trabas. Nadie queda atrapado.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="ph-top">Modo yo <span>Día 6 de 30</span></div>
+          <div class="card plum"><span class="tiny">Fase de hoy</span><b>Protesta: extrañar y querer volver es normal</b><div class="bar"><i></i></div><span class="tiny">Lectura de 3 min · ejercicio de respiración</span></div>
+          <div class="card"><span class="tiny">¿Cómo te sientes hoy?</span><div class="scale"><div class="sel" style="background:var(--muted);border-color:var(--muted)">Mal</div><div>Bajón</div><div>Normal</div><div>Bien</div><div>Feliz</div></div></div>
+          <div class="card warn"><b>Llevas cinco días difíciles</b><span class="tiny">Hablar con un profesional ayuda. Línea 113, opción 5 (MINSA), gratuita.</span></div>
+          <div class="card"><span class="tiny">Cápsula de recuerdos</span><b>24 días para decidir</b></div>
+          <div class="nav"><b>Hoy</b><span>Fases</span><span>Coach</span><span>Diario</span><span>Yo</span></div>
+        </div>
+        <figcaption><b>Modo yo</b><span>La app cambia de pestañas y acompaña el duelo gratis.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="phone" style="background:var(--bg)">
+          <div class="notch"></div>
+          <div class="ph-top">Widgets <span>Pantalla de inicio</span></div>
+          <div class="widgets">
+            <div class="w" style="background:var(--buzz-soft)"><span class="tiny">Ana y Luis</span><div class="big">247 días</div><span class="tiny">Toca para enviar un zumbido</span></div>
+            <div class="w row" style="background:var(--plum-soft)"><div class="pet"></div><div><b>Pancho tiene hambre</b><div class="tiny">Falta la pregunta de hoy</div></div></div>
+            <div class="w" style="background:var(--care-soft)"><span class="tiny">Ana</span><b>Necesita cuidados hoy</b></div>
+            <div class="w" style="background:var(--surface);border:1px solid var(--line)"><span class="tiny">Modo yo · después de cerrar</span><b>Hoy es un día a la vez</b><span class="tiny">Toca para tu check-in</span></div>
+          </div>
+        </div>
+        <figcaption><b>Widgets</b><span>Tras una ruptura, el widget cambia a mensajes de apoyo en vez de apagarse.</span></figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Decisiones tomadas</span>
+    <h2>Lo que ya acordamos</h2>
+    <div class="decisions">
+      <div class="dec"><span class="tag ok">Decidido</span><h3>Archivo de 2 años</h3><p>Al día 30 la app muestra "Recuerdos archivados por 2 años". Nadie accede a ellos. Solo se recupera con una carta formal y únicamente lo que cada persona subió. Cualquiera puede pedir el borrado definitivo antes de que se cumpla el plazo.</p></div>
+      <div class="dec"><span class="tag ok">Decidido</span><h3>Coach en dos niveles</h3><p>Gratis: contenido guiado por fases, check-ins y diario, sin IA. Membresía: coach con IA que conversa, con límites claros y derivación a profesionales.</p></div>
+      <div class="dec"><span class="tag ok">Decidido</span><h3>Espacio como Apple</h3><p>No se anuncia un número de fotos. Cada pareja tiene un espacio gratuito; al llegar al 80 % y al 100 % la app ofrece más con la membresía. Se mide en espacio, no en fotos.</p></div>
+      <div class="dec"><span class="tag ok">Decidido</span><h3>Regalos digitales propios</h3><p>Carta digital, polaroid digital y regalo que se abre con un zumbido, diseñados por nosotros. Entran en fase 2 con catálogo y precios en créditos.</p></div>
+      <div class="dec"><span class="tag ok">Decidido</span><h3>Fases con fuentes</h3><p>Cada fase de Modo yo cita libros y artículos científicos. Los textos los revisa un psicólogo colegiado antes de publicarse.</p></div>
+      <div class="dec"><span class="tag">Pendiente</span><h3>Tamaño del espacio gratis</h3><p>Punto de partida: 1 GB por pareja, unas 3,000 fotos comprimidas. Hay que validarlo con el costo real de almacenamiento cuando elijamos proveedor de nube.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Moderación de contenido</span>
+    <h2>Proveedores y presupuesto</h2>
+    <p class="lede">Todas las fotos del álbum y del chat pasan por revisión automática antes de guardarse. Si se detecta desnudez o contenido sexual, la foto no se sube y la persona ve por qué.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Proveedor</th><th>Dónde corre</th><th>Gratis al mes</th><th>Precio</th><th>~60 mil fotos/mes</th><th>~300 mil fotos/mes</th><th>Nota</th></tr></thead>
+        <tbody>
+          <tr class="pick"><td><b>Amazon Rekognition</b></td><td>Servidor</td><td>Prueba inicial de AWS</td><td class="num">~US$ 1 por 1,000</td><td class="num">~US$ 60</td><td class="num">~US$ 300</td><td>Más barato a escala. La moderación por lotes ya no se ofrece a clientes nuevos desde abril 2026; la revisión foto por foto sí.</td></tr>
+          <tr class="pick"><td><b>Google Cloud Vision (SafeSearch)</b></td><td>Servidor</td><td class="num">1,000</td><td class="num">US$ 1.50 por 1,000</td><td class="num">~US$ 89</td><td class="num">~US$ 449</td><td>Gratis si se combina con detección de etiquetas en la misma foto. Encaja bien si usamos Firebase.</td></tr>
+          <tr><td><b>Azure AI Content Safety</b></td><td>Servidor</td><td class="num">5,000</td><td>Por confirmar</td><td>—</td><td>—</td><td>La página oficial no mostró el precio al consultarla. Pedir cotización.</td></tr>
+          <tr><td><b>Sightengine</b></td><td>Servidor</td><td class="num">2,000</td><td class="num">US$ 29 (10 mil) · US$ 99 (40 mil)</td><td class="num">~US$ 139</td><td>Plan empresa</td><td>Especializado en moderación, fácil de integrar. Más caro a escala.</td></tr>
+          <tr><td><b>Modelo en el celular</b> (OpenNSFW2, open_nsfw)</td><td>Teléfono</td><td>Ilimitado</td><td class="num">US$ 0</td><td class="num">US$ 0</td><td class="num">US$ 0</td><td>Suma 12 a 22 MB a la app, choca con "liviana" y se puede evadir. Sirve solo como filtro previo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>Recomendación:</b> empezar con Amazon Rekognition o Google Cloud Vision según la nube que elijamos, más un botón de reporte revisado por una persona. Presupuesto de referencia: US$ 60 a 90 al mes con unas 2,000 parejas activas que suben 30 fotos al mes cada una. Precios de lista en dólares consultados en noviembre 2026; confirmarlos antes de contratar.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Modo yo</span>
+    <h2>Fases de la ruptura y sus fuentes</h2>
+    <p class="lede">Cuatro fases para el programa de 30 días. Evitamos las "5 etapas del duelo" de Kübler-Ross porque describen la muerte, no las rupturas, y la investigación no las respalda como secuencia fija.</p>
+    <div class="refs">
+      <div class="ref"><span class="eyebrow">Fase 1 · días 1 a 7</span><h3>Protesta</h3><p class="note">Extrañar, revisar el celular y querer volver. El cerebro lo vive parecido a una abstinencia.</p>
+        <ol><li>Bowlby, J. (1980). <i>Attachment and Loss, Vol. 3: Loss</i>. Basic Books.</li><li>Fisher, H. et al. (2010). Reward, addiction, and emotion regulation systems associated with rejection in love. <i>Journal of Neurophysiology</i>, 104(1).</li></ol></div>
+      <div class="ref"><span class="eyebrow">Fase 2 · días 8 a 14</span><h3>Tristeza</h3><p class="note">Bajón y cansancio. Mejora poco a poco, aunque no en línea recta.</p>
+        <ol><li>Sbarra, D. y Emery, R. (2005). The emotional sequelae of nonmarital relationship dissolution. <i>Personal Relationships</i>, 12(2).</li><li>Field, T. et al. (2009). Breakup distress in university students. <i>Adolescence</i>, 44(176).</li></ol></div>
+      <div class="ref"><span class="eyebrow">Fase 3 · días 15 a 22</span><h3>¿Quién soy sin ti?</h3><p class="note">Reconstruir la identidad propia: amigos, gustos y planes personales.</p>
+        <ol><li>Slotter, E., Gardner, W. y Finkel, E. (2010). Who am I without you? <i>Personality and Social Psychology Bulletin</i>, 36(2).</li><li>Larson, G. y Sbarra, D. (2015). Participating in research on romantic breakups promotes emotional recovery via changes in self-concept clarity. <i>Social Psychological and Personality Science</i>, 6(4).</li></ol></div>
+      <div class="ref"><span class="eyebrow">Fase 4 · días 23 a 30</span><h3>Crecimiento</h3><p class="note">Aprendizajes de la relación y qué buscar en la siguiente.</p>
+        <ol><li>Tashiro, T. y Frazier, P. (2003). "I'll never be in a relationship like that again". <i>Personal Relationships</i>, 10(1).</li><li>Lewandowski, G. y Bizzoco, N. (2007). Addition through subtraction. <i>Journal of Positive Psychology</i>, 2(1).</li><li>Winch, G. (2018). <i>How to Fix a Broken Heart</i>. TED Books.</li></ol></div>
+    </div>
+    <p class="note">Las referencias deben verificarse una por una y los textos de cada fase los revisa un psicólogo colegiado. Los días son orientativos: cada persona avanza a su ritmo y puede volver a una fase anterior.</p>
+  </section>
+
+  <footer>Versión 2 del flujo · noviembre 2026 · lo-fi para discutir, no para desarrollo.</footer>
+</div>

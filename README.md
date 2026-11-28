@@ -1,0 +1,39 @@
+# Love uu
+
+App para parejas que ya están juntas, pensada para Latinoamérica. Lanzamiento inicial en Perú, para parejas de 18 a 25 años.
+
+Un espacio privado para dos: una pregunta al día, zumbidos que se sienten, recuerdos compartidos, una mascota que crece con la racha y un Modo yo que acompaña si la relación termina.
+
+## Documentos
+
+| Archivo | Qué contiene |
+|---|---|
+| [`identidad-loveuu.html`](identidad-loveuu.html) | Identidad de marca: tres logos, dos paletas (pareja y Modo yo), tipografía, mascotas, zumbido, tono de voz y presencia en tiendas y redes |
+| [`modelo-loveuu.html`](modelo-loveuu.html) | Precios y modelo de negocio: planes, créditos, reglas de cobro y calculadora del punto de equilibrio |
+| [`flujo-mvp.html`](flujo-mvp.html) | Flujo de pantallas del MVP y decisiones tomadas (versión de baja fidelidad) |
+| `mascota-perro.webp`, `mascota-gato.webp` | Ilustraciones de las mascotas en seis poses |
+
+Los archivos `.html` se abren directamente en el navegador.
+
+## En Claude Design
+
+El manual de marca y los wireframes con la marca aplicada viven como lienzos en Claude Design:
+
+- Manual de marca · Love uu: https://claude.ai/artifact/QhwkMDic9dxDAZZ9houa1z
+- Wireframes MVP · Love uu (14 pantallas, prototipo navegable): https://claude.ai/artifact/FRfMqt5BXoubEeTzs85gzz
+
+Son privados: hay que compartirlos desde su menú Compartir para que otras personas puedan abrirlos.
+
+## Resumen de precios (por validar)
+
+- **Gratis:** todo lo esencial.
+- **Love uu Plus, por pareja:** S/ 11.90 al mes o S/ 99.90 al año. Uno paga y los dos lo disfrutan.
+- **Créditos:** 100 por S/ 4.90, 250 por S/ 9.90 y 600 por S/ 19.90.
+
+## Pendientes
+
+- Registro de la marca en Indecopi y en cada país de lanzamiento.
+- Compra de loveuu.app y loveuu.com, y reserva de @loveuu.app.
+- Ilustraciones finales en vector, más las poses "durmiendo" y "serena".
+- Prueba de precios con parejas reales.
+- Definir el stack técnico.
