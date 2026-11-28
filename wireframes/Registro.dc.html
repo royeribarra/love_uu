@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Registro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.dog{background-image:url(/_blob/4f9e07f5d38ee51c7e96eb0a36ef6caa);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF;background-position:0% 0%}
+.cat{background-image:url(/_blob/00d14f0761ab35ab9c1c8f8526e8cd32);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF;background-position:0% 0%}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 40px 20px 24px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+  <div style="font-size: 12px; font-weight: 800; color: #7A5A55; text-align: right">Paso 1 de 7</div>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 12px">
+    <div style="display: flex; align-items: baseline; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 64px; letter-spacing: -0.03em; line-height: 1; color: #A03A69">love u<svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true" style="margin: 0 4px"><path d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z" fill="#E8697D"></path></svg>u</div>
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; text-align: center">Un espacio privado para dos</div>
+  </div>
+  <div style="display: flex; justify-content: center; gap: 12px">
+    <div class="dog" role="img" aria-label="Perrito saludando" style="width: 140px; height: 118px; border-radius: 20px"></div>
+    <div class="cat" role="img" aria-label="Gatito saludando" style="width: 140px; height: 118px; border-radius: 20px"></div>
+  </div>
+  <p style="margin: 0; text-align: center; font-size: 15px; line-height: 1.5; color: #7A5A55">Una pregunta al día, zumbidos que se sienten y sus recuerdos, solo para ustedes.</p>
+  <div style="display: flex; flex-direction: column; gap: 6px; margin-top: auto">
+    <label for="cel" style="font-size: 13px; font-weight: 700">Tu número de celular</label>
+    <div style="display: flex; gap: 8px">
+      <div style="height: 52px; display: flex; align-items: center; padding: 0 14px; border-radius: 14px; border: 1px solid #E3D3CC; background: #FFFFFF; font-weight: 800">+51</div>
+      <input id="cel" type="tel" placeholder="987 654 321" style="flex: 1 1 0; min-width: 0; height: 52px; border-radius: 14px; border: 1px solid #E3D3CC; background: #FFFFFF; padding: 0 14px; font-family: 'Nunito', sans-serif; font-size: 16px; color: #3B2220; box-sizing: border-box">
+    </div>
+  </div>
+  <a class="btn" href="Perfil.dc.html" style="background: #A03A69; color: #FFFFFF">Recibir código por SMS</a>
+  <a class="btn" href="Perfil.dc.html" style="background: #FFFFFF; color: #3B2220; border: 1px solid #E3D3CC">Continuar con Google</a>
+  <p style="margin: 0; text-align: center; font-size: 12px; line-height: 1.45; color: #7A5A55">Al continuar aceptas los <a href="#">Términos</a> y la <a href="#">Política de privacidad</a>.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

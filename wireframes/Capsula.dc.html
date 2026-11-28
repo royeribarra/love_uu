@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cápsula de recuerdos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#24464F}a:hover{color:#4F8590}
+.opt{background:#FFFFFF;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-align:left;font-family:'Nunito',sans-serif;color:#24464F;cursor:pointer}
+.opt b{font-size:15px}
+.opt span{font-size:13px;line-height:1.45;color:#5F6A6D}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; background: #EEF1F1; font-family: 'Nunito', sans-serif; color: #24464F; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+  <a href="ModoYo.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Modo yo</a>
+  <div style="background: #24464F; color: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+    <svg width="44" height="44" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="9" width="12" height="8" rx="2"></rect><path d="M7 9 V6.5 a3 3 0 0 1 6 0 V9"></path></svg>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1">Cápsula de recuerdos</h1>
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: #F7D5DC">24 días</div>
+    <div style="font-size: 13px; color: #D9DEDF">para decidir · 312 fotos y 87 respuestas guardadas</div>
+  </div>
+  <p style="margin: 0; font-size: 14px; line-height: 1.5">Nadie puede ver los recuerdos mientras la cápsula está cerrada, ni tú ni Luis.</p>
+  <sc-if value="{{ notAsked }}" hint-placeholder-val="{{ true }}">
+    <button type="button" class="opt" onClick="{{ ask }}" style="border: 2px solid #4F8590"><b>Proponer volver</b><span>Si Luis también dice que sí, se reabre todo tal como estaba.</span></button>
+  </sc-if>
+  <sc-if value="{{ asked }}" hint-placeholder-val="{{ false }}">
+    <div class="opt" style="background: #A9C3C8"><b>Propuesta enviada</b><span style="color: #24464F">Luis no sabrá que la enviaste a menos que él también proponga volver.</span></div>
+  </sc-if>
+  <div class="opt"><b>Dejar que se archive</b><span>Al día 30 se archiva por 2 años. Solo recuperas lo que subiste tú, con una solicitud formal.</span></div>
+  <a href="#" class="opt" style="text-decoration: none"><b style="color: #A33A2E">Borrar ahora lo que subí</b><span>Se elimina para siempre. Te pediremos confirmarlo.</span></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const asked = !!(this.state && this.state.asked);
+return { asked: asked, notAsked: !asked, ask: () => this.setState({ asked: true }) };
+}
+}
+</script>
+</body>
+</html>

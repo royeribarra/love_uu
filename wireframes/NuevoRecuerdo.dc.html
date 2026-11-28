@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nuevo recuerdo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.ph{position:relative;aspect-ratio:1;border-radius:12px;background:#E6DAD3;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#7A5A55}
+.sel{outline:3px solid #A03A69;outline-offset:-3px}
+.badge{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#A03A69;color:#FFFFFF;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:13px;font-weight:700}
+.f input,.f textarea{border-radius:14px;border:1px solid #E3D3CC;background:#FFFFFF;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:15px;color:#3B2220;box-sizing:border-box;resize:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <a href="Recuerdos.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Recuerdos</a>
+    <div style="font-size: 12px; font-weight: 800; color: #7A5A55">2 de 10 fotos</div>
+  </div>
+  <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">Nuevo recuerdo</h1>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Fotos de tu galería">
+    <div class="ph sel">Foto<span class="badge">1</span></div>
+    <div class="ph sel">Foto<span class="badge">2</span></div>
+    <div class="ph">Foto</div>
+    <div class="ph">Foto</div>
+    <div class="ph">Foto</div>
+    <div class="ph">Foto</div>
+  </div>
+  <div class="f"><label for="titulo">Título</label><input id="titulo" type="text" value="Ceviche en Chorrillos"></div>
+  <div class="f"><label for="fecha">Fecha</label><input id="fecha" type="text" value="27 de noviembre de 2026"></div>
+  <div class="f"><label for="nota-rec">Nota (opcional)</label><textarea id="nota-rec" rows="2">El mejor ceviche y la peor foto de los dos</textarea></div>
+  <div style="background: #E6DAD3; border-radius: 16px; padding: 10px 14px; font-size: 13px; line-height: 1.45">Las fotos se comprimen y pasan una revisión automática antes de guardarse. <a href="FotoRechazada.dc.html" style="font-weight: 800">Qué pasa si una no se puede subir</a></div>
+  <a href="Recuerdos.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: #A03A69; color: #FFFFFF; font-weight: 800; font-size: 16px; text-decoration: none">Guardar recuerdo</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

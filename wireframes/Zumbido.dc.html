@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Zumbido</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.pet{background-image:url(/_blob/4f9e07f5d38ee51c7e96eb0a36ef6caa);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF}
+.p2{background-position:50% 0%}
+.tiny{font-size:12px;color:#7A5A55}
+.pat{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:72px;border-radius:16px;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:#3B2220;cursor:pointer;text-align:left;box-sizing:border-box}
+.pulses{display:flex;align-items:center;gap:4px;height:10px}
+.pulses i{display:block;height:10px;border-radius:5px;background:#A03A69}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+  <a href="Inicio.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Inicio</a>
+  <div>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05">Zumbido para Ana</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #7A5A55">Elige cómo quieres que vibre su celular.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <sc-for list="{{ patterns }}" as="p" hint-placeholder-count="4">
+      <button type="button" class="pat" onClick="{{ p.pick }}" style="{{ p.style }}" aria-pressed="{{ p.on }}">
+        <span>{{ p.name }}</span>
+        <span class="pulses" aria-hidden="true">
+          <sc-for list="{{ p.bars }}" as="b" hint-placeholder-count="2"><i style="{{ b.style }}"></i></sc-for>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+    <button type="button" onClick="{{ send }}" style="width: 172px; height: 172px; border-radius: 50%; border: none; background: #A03A69; color: #FFFFFF; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.2; cursor: pointer; box-shadow: 0 0 0 14px #F7D5DC, 0 0 0 28px #EFE6E1">Toca<br>para zumbar</button>
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+      <div style="font-weight: 800; color: #A03A69; margin-top: 18px">Zumbido enviado · bzz bzz</div>
+    </sc-if>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+    <div class="pet p2" role="img" aria-label="Pancho sorprendido" style="width: 70px; height: 59px; border-radius: 12px; flex-shrink: 0"></div>
+    <div style="min-width: 0"><div style="font-weight: 800; font-size: 14px">Ana te respondió con un doble toque · 9:14</div><div class="tiny">Puedes enviar {{ left }} más seguidos. Ana no recibe zumbidos de 11 p. m. a 7 a. m.</div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const picked = st.picked || 'toque';
+const sent = st.sent || 0;
+const defs = [
+  { id: 'toque', name: 'Toque', bars: [18, 18] },
+  { id: 'doble', name: 'Doble toque', bars: [14, 14, 0, 14, 14] },
+  { id: 'extrano', name: 'Te extraño', bars: [14, 14, 60] },
+  { id: 'llamame', name: 'Llámame', bars: [10, 10, 10, 10, 10] }
+];
+const patterns = defs.map((d) => {
+  const on = d.id === picked;
+  return {
+    name: d.name,
+    on: on,
+    style: on ? 'background: #FFFFFF; border: 2px solid #A03A69' : 'background: #FFFFFF; border: 2px solid #E3D3CC',
+    bars: d.bars.map((w) => ({ style: w === 0 ? 'width: 10px; background: transparent' : 'width: ' + w + 'px' })),
+    pick: () => this.setState({ picked: d.id })
+  };
+});
+return {
+  patterns: patterns,
+  sent: sent > 0,
+  left: Math.max(0, 5 - sent),
+  send: () => this.setState({ sent: Math.min(5, sent + 1) })
+};
+}
+}
+</script>
+</body>
+</html>

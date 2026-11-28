@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ánimo y cuidados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.pet{background-image:url(/_blob/4f9e07f5d38ee51c7e96eb0a36ef6caa);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF}
+.p4{background-position:0% 100%}
+.card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
+.tiny{font-size:12px;color:#7A5A55}
+.mood{min-height:48px;border-radius:14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E3D3CC;padding-top:8px}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:#7A5A55;text-decoration:none}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .on{color:#A03A69;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 12px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+  <div>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05">¿Cómo estás hoy?</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #7A5A55">Solo tú decides qué ve Ana.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Ánimo de hoy">
+    <sc-for list="{{ moods }}" as="m" hint-placeholder-count="5">
+      <button type="button" class="mood" onClick="{{ m.pick }}" style="{{ m.style }}" aria-pressed="{{ m.on }}">{{ m.name }}</button>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="nota" style="font-size: 13px; font-weight: 700">Nota para mí (privada)</label>
+    <input id="nota" type="text" placeholder="Hoy me siento…" style="height: 48px; border-radius: 14px; border: 1px solid #E3D3CC; background: #FFFFFF; padding: 0 14px; font-family: 'Nunito', sans-serif; font-size: 15px; color: #3B2220; box-sizing: border-box">
+  </div>
+  <div class="card" style="background: #F7D5DC; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div class="pet p4" role="img" aria-label="Pancho panza arriba pidiendo mimos" style="width: 76px; height: 64px; border-radius: 12px; flex-shrink: 0"></div>
+      <div style="flex: 1 1 0; min-width: 0">
+        <label for="cuidados" style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; display: block">Necesito cuidados</label>
+        <div style="font-size: 13px">Hoy quiero mimos y paciencia.</div>
+      </div>
+      <input id="cuidados" type="checkbox" checked="{{ care }}" onChange="{{ toggle }}" style="width: 28px; height: 28px; accent-color: #A03A69; flex-shrink: 0">
+    </div>
+    <sc-if value="{{ care }}" hint-placeholder-val="{{ true }}">
+      <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px"><div class="tiny">Ana solo verá</div><div style="font-weight: 800">"Luis necesita cuidados hoy"</div><div class="tiny">Y una idea: mandarle algo rico o un zumbido.</div></div>
+    </sc-if>
+  </div>
+  <a href="Ciclo.dc.html" class="card" style="display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: #3B2220">
+    <div style="display: flex; justify-content: space-between; font-weight: 800"><span>Registro de ciclo · desactivado</span><span style="color: #A03A69">Activar ›</span></div>
+    <div class="tiny">Opcional. Requiere tu consentimiento. Nunca se comparte el detalle, solo el modo cuidados si tú lo activas.</div>
+  </a>
+  <a href="Ajustes.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 14px; color: #7A5A55">Ajustes y privacidad ›</a>
+  <nav class="nav" style="margin-top: auto" aria-label="Navegación principal">
+    <a href="Inicio.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 L10 3.5 L17 9.5 V17 H12.5 V12 H7.5 V17 H3 Z"></path></svg>Inicio</a>
+    <a href="Chat.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 H16 A1.5 1.5 0 0 1 17.5 6 V12.5 A1.5 1.5 0 0 1 16 14 H9 L5.5 17 V14 H4 A1.5 1.5 0 0 1 2.5 12.5 V6 A1.5 1.5 0 0 1 4 4.5 Z"></path></svg>Chat</a>
+    <a href="Pregunta.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"></circle><path d="M7.8 8 A2.3 2.3 0 1 1 10.8 10.2 C10.2 10.5 10 11 10 11.8"></path><path d="M10 14.3 L10 14.4"></path></svg>Pregunta</a>
+    <a href="Recuerdos.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect><circle cx="7.5" cy="8.5" r="1.5"></circle><path d="M17.5 13 L13 9 L5 16"></path></svg>Recuerdos</a>
+    <a class="on" aria-current="page" href="Animo.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5"></circle><path d="M3.5 17.5 C4.5 13.5 7 12 10 12 C13 12 15.5 13.5 16.5 17.5"></path></svg>Yo</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const picked = st.mood || 'Bajón';
+const care = st.care === undefined ? true : st.care;
+const moods = ['Mal', 'Bajón', 'Normal', 'Bien', 'Feliz'].map((n) => {
+  const on = n === picked;
+  return {
+    name: n,
+    on: on,
+    style: on ? 'background: #A03A69; color: #FFFFFF; border: 2px solid #A03A69' : 'background: #FFFFFF; color: #3B2220; border: 2px solid #E3D3CC',
+    pick: () => this.setState({ mood: n })
+  };
+});
+return { moods: moods, care: care, toggle: () => this.setState({ care: !care }) };
+}
+}
+</script>
+</body>
+</html>

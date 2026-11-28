@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.pet{background-image:url(/_blob/4f9e07f5d38ee51c7e96eb0a36ef6caa);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF}
+.p3{background-position:100% 0%}
+.card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
+.tiny{font-size:12px;color:#7A5A55}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E3D3CC;padding-top:8px}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:#7A5A55;text-decoration:none}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .on{color:#A03A69;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 12px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 22px">Ana y Luis</div>
+    <div style="width: 40px; height: 40px; border-radius: 10px; background: #A03A69; display: flex; align-items: center; justify-content: center"><div style="display: flex; align-items: baseline; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 17px; color: #FFFFFF">u<svg width="6" height="5" viewBox="0 0 20 18" aria-hidden="true" style="margin: 0 1px"><path d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z" fill="#E8697D"></path></svg>u</div></div>
+  </div>
+  <div style="background: #E6DAD3; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+    <div class="tiny" style="font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Juntos hace</div>
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 56px; line-height: 1; color: #A03A69">247 días</div>
+    <div style="align-self: flex-start; margin-top: 6px; background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Mesiversario en 3 días · 9 meses</div>
+  </div>
+  <div class="card" style="display: flex; align-items: center; gap: 14px">
+    <div class="pet p3" role="img" aria-label="Pancho feliz" style="width: 92px; height: 77px; border-radius: 14px; flex-shrink: 0"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+      <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px">Pancho</div>
+      <div class="tiny">Nivel 4 · crece con su racha</div>
+      <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px"><svg width="16" height="14" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z" fill="#E8697D"></path></svg>Racha de 12 días</div>
+    </div>
+  </div>
+  <div style="display: flex; gap: 10px">
+    <div class="card" style="flex: 1 1 0; min-width: 0"><div class="tiny">Tú</div><div style="font-weight: 800; font-size: 15px">Tranquilo</div></div>
+    <div class="card" style="flex: 1 1 0; min-width: 0; background: #F7D5DC"><div class="tiny">Ana</div><div style="font-weight: 800; font-size: 15px">Necesita cuidados</div></div>
+  </div>
+  <a href="Pregunta.dc.html" class="card" style="display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: #3B2220; border: 2px solid #A03A69">
+    <div class="tiny" style="font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #A03A69">Pregunta de hoy</div>
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; line-height: 1.2">¿Qué canción te recuerda a mí?</div>
+    <div class="tiny">Ana ya respondió · tu turno</div>
+  </a>
+  <a href="Zumbido.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 999px; background: #A03A69; color: #FFFFFF; font-weight: 800; font-size: 17px; text-decoration: none">
+    <span style="display: flex; gap: 4px" aria-hidden="true"><i style="display: block; width: 14px; height: 8px; border-radius: 4px; background: #F7D5DC"></i><i style="display: block; width: 14px; height: 8px; border-radius: 4px; background: #F7D5DC"></i></span>Enviar zumbido
+  </a>
+  <nav class="nav" style="margin-top: auto" aria-label="Navegación principal">
+    <a class="on" aria-current="page" href="Inicio.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 L10 3.5 L17 9.5 V17 H12.5 V12 H7.5 V17 H3 Z"></path></svg>Inicio</a>
+    <a href="Chat.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 H16 A1.5 1.5 0 0 1 17.5 6 V12.5 A1.5 1.5 0 0 1 16 14 H9 L5.5 17 V14 H4 A1.5 1.5 0 0 1 2.5 12.5 V6 A1.5 1.5 0 0 1 4 4.5 Z"></path></svg>Chat</a>
+    <a href="Pregunta.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"></circle><path d="M7.8 8 A2.3 2.3 0 1 1 10.8 10.2 C10.2 10.5 10 11 10 11.8"></path><path d="M10 14.3 L10 14.4"></path></svg>Pregunta</a>
+    <a href="Recuerdos.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect><circle cx="7.5" cy="8.5" r="1.5"></circle><path d="M17.5 13 L13 9 L5 16"></path></svg>Recuerdos</a>
+    <a href="Animo.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5"></circle><path d="M3.5 17.5 C4.5 13.5 7 12 10 12 C13 12 15.5 13.5 16.5 17.5"></path></svg>Yo</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
