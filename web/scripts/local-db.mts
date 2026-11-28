@@ -17,7 +17,7 @@ const db = await PGlite.create(dir);
 await migrate(drizzle(db), { migrationsFolder: path.join(root, "drizzle") });
 
 const port = Number(process.env.LOCAL_DB_PORT ?? 54329);
-const server = new PGLiteSocketServer({ db, port, host: "127.0.0.1" });
+const server = new PGLiteSocketServer({ db, port, host: "127.0.0.1", maxConnections: 8 });
 await server.start();
 console.log(`Base local lista: postgres://postgres@127.0.0.1:${port}/postgres`);
 

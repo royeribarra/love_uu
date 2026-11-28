@@ -8,6 +8,48 @@
       "when": 1795884943289,
       "tag": "0000_faithful_terrax",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795893740442,
+      "tag": "0001_pregunta_animo",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795893741582,
+      "tag": "0002_datos_iniciales",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795895722924,
+      "tag": "0003_avisos_push",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795895724358,
+      "tag": "0004_recordatorio_pregunta",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795899508060,
+      "tag": "0005_quitar_fotos_antiguas",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795899533210,
+      "tag": "0006_fotos_y_recuerdos",
+      "breakpoints": true
     }
   ]
 }

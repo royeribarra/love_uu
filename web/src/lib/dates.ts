@@ -17,7 +17,7 @@ export function daysBetween(from: string, to: string): number {
 }
 
 /** Suma meses sin desbordar el día (31 ene + 1 mes = 28/29 feb). */
-function addMonths(date: string, months: number): string {
+export function addMonths(date: string, months: number): string {
   const [y, m, d] = date.split("-").map(Number);
   const total = m - 1 + months;
   const year = y + Math.floor(total / 12);
@@ -68,11 +68,106 @@ export function inQuietHours(now: Date, tz: string, start: string, end: string):
   return s < e ? minutes >= s && minutes < e : minutes >= s || minutes < e;
 }
 
-/** Hora de Lima como "9:14 p. m." */
-export function timeLima(date: Date): string {
-  return new Intl.DateTimeFormat("es-PE", {
+const MONTHS = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+
+/**
+ * Hora de Lima como "9:14 p. m.". Se arma a mano (no con el formato regional) para que el
+ * servidor y el navegador produzcan exactamente el mismo texto.
+ */
+export function timeLima(date: Date | string): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: TZ,
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
-  }).format(date);
+    hourCycle: "h23",
+  }).formatToParts(new Date(date));
+  const h = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+  const m = parts.find((p) => p.type === "minute")?.value ?? "00";
+  return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h < 12 ? "a. m." : "p. m."}`;
+}
+
+/** "27 de noviembre" a partir de "YYYY-MM-DD". */
+export function dayMonthEs(date: string): string {
+  const [, m, d] = date.split("-").map(Number);
+  return `${d} de ${MONTHS[m - 1]}`;
+}
+
+/** Suma días a una fecha "YYYY-MM-DD". */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** Lunes de la semana de una fecha "YYYY-MM-DD". */
+export function weekStart(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = domingo
+  return addDays(date, -((dow + 6) % 7));
+}
+
+/** "Jueves 27 de noviembre" */
+export function longDateEs(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const s = new Intl.DateTimeFormat("es-PE", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+  return s.charAt(0).toUpperCase() + s.slice(1).replace(",", "");
+}
+
+const MONTHS_SHORT = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
+
+/** "15 oct" a partir de "YYYY-MM-DD". */
+export function shortDateEs(date: string): string {
+  const [, m, d] = date.split("-").map(Number);
+  return `${d} ${MONTHS_SHORT[m - 1]}`;
+}
+
+/** Mesiversarios ya cumplidos: todos los aniversarios y los 3 últimos meses. */
+export function anniversaries(startedOn: string, today: string) {
+  const out: { date: string; months: number }[] = [];
+  for (let n = 1; ; n++) {
+    const date = addMonths(startedOn, n);
+    if (date > today) break;
+    out.push({ date, months: n });
+  }
+  const recent = new Set(out.slice(-3).map((a) => a.months));
+  return out.filter((a) => a.months % 12 === 0 || recent.has(a.months));
+}
+
+/** "8 meses", "1 año", "1 año y 3 meses" */
+export function monthsLabel(months: number): string {
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  const years = y ? `${y} ${y === 1 ? "año" : "años"}` : "";
+  const mons = m ? `${m} ${m === 1 ? "mes" : "meses"}` : "";
+  return [years, mons].filter(Boolean).join(" y ");
 }

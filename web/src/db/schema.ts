@@ -30,7 +30,6 @@ export const petSpecies = pgEnum("pet_species", ["dog", "cat"]);
 export const moodLevel = pgEnum("mood_level", ["mal", "bajon", "normal", "bien", "feliz"]);
 export const buzzPattern = pgEnum("buzz_pattern", ["toque", "doble", "extrano", "llamame"]);
 export const memoryKind = pgEnum("memory_kind", ["photo", "milestone"]);
-export const moderationStatus = pgEnum("moderation_status", ["pending", "approved", "rejected"]);
 export const messageKind = pgEnum("message_kind", ["text", "photo", "buzz"]);
 export const planTier = pgEnum("plan_tier", ["monthly", "yearly"]);
 export const subscriptionStatus = pgEnum("subscription_status", ["active", "canceled", "expired"]);
@@ -72,8 +71,25 @@ export const userSettings = pgTable("user_settings", {
   shareMood: boolean("share_mood").notNull().default(true), // "Mi ánimo del día"
   shareCareMode: boolean("share_care_mode").notNull().default(true),
   timezone: text("timezone").notNull().default("America/Lima"),
-  pushToken: text("push_token"),
+  lastQuestionPushOn: date("last_question_push_on"), // evita mandar el recordatorio dos veces
 });
+
+/** Un registro por navegador o celular donde la persona activó los avisos. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
+);
 
 /** El "espacio" de la pareja. */
 export const couples = pgTable(
@@ -132,6 +148,7 @@ export const pets = pgTable("pets", {
   level: smallint("level").notNull().default(1),
   streakDays: integer("streak_days").notNull().default(0),
   lastStreakOn: date("last_streak_on"),
+  totalDays: integer("total_days").notNull().default(0), // días que respondieron los dos
 });
 
 export const items = pgTable("items", {
@@ -202,6 +219,7 @@ export const subscriptions = pgTable(
 
 export const questions = pgTable("questions", {
   id: uuid("id").primaryKey().defaultRandom(),
+  position: integer("position").notNull().unique(), // orden en que se asignan
   text: text("text").notNull(),
   theme: text("theme"), // preguntas temáticas son de Plus
   plusOnly: boolean("plus_only").notNull().default(false),
@@ -246,6 +264,7 @@ export const answers = pgTable(
 
 export const planCards = pgTable("plan_cards", {
   id: uuid("id").primaryKey().defaultRandom(),
+  position: integer("position").notNull().unique(),
   text: text("text").notNull(), // "Cocinar juntos"
   active: boolean("active").notNull().default(true),
 });
@@ -295,7 +314,7 @@ export const moods = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     day: date("day").notNull(),
-    mood: moodLevel("mood").notNull(),
+    mood: moodLevel("mood"), // puede activar cuidados sin elegir ánimo
     privateNote: text("private_note"), // nunca se expone a la pareja
     needsCare: boolean("needs_care").notNull().default(false),
   },
@@ -314,14 +333,33 @@ export const messages = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     kind: messageKind("kind").notNull().default("text"),
     body: text("body"),
-    photoUrl: text("photo_url"),
+    photoId: uuid("photo_id").references(() => photos.id, { onDelete: "set null" }),
     buzzPattern: buzzPattern("buzz_pattern"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("messages_couple_created_idx").on(t.coupleId, t.createdAt)],
 );
 
-/* ───────────── Recuerdos ───────────── */
+/* ───────────── Fotos y recuerdos ───────────── */
+
+/** Una foto privada de la pareja. El archivo vive en el almacenamiento (Blob o disco local). */
+export const photos = pgTable(
+  "photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    uploaderId: uuid("uploader_id")
+      .notNull()
+      .references(() => users.id),
+    storageKey: text("storage_key").notNull().unique(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("photos_couple_idx").on(t.coupleId, t.createdAt)],
+);
 
 export const memories = pgTable(
   "memories",
@@ -333,16 +371,22 @@ export const memories = pgTable(
     authorId: uuid("author_id").references(() => users.id), // null = hito automático
     kind: memoryKind("kind").notNull().default("photo"),
     title: text("title").notNull(),
-    photoUrls: text("photo_urls")
+    note: text("note"),
+    photoIds: uuid("photo_ids")
       .array()
       .notNull()
-      .default(sql`'{}'::text[]`),
-    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull().default(0),
-    moderation: moderationStatus("moderation").notNull().default("pending"),
+      .default(sql`'{}'::uuid[]`),
+    /** Clave de los hitos automáticos ("streak-7", "level-2"): evita crearlos dos veces. */
+    milestoneKey: text("milestone_key"),
     occurredOn: date("occurred_on").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("memories_couple_day_idx").on(t.coupleId, t.occurredOn)],
+  (t) => [
+    index("memories_couple_day_idx").on(t.coupleId, t.occurredOn),
+    uniqueIndex("memories_milestone_unique")
+      .on(t.coupleId, t.milestoneKey)
+      .where(sql`${t.milestoneKey} is not null`),
+  ],
 );
 
 /* ───────────── Registro de ciclo (dato de salud) ───────────── */

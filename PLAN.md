@@ -3,14 +3,14 @@
 Estado del lanzamiento en `web/` (Next.js 16). Se marca `[x]` cuando está hecho **y probado**.
 Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de los wireframes ("Ana", "Luis", "Pancho").
 
-Última actualización: 28 nov 2026.
+Última actualización: 28 nov 2026 (secciones 2, 3 y 4).
 
 ## 0. Base del proyecto
 - [x] Proyecto Next.js 16 + TypeScript en `web/`, sin tocar el visor `app/`
 - [x] Las 28 pantallas de los wireframes portadas como rutas
 - [x] Esquema de base de datos (Drizzle) y migración inicial
 - [x] Base local sin cuentas (`npm run dev:local`)
-- [x] Pruebas de la lógica (`npm run test:couple`) y prueba en navegador con dos personas
+- [x] Pruebas de la lógica (`npm test`) y prueba en navegador con dos personas
 
 ## 1. Cuenta y vínculo de pareja
 - [x] Login de prueba sin Google (`AUTH_FAKE=1`, nunca en producción)
@@ -25,23 +25,40 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 ## 2. Día a día de la pareja
 - [x] Inicio: nombres, días juntos, mesiversario y mascota reales
 - [x] Zumbido: 4 patrones, límite de 5 seguidos, No molestar, aviso con la app abierta
-- [ ] Pregunta del día con revelación mutua (`/pregunta`)
-- [ ] Racha y nivel de la mascota (hoy siempre muestran 0 y 1)
-- [ ] Ánimo y modo "necesito cuidados" (`/animo`), y que Inicio muestre el de la pareja
-- [ ] Coincidencias de la semana (`/coincidencias`)
-- [ ] Chat (`/chat`)
-- [ ] Ajustes: guardar avisos, No molestar y qué ve la pareja (hoy solo se ven)
+- [x] Pregunta del día: una por día sin repetir, revelación mutua, reacción y comentario
+- [x] Racha y nivel de la mascota: la racha suma cuando responden los dos; el nivel sube cada 7 días y no baja
+- [x] Ánimo, nota privada y "necesito cuidados", visibles para la pareja según sus Ajustes
+- [x] Coincidencias de la semana: 5 planes por semana, sin mostrar nunca los "no"
+- [x] Chat de texto en vivo, con los zumbidos dentro de la conversación
+- [x] Fotos en el chat (sección 3)
+- [x] Ajustes: recibir zumbidos, No molestar, hora de la pregunta y qué ve la pareja
+- [x] Aviso a la hora de la pregunta (sección 4)
 
 ## 3. Recuerdos
-- [ ] Almacenamiento de fotos privado con Vercel Blob
-- [ ] Línea de tiempo y espacio usado (`/recuerdos`)
-- [ ] Subir un recuerdo (`/nuevo-recuerdo`)
-- [ ] Revisión de fotos no permitidas (`/foto-rechazada`) · *falta decidir cómo se revisan*
+- [x] Almacenamiento privado: Vercel Blob en producción y disco local (`web/.data/uploads`) en desarrollo
+- [x] Las fotos nunca tienen enlace público: se sirven solo a las dos personas del espacio activo (si cierran el espacio, dejan de verse)
+- [x] La app reduce cada foto a 1600 px antes de subirla y así se borran la ubicación y el modelo del celular (EXIF)
+- [x] Espacio por pareja: 100 MB gratis y 50 GB con Plus; la barra y el aviso "Ver planes" son reales
+- [x] Línea de tiempo con recuerdos, mesiversarios y hitos automáticos (racha de 7 días, nivel de la mascota)
+- [x] Subir un recuerdo (hasta 10 fotos), ver el detalle y borrarlo (solo quien lo subió; libera el espacio)
+- [x] Fotos en el chat y "Guardar en recuerdos"
+- [x] Revisión automática de fotos con OpenAI (gratis); una foto rechazada no se guarda en ningún lado
+- [x] Limpieza diaria de fotos que se subieron y no se usaron
+- [ ] Crear el Blob store **privado** en Vercel y conectarlo al proyecto
+- [ ] Poner `OPENAI_API_KEY` en Vercel (sin ella las fotos no se revisan) y `SUPPORT_EMAIL`
+- [ ] Probar con fotos reales de un celular (HEIC en Android/Chrome puede fallar al comprimir)
+- [ ] Decidir la política para fotos de menores o ilegales: hoy no se guardan, así que no se pueden reportar
 
 ## 4. PWA y notificaciones
-- [ ] Manifiesto, íconos e instalación en la pantalla de inicio
-- [ ] Service worker
-- [ ] Notificaciones push (zumbido y pregunta con la app cerrada) · *en iPhone solo con la app instalada*
+- [x] Manifiesto e íconos (192, 512, maskable, apple-touch-icon y favicon con el logo u♥u)
+- [x] Instalar en la pantalla de inicio: botón en Ajustes e instrucciones para iPhone
+- [x] Service worker (solo avisos; no guarda páginas, así que nunca muestra datos viejos)
+- [x] Avisos push: zumbido, mensaje del chat (sin el texto) y respuesta a la pregunta de la pareja
+- [x] Interruptor "Avisos en este celular" en Ajustes y tarjeta de invitación en Inicio
+- [x] Recordatorio de la pregunta a la hora elegida (`/api/cron/recordatorios`, una vez al día por persona)
+- [x] Cabeceras de seguridad y ruta del cron protegida con secreto
+- [ ] Probar en un iPhone y en un Android reales · *no he podido; solo probé en Chrome de escritorio*
+- [ ] Generar las claves VAPID y el `CRON_SECRET` de producción y ponerlas en Vercel
 
 ## 5. Pagos con Yape (manual)
 - [ ] Tabla `payments` en lugar de las de Google Play y App Store
@@ -60,7 +77,7 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 
 ## 7. Privacidad y cuenta
 - [ ] Registro de ciclo con consentimiento y datos cifrados (`/ciclo`)
-- [ ] Descargar mis datos
+- [ ] Descargar mis datos (el enlace se quitó de Ajustes hasta que exista)
 - [ ] Borrar mi cuenta (`/borrar-cuenta`)
 - [ ] Redactar términos y política de privacidad
 
@@ -75,6 +92,8 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 - **Web/PWA** en lugar de app nativa para el MVP.
 - **Login:** Google, con modo de prueba mientras no haya credenciales. El registro por SMS se quitó.
 - **Base de datos:** Neon Postgres (gratis) en producción y Postgres local en desarrollo.
-- **Fotos:** Vercel Blob privado. El plan Hobby incluye 1 GB.
+- **Fotos:** Vercel Blob privado. El plan Hobby incluye 1 GB **en total**, por eso cada pareja gratis tiene 100 MB (unas 10 parejas llenan el cupo). Con más usuarios hay que pasar a Pro.
+- **Foto rechazada:** no hay botón de apelar, porque obligaría a guardar una foto que puede ser sexual o de un menor. En su lugar se muestra un correo de soporte (`SUPPORT_EMAIL`).
 - **Pagos:** QR de Yape con verificación manual. Para cobrar hay que pasar Vercel a Pro, porque Hobby no permite uso comercial.
+- **Recordatorio de la pregunta:** en el plan Hobby de Vercel un cron solo corre una vez al día (entre la hora indicada y 59 min después). `vercel.json` lo programa a las 8 p. m. de Lima. Para respetar la hora que elige cada persona hace falta llamar a la ruta cada 15 min desde un servicio externo gratis (cron-job.org) o pasar a Pro.
 - **Lo que no se puede en una web:** la vibración con patrón en iPhone y los widgets de pantalla de inicio.

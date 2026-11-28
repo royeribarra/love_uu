@@ -1,0 +1,251 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { z } from "zod";
+import { getDb } from "@/db";
+import { sendMessage, sendPhotoMessage, type ChatItem } from "@/lib/chat";
+import { todayLima, weekStart } from "@/lib/dates";
+import {
+  MAX_NOTE,
+  MAX_TITLE,
+  createMemory,
+  deleteMemory,
+  saveChatPhotoToMemory,
+} from "@/lib/memories";
+import { MOOD_IDS, saveMood } from "@/lib/mood";
+import { MAX_PHOTOS_PER_MEMORY } from "@/lib/photos";
+import { getStorage } from "@/lib/storage";
+import { answerPlan, resetMyPlans } from "@/lib/plans";
+import { REACTIONS, answerQuestion, reactToPartner, type AnswerResult } from "@/lib/question";
+import { removeSubscription, saveSubscription, sendToPartner } from "@/lib/push";
+import { requireReady } from "@/lib/session";
+import { firstName } from "@/lib/ui";
+import { settingsPatch, updateSettings, type SettingsPatch } from "@/lib/settings";
+
+/** Pareja activa de quien llama. Todo se calcula en el servidor: el cliente nunca manda ids. */
+async function ctx() {
+  const state = await requireReady();
+  if (state.couple?.status !== "active" || !state.partner) throw new Error("Sin espacio activo");
+  return {
+    db: await getDb(),
+    coupleId: state.couple.id,
+    userId: state.user.id,
+    partnerId: state.partner.id,
+    today: todayLima(),
+  };
+}
+
+async function myName() {
+  const state = await requireReady();
+  return firstName(state.user.name, "Tu pareja");
+}
+
+/* ───────────── Pregunta del día ───────────── */
+
+export async function answerQuestionAction(body: string): Promise<AnswerResult> {
+  const c = await ctx();
+  const res = await answerQuestion(c.db, { ...c, body: String(body ?? "") });
+  revalidatePath("/pregunta");
+  if (res.ok) {
+    const me = await myName();
+    after(() =>
+      sendToPartner(
+        c.db,
+        c.coupleId,
+        c.userId,
+        res.bothAnswered
+          ? {
+              title: "Love uu",
+              body: `${me} y tú ya respondieron 💛 Mira su respuesta`,
+              url: "/pregunta",
+              tag: "pregunta",
+              quiet: true,
+            }
+          : {
+              title: "Love uu",
+              body: `${me} ya respondió la pregunta de hoy. Es tu turno 💛`,
+              url: "/pregunta",
+              tag: "pregunta",
+              quiet: true,
+            },
+      ),
+    );
+  }
+  return res;
+}
+
+export async function reactAction(reaction: string | null): Promise<boolean> {
+  const parsed = z.enum(REACTIONS).nullable().safeParse(reaction);
+  if (!parsed.success) return false;
+  const c = await ctx();
+  return reactToPartner(c.db, { ...c, reaction: parsed.data });
+}
+
+export async function commentAction(comment: string): Promise<boolean> {
+  const c = await ctx();
+  return reactToPartner(c.db, { ...c, comment: String(comment ?? "") });
+}
+
+/* ───────────── Ánimo ───────────── */
+
+const moodPatch = z
+  .object({
+    mood: z.enum(MOOD_IDS).nullable(),
+    note: z.string().max(500),
+    needsCare: z.boolean(),
+  })
+  .partial()
+  .strict();
+
+export async function saveMoodAction(patch: z.infer<typeof moodPatch>): Promise<boolean> {
+  const parsed = moodPatch.safeParse(patch);
+  if (!parsed.success) return false;
+  const state = await requireReady();
+  await saveMood(await getDb(), { userId: state.user.id, day: todayLima(), ...parsed.data });
+  return true;
+}
+
+/* ───────────── Coincidencias ───────────── */
+
+export async function answerPlanAction(planCardId: string, yes: boolean): Promise<boolean> {
+  if (!z.uuid().safeParse(planCardId).success || typeof yes !== "boolean") return false;
+  const c = await ctx();
+  return answerPlan(c.db, { ...c, week: weekStart(c.today), planCardId, yes });
+}
+
+export async function resetPlansAction(): Promise<void> {
+  const c = await ctx();
+  await resetMyPlans(c.db, { ...c, week: weekStart(c.today) });
+}
+
+/* ───────────── Chat ───────────── */
+
+export async function sendMessageAction(body: string): Promise<ChatItem | null> {
+  const c = await ctx();
+  const saved = await sendMessage(c.db, {
+    coupleId: c.coupleId,
+    senderId: c.userId,
+    body: String(body ?? ""),
+  });
+  if (saved) {
+    const me = await myName();
+    // El aviso no incluye el texto: en la pantalla bloqueada la conversación sigue privada.
+    after(() =>
+      sendToPartner(c.db, c.coupleId, c.userId, {
+        title: me,
+        body: "Te escribió en Love uu",
+        url: "/chat",
+        tag: "chat",
+        quiet: true,
+        skipIfVisible: true,
+      }),
+    );
+  }
+  return saved;
+}
+
+/* ───────────── Ajustes ───────────── */
+
+export async function updateSettingsAction(patch: SettingsPatch): Promise<boolean> {
+  const parsed = settingsPatch.safeParse(patch);
+  if (!parsed.success) return false;
+  const state = await requireReady();
+  await updateSettings(await getDb(), state.user.id, parsed.data);
+  return true;
+}
+
+/* ───────────── Avisos en el celular (push) ───────────── */
+
+const subscriptionSchema = z.object({
+  endpoint: z.url().max(2048).startsWith("https://"),
+  keys: z.object({ p256dh: z.string().min(10).max(256), auth: z.string().min(10).max(128) }),
+});
+
+export async function subscribePushAction(sub: unknown, userAgent?: string): Promise<boolean> {
+  const parsed = subscriptionSchema.safeParse(sub);
+  if (!parsed.success) return false;
+  const state = await requireReady();
+  await saveSubscription(await getDb(), state.user.id, {
+    ...parsed.data,
+    userAgent: typeof userAgent === "string" ? userAgent.slice(0, 200) : null,
+  });
+  return true;
+}
+
+export async function unsubscribePushAction(endpoint: string): Promise<boolean> {
+  if (typeof endpoint !== "string" || endpoint.length > 2048) return false;
+  const state = await requireReady();
+  await removeSubscription(await getDb(), state.user.id, endpoint);
+  return true;
+}
+
+/* ───────────── Recuerdos y fotos ───────────── */
+
+const memorySchema = z.object({
+  title: z.string().trim().min(1).max(MAX_TITLE),
+  note: z.string().trim().max(MAX_NOTE).optional(),
+  occurredOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  photoIds: z.array(z.uuid()).min(1).max(MAX_PHOTOS_PER_MEMORY),
+});
+
+export async function createMemoryAction(
+  input: z.input<typeof memorySchema>,
+): Promise<{ ok: true; id: string } | { ok: false; reason: string }> {
+  const parsed = memorySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const c = await ctx();
+  const res = await createMemory(c.db, {
+    coupleId: c.coupleId,
+    authorId: c.userId,
+    ...parsed.data,
+  });
+  if (res.ok) revalidatePath("/recuerdos");
+  return res;
+}
+
+export async function deleteMemoryAction(id: string): Promise<boolean> {
+  if (!z.uuid().safeParse(id).success) return false;
+  const c = await ctx();
+  const ok = await deleteMemory(c.db, getStorage(), { coupleId: c.coupleId, userId: c.userId, id });
+  if (ok) revalidatePath("/recuerdos");
+  return ok;
+}
+
+export async function sendPhotoMessageAction(photoId: string, caption?: string) {
+  if (!z.uuid().safeParse(photoId).success) return null;
+  const c = await ctx();
+  const saved = await sendPhotoMessage(c.db, {
+    coupleId: c.coupleId,
+    senderId: c.userId,
+    photoId,
+    caption: typeof caption === "string" ? caption : undefined,
+  });
+  if (saved) {
+    const me = await myName();
+    after(() =>
+      sendToPartner(c.db, c.coupleId, c.userId, {
+        title: me,
+        body: "Te envió una foto",
+        url: "/chat",
+        tag: "chat",
+        quiet: true,
+        skipIfVisible: true,
+      }),
+    );
+  }
+  return saved;
+}
+
+export async function saveChatPhotoAction(messageId: string): Promise<string | null> {
+  if (!z.uuid().safeParse(messageId).success) return null;
+  const c = await ctx();
+  const res = await saveChatPhotoToMemory(c.db, {
+    coupleId: c.coupleId,
+    userId: c.userId,
+    messageId,
+  });
+  if (!res.ok) return null;
+  revalidatePath("/recuerdos");
+  return res.id;
+}

@@ -10,18 +10,21 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "test:couple": "tsx scripts/test-couple.mts",
     "db:local": "tsx scripts/local-db.mts",
-    "dev:local": "concurrently -k -n db,web -c magenta,cyan \"npm:db:local\" \"wait-on -t 30000 tcp:127.0.0.1:54329 && next dev\""
+    "dev:local": "concurrently -k -n db,web -c magenta,cyan \"npm:db:local\" \"wait-on -t 30000 tcp:127.0.0.1:54329 && next dev\"",
+    "test": "tsx scripts/test-couple.mts && tsx scripts/test-dia.mts && tsx --conditions=react-server scripts/test-push.mts && tsx --conditions=react-server scripts/test-fotos.mts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^2.9.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "next-auth": "^5.0.0-beta.32",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -32,6 +35,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "concurrently": "^10.0.7",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",

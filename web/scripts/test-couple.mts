@@ -1,12 +1,7 @@
-/** Pruebas de la lógica de vinculación contra Postgres en memoria (PGlite). Uso: npm run test:couple */
+/** Pruebas de vinculación y zumbidos contra Postgres en memoria (PGlite). Uso: npm test */
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
 import { eq } from "drizzle-orm";
 import * as schema from "../src/db/schema";
-import type { Db } from "../src/db/types";
 import {
   acceptRules,
   createCouple,
@@ -23,19 +18,9 @@ import {
 } from "../src/lib/couple";
 import { ageOn, coupleCounter, daysBetween, inQuietHours } from "../src/lib/dates";
 import { MAX_CONSECUTIVE, buzzesSince, getBuzzState, sendBuzz } from "../src/lib/buzz";
+import { testDb } from "./testdb.mjs";
 
-const client = new PGlite();
-const dir = path.join(import.meta.dirname, "../drizzle");
-for (const f of fs
-  .readdirSync(dir)
-  .filter((f) => f.endsWith(".sql"))
-  .sort()) {
-  for (const stmt of fs.readFileSync(path.join(dir, f), "utf8").split("--> statement-breakpoint")) {
-    if (stmt.trim()) await client.exec(stmt);
-  }
-}
-const db = drizzle(client, { schema }) as unknown as Db;
-
+const db = await testDb();
 const mk = (n: string) =>
   upsertGoogleUser(db, { googleId: "g-" + n, email: n + "@x.com", name: n });
 const flow = async (id: string) => (await getFlowState(db, id))!;

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { signIn, signOut } from "@/auth";
 import { getDb } from "@/db";
@@ -16,7 +17,8 @@ import {
 } from "@/lib/couple";
 import { ageOn, todayLima } from "@/lib/dates";
 import { fakeAuthEnabled } from "@/lib/flags";
-import { BUZZ_PATTERN_IDS, sendBuzz, type SendBuzzResult } from "@/lib/buzz";
+import { BUZZ_PATTERNS, BUZZ_PATTERN_IDS, sendBuzz, type SendBuzzResult } from "@/lib/buzz";
+import { sendToPartner } from "@/lib/push";
 import {
   redirectToNextStep,
   requireReady,
@@ -148,9 +150,22 @@ export async function sendBuzzAction(pattern: string): Promise<SendBuzzResult> {
   if (!parsed.success) return { ok: false, reason: "no-partner" };
   const state = await requireReady();
   if (state.couple?.status !== "active") return { ok: false, reason: "no-partner" };
-  return sendBuzz(await getDb(), {
-    coupleId: state.couple.id,
-    senderId: state.user.id,
-    pattern: parsed.data,
-  });
+  const db = await getDb();
+  const coupleId = state.couple.id;
+  const result = await sendBuzz(db, { coupleId, senderId: state.user.id, pattern: parsed.data });
+  if (result.ok) {
+    const pattern = BUZZ_PATTERNS[parsed.data];
+    // Con la app cerrada el zumbido llega como notificación; con la app abierta ya se avisa dentro.
+    after(() =>
+      sendToPartner(db, coupleId, state.user.id, {
+        title: state.user.name.trim().split(/\s+/)[0] || "Tu pareja",
+        body: `Te envió «${pattern.name}»`,
+        url: "/zumbido",
+        tag: "zumbido",
+        vibrate: [...pattern.vibrate],
+        skipIfVisible: true,
+      }),
+    );
+  }
+  return result;
 }

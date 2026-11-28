@@ -63,3 +63,14 @@ npm install
 npm run dev
 ```
 En Vercel, Root Directory = `web`. Las migraciones se generan con `npm run db:generate` y se aplican con `npm run db:migrate`.
+
+### PWA y avisos
+- La app se instala desde el navegador (Ajustes › Instalar la app). En iPhone hay que instalarla antes de poder activar los avisos.
+- Claves para los avisos: `npx web-push generate-vapid-keys` y pegar las dos en `NEXT_PUBLIC_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`.
+- El recordatorio de la pregunta usa `GET /api/cron/recordatorios` con `Authorization: Bearer $CRON_SECRET`. Vercel lo envía solo si defines `CRON_SECRET`.
+- Si la página se recarga sola sin parar en desarrollo, detén el servidor, mueve la carpeta `web/.next` y vuelve a arrancar.
+
+### Fotos
+- Se guardan en un Blob store **privado** de Vercel (crea uno en Storage › Blob y conéctalo al proyecto). En local van a `web/.data/uploads`.
+- La revisión automática necesita `OPENAI_API_KEY`. Sin ella las fotos se aceptan sin revisar.
+- Cada pareja tiene 100 MB gratis. Con el plan Hobby de Blob (1 GB en total) alcanza para unas 10 parejas.

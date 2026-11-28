@@ -17,7 +17,7 @@ const styles = `
 
 const ERRORS = {
   limit: (p: string) => `Ya enviaste 5 seguidos. Espera a que ${p} responda.`,
-  quiet: (p: string) => `${p} no recibe zumbidos de 11 p. m. a 7 a. m. Prueba más tarde.`,
+  quiet: (p: string) => `${p} está en No molestar. Prueba más tarde.`,
   off: (p: string) => `${p} tiene los zumbidos desactivados.`,
   "no-partner": () => "No se pudo enviar el zumbido.",
 } as const;
@@ -26,10 +26,19 @@ type Props = {
   partner: string;
   species: "dog" | "cat";
   initialLeft: number;
+  quiet: string | null;
+  receives: boolean;
   last: { pattern: BuzzPattern; time: string } | null;
 };
 
-export default function ZumbidoClient({ partner, species, initialLeft, last }: Props) {
+export default function ZumbidoClient({
+  partner,
+  species,
+  initialLeft,
+  quiet,
+  receives,
+  last,
+}: Props) {
   const [picked, setPicked] = useState<BuzzPattern>("toque");
   const [left, setLeft] = useState(initialLeft);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
@@ -195,7 +204,9 @@ export default function ZumbidoClient({ partner, species, initialLeft, last }: P
                 : `${partner} aún no te ha enviado zumbidos`}
             </div>
             <div className="tiny">
-              {`Puedes enviar ${left} más seguidos. ${partner} no recibe zumbidos de 11 p. m. a 7 a. m.`}
+              {!receives
+                ? `${partner} tiene los zumbidos desactivados.`
+                : `Puedes enviar ${left} más seguidos.${quiet ? ` ${partner} no recibe zumbidos ${quiet}.` : ""}`}
             </div>
           </div>
         </div>

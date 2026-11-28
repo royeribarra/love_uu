@@ -1,7 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { getDb } from "@/db";
 import { coupleCounter, todayLima } from "@/lib/dates";
+import { MOODS, getMyMood, getPartnerMood } from "@/lib/mood";
+import { currentStreak, getQuestionView } from "@/lib/question";
 import { requireReady } from "@/lib/session";
+import { AvisosCard } from "@/components/AvisosCard";
+import { BottomNav } from "@/components/BottomNav";
+import { vapidPublicKey } from "@/lib/push";
+import { plural } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "Inicio · Love uu" };
 
@@ -12,13 +19,7 @@ a{color:#A03A69}a:hover{color:#3B2220}
 .p3{background-position:100% 0%}
 .card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
 .tiny{font-size:12px;color:#7A5A55}
-.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E3D3CC;padding-top:8px}
-.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:#7A5A55;text-decoration:none}
-.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav .on{color:#A03A69;font-weight:800}
 `;
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export default async function Page() {
   const state = await requireReady();
@@ -28,6 +29,31 @@ export default async function Page() {
   const partner = state.partner?.name.split(" ")[0] ?? "Tu pareja";
   const today = todayLima();
   const counter = coupleCounter(couple.startedOn ?? today, today);
+  const db = await getDb();
+  const partnerId = state.partner?.id ?? null;
+  const [myMood, partnerMood, question] = await Promise.all([
+    getMyMood(db, state.user.id, today),
+    partnerId ? getPartnerMood(db, partnerId, today) : null,
+    getQuestionView(db, { coupleId: couple.id, userId: state.user.id, partnerId, today }),
+  ]);
+  const streak = currentStreak(pet, today);
+  const myMoodLabel = myMood?.needsCare
+    ? "Necesitas cuidados"
+    : myMood?.mood
+      ? MOODS[myMood.mood]
+      : "¿Cómo estás hoy?";
+  const partnerCare = !!partnerMood?.needsCare;
+  const partnerLabel = partnerCare
+    ? "Necesita cuidados"
+    : (partnerMood?.mood ?? "Aún sin ánimo hoy");
+  const questionHint =
+    question.mine && question.partner
+      ? "Respondieron los dos · ver respuestas"
+      : question.mine
+        ? `Ya respondiste · esperando a ${partner}`
+        : question.partnerAnswered
+          ? `${partner} ya respondió · tu turno`
+          : `Cuéntale a ${partner} lo que piensas`;
   const anniversary =
     counter.daysToNext === 0
       ? `¡Hoy cumplen ${plural(counter.nextMonthIndex, "mes", "meses")}!`
@@ -175,7 +201,7 @@ export default async function Page() {
                   fill="#E8697D"
                 ></path>
               </svg>
-              Racha de {plural(pet.streakDays, "día", "días")}
+              Racha de {plural(streak, "día", "días")}
             </div>
           </div>
         </div>
@@ -186,11 +212,18 @@ export default async function Page() {
             style={{ flex: "1 1 0", minWidth: "0", textDecoration: "none", color: "#3B2220" }}
           >
             <div className="tiny">Tú</div>
-            <div style={{ fontWeight: "800", fontSize: "15px" }}>¿Cómo estás hoy?</div>
+            <div style={{ fontWeight: "800", fontSize: "15px" }}>{myMoodLabel}</div>
           </Link>
-          <div className="card" style={{ flex: "1 1 0", minWidth: "0", background: "#FFFFFF" }}>
+          <div
+            className="card"
+            style={{
+              flex: "1 1 0",
+              minWidth: "0",
+              background: partnerCare ? "#F7D5DC" : "#FFFFFF",
+            }}
+          >
             <div className="tiny">{partner}</div>
-            <div style={{ fontWeight: "800", fontSize: "15px" }}>Aún sin ánimo hoy</div>
+            <div style={{ fontWeight: "800", fontSize: "15px" }}>{partnerLabel}</div>
           </div>
         </div>
         <Link
@@ -224,9 +257,9 @@ export default async function Page() {
               lineHeight: "1.2",
             }}
           >
-            ¿Qué canción te recuerda a mí?
+            {question.text}
           </div>
-          <div className="tiny">Cuéntale a {partner} lo que piensas</div>
+          <div className="tiny">{questionHint}</div>
         </Link>
         <Link
           href="/zumbido"
@@ -266,43 +299,8 @@ export default async function Page() {
           </span>
           Enviar zumbido
         </Link>
-        <nav className="nav" style={{ marginTop: "auto" }} aria-label="Navegación principal">
-          <Link className="on" aria-current="page" href="/inicio">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M3 9.5 L10 3.5 L17 9.5 V17 H12.5 V12 H7.5 V17 H3 Z"></path>
-            </svg>
-            Inicio
-          </Link>
-          <Link href="/chat">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M4 4.5 H16 A1.5 1.5 0 0 1 17.5 6 V12.5 A1.5 1.5 0 0 1 16 14 H9 L5.5 17 V14 H4 A1.5 1.5 0 0 1 2.5 12.5 V6 A1.5 1.5 0 0 1 4 4.5 Z"></path>
-            </svg>
-            Chat
-          </Link>
-          <Link href="/pregunta">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="10" r="7.5"></circle>
-              <path d="M7.8 8 A2.3 2.3 0 1 1 10.8 10.2 C10.2 10.5 10 11 10 11.8"></path>
-              <path d="M10 14.3 L10 14.4"></path>
-            </svg>
-            Pregunta
-          </Link>
-          <Link href="/recuerdos">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect>
-              <circle cx="7.5" cy="8.5" r="1.5"></circle>
-              <path d="M17.5 13 L13 9 L5 16"></path>
-            </svg>
-            Recuerdos
-          </Link>
-          <Link href="/animo">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="7" r="3.5"></circle>
-              <path d="M3.5 17.5 C4.5 13.5 7 12 10 12 C13 12 15.5 13.5 16.5 17.5"></path>
-            </svg>
-            Yo
-          </Link>
-        </nav>
+        <AvisosCard publicKey={vapidPublicKey} />
+        <BottomNav active={"/inicio"} style={{ marginTop: "auto" }} />
       </div>
     </>
   );

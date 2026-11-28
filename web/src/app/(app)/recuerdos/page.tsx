@@ -1,21 +1,43 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { BottomNav } from "@/components/BottomNav";
+import { getDb } from "@/db";
+import { shortDateEs, todayLima } from "@/lib/dates";
+import { listTimeline } from "@/lib/memories";
+import { storageUsage } from "@/lib/photos";
+import { requireReady } from "@/lib/session";
+import { plural } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "Recuerdos · Love uu" };
 
-const styles = `body{margin:0}
-a{color:#A03A69}a:hover{color:#3B2220}
+const styles = `
 .tiny{font-size:12px;color:#7A5A55}
-.item{position:relative;background:#FFFFFF;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.item{position:relative;background:#FFFFFF;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#3B2220}
 .item::before{content:"";position:absolute;left:-21px;top:16px;width:10px;height:10px;border-radius:50%;background:#A03A69}
-.ph{border-radius:12px;background:#E6DAD3;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#7A5A55}
-.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E3D3CC;padding-top:8px}
-.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:#7A5A55;text-decoration:none}
-.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav .on{color:#A03A69;font-weight:800}
+.ph{border-radius:12px;background:#E6DAD3;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
 `;
 
-export default function Page() {
+const mb = (bytes: number) =>
+  bytes >= 1024 ** 3
+    ? `${(bytes / 1024 ** 3).toFixed(1)} GB`
+    : `${Math.max(1, Math.round(bytes / 1024 ** 2))} MB`;
+
+export default async function Page() {
+  const state = await requireReady();
+  const db = await getDb();
+  const today = todayLima();
+  const [items, usage] = await Promise.all([
+    listTimeline(db, {
+      coupleId: state.couple!.id,
+      userId: state.user.id,
+      startedOn: state.couple!.startedOn,
+      today,
+    }),
+    storageUsage(db, state.couple!.id),
+  ]);
+  const almostFull = usage.percent >= 80;
+
   return (
     <>
       <style>{styles}</style>
@@ -37,115 +59,163 @@ export default function Page() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <h1
             style={{
-              margin: "0",
+              margin: 0,
               fontFamily: "var(--font-fredoka), sans-serif",
-              fontWeight: "700",
+              fontWeight: 700,
               fontSize: "30px",
-              lineHeight: "1.05",
+              lineHeight: 1.05,
             }}
           >
             Recuerdos
           </h1>
-          <div className="tiny" style={{ fontWeight: "800" }}>
-            Espacio 82 % usado
+          <div className="tiny" style={{ fontWeight: 800 }}>
+            Espacio {usage.percent} % usado
           </div>
         </div>
         <div
+          role="progressbar"
+          aria-label="Espacio usado"
+          aria-valuenow={usage.percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
           style={{ height: "8px", borderRadius: "4px", background: "#E3D3CC", overflow: "hidden" }}
         >
-          <div style={{ width: "82%", height: "100%", background: "#A03A69" }}></div>
+          <div
+            style={{
+              width: `${usage.percent}%`,
+              height: "100%",
+              background: almostFull ? "#A33A2E" : "#A03A69",
+            }}
+          />
         </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "12px",
-            borderLeft: "2px solid #E3D3CC",
-            marginLeft: "6px",
-            paddingLeft: "16px",
-          }}
-        >
-          <div className="item">
-            <div className="tiny">Hoy</div>
-            <div style={{ fontWeight: "800" }}>Ceviche en Chorrillos</div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                gap: "6px",
-              }}
-            >
-              <div className="ph" style={{ height: "96px" }}>
-                Foto
-              </div>
-              <div className="ph" style={{ height: "96px" }}>
-                Foto
-              </div>
-            </div>
-          </div>
-          <div className="item" style={{ background: "#F7D5DC" }}>
-            <div className="tiny" style={{ color: "#3B2220" }}>
-              15 oct · hito automático
-            </div>
+        <div className="tiny" style={{ marginTop: "-6px" }}>
+          {mb(usage.used)} de {mb(usage.quota)}
+        </div>
+
+        {items.length === 0 ? (
+          <div
+            style={{
+              background: "#FFFFFF",
+              borderRadius: "20px",
+              padding: "28px 20px",
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              gap: "6px",
+            }}
+          >
             <div
               style={{
                 fontFamily: "var(--font-fredoka), sans-serif",
-                fontWeight: "600",
-                fontSize: "18px",
-                color: "#A03A69",
+                fontWeight: 600,
+                fontSize: "20px",
               }}
             >
-              Cumplieron 8 meses
+              Aún no hay recuerdos
             </div>
+            <div className="tiny">Toca el + para guardar su primera foto juntos.</div>
           </div>
-          <div className="item">
-            <div className="tiny">2 oct</div>
-            <div style={{ fontWeight: "800" }}>Primera racha de 7 días</div>
-            <div className="tiny">Pancho subió al nivel 2</div>
-          </div>
-          <div className="item">
-            <div className="tiny">20 sep</div>
-            <div style={{ fontWeight: "800" }}>Cine y canchita</div>
-            <div className="ph" style={{ height: "72px" }}>
-              Foto
-            </div>
-          </div>
-        </div>
-        <div
-          style={{
-            background: "#E6DAD3",
-            borderRadius: "18px",
-            padding: "12px 14px",
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-          }}
-        >
-          <div style={{ flex: "1 1 0", minWidth: "0" }}>
-            <div style={{ fontWeight: "800", fontSize: "14px" }}>Su espacio está casi lleno</div>
-            <div className="tiny" style={{ color: "#3B2220" }}>
-              Consigan más con la membresía de pareja.
-            </div>
-          </div>
-          <Link
-            href="/tienda"
+        ) : (
+          <div
             style={{
-              minHeight: "44px",
               display: "flex",
-              alignItems: "center",
-              padding: "0 14px",
-              borderRadius: "999px",
-              background: "#3B2220",
-              color: "#F5EEEA",
-              fontWeight: "800",
-              fontSize: "13px",
-              textDecoration: "none",
-              flexShrink: "0",
+              flexDirection: "column",
+              gap: "12px",
+              borderLeft: "2px solid #E3D3CC",
+              marginLeft: "6px",
+              paddingLeft: "16px",
             }}
           >
-            Ver planes
-          </Link>
-        </div>
+            {items.map((it) =>
+              it.type === "milestone" ? (
+                <div key={it.id} className="item" style={{ background: "#F7D5DC" }}>
+                  <div className="tiny" style={{ color: "#3B2220" }}>
+                    {it.day === today ? "Hoy" : shortDateEs(it.day)} · hito automático
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-fredoka), sans-serif",
+                      fontWeight: 600,
+                      fontSize: "18px",
+                    }}
+                  >
+                    {it.title}
+                  </div>
+                </div>
+              ) : (
+                <Link key={it.id} href={`/recuerdos/${it.id}`} className="item">
+                  <div className="tiny">{it.day === today ? "Hoy" : shortDateEs(it.day)}</div>
+                  <div style={{ fontWeight: 800 }}>{it.title}</div>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns:
+                        it.photoIds.length === 1 ? "1fr" : "repeat(2, minmax(0, 1fr))",
+                      gap: "6px",
+                    }}
+                  >
+                    {it.photoIds.slice(0, 4).map((pid) => (
+                      <div
+                        key={pid}
+                        className="ph"
+                        style={{ height: it.photoIds.length === 1 ? "180px" : "96px" }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/api/fotos/${pid}`} alt="" loading="lazy" />
+                      </div>
+                    ))}
+                  </div>
+                  {it.photoIds.length > 4 && (
+                    <div className="tiny">
+                      +{plural(it.photoIds.length - 4, "foto más", "fotos más")}
+                    </div>
+                  )}
+                </Link>
+              ),
+            )}
+          </div>
+        )}
+
+        {almostFull && (
+          <div
+            style={{
+              background: "#F7D5DC",
+              borderRadius: "16px",
+              padding: "12px 14px",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+            }}
+          >
+            <div style={{ flex: "1 1 0", minWidth: 0 }}>
+              <div style={{ fontWeight: 800, fontSize: "14px" }}>
+                {usage.percent >= 100 ? "Su espacio está lleno" : "Su espacio está casi lleno"}
+              </div>
+              <div className="tiny" style={{ color: "#3B2220" }}>
+                Consigan más con la membresía de pareja.
+              </div>
+            </div>
+            <Link
+              href="/tienda"
+              style={{
+                minHeight: "44px",
+                display: "flex",
+                alignItems: "center",
+                padding: "0 14px",
+                borderRadius: "999px",
+                background: "#3B2220",
+                color: "#F5EEEA",
+                fontWeight: 800,
+                fontSize: "13px",
+                textDecoration: "none",
+                flexShrink: 0,
+              }}
+            >
+              Ver planes
+            </Link>
+          </div>
+        )}
+
         <Link
           href="/nuevo-recuerdo"
           aria-label="Agregar recuerdo"
@@ -159,7 +229,7 @@ export default function Page() {
             background: "#A03A69",
             color: "#FFFFFF",
             fontSize: "30px",
-            lineHeight: "1",
+            lineHeight: 1,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -169,43 +239,7 @@ export default function Page() {
         >
           +
         </Link>
-        <nav className="nav" style={{ marginTop: "auto" }} aria-label="Navegación principal">
-          <Link href="/inicio">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M3 9.5 L10 3.5 L17 9.5 V17 H12.5 V12 H7.5 V17 H3 Z"></path>
-            </svg>
-            Inicio
-          </Link>
-          <Link href="/chat">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M4 4.5 H16 A1.5 1.5 0 0 1 17.5 6 V12.5 A1.5 1.5 0 0 1 16 14 H9 L5.5 17 V14 H4 A1.5 1.5 0 0 1 2.5 12.5 V6 A1.5 1.5 0 0 1 4 4.5 Z"></path>
-            </svg>
-            Chat
-          </Link>
-          <Link href="/pregunta">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="10" r="7.5"></circle>
-              <path d="M7.8 8 A2.3 2.3 0 1 1 10.8 10.2 C10.2 10.5 10 11 10 11.8"></path>
-              <path d="M10 14.3 L10 14.4"></path>
-            </svg>
-            Pregunta
-          </Link>
-          <Link className="on" aria-current="page" href="/recuerdos">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect>
-              <circle cx="7.5" cy="8.5" r="1.5"></circle>
-              <path d="M17.5 13 L13 9 L5 16"></path>
-            </svg>
-            Recuerdos
-          </Link>
-          <Link href="/animo">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="7" r="3.5"></circle>
-              <path d="M3.5 17.5 C4.5 13.5 7 12 10 12 C13 12 15.5 13.5 16.5 17.5"></path>
-            </svg>
-            Yo
-          </Link>
-        </nav>
+        <BottomNav active="/recuerdos" style={{ marginTop: "auto" }} />
       </div>
     </>
   );
