@@ -1,6 +1,6 @@
-# Wireframes del MVP · versión 1
+# Wireframes del MVP · versión 2
 
-22 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
+28 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
 
 https://claude.ai/artifact/FRfMqt5BXoubEeTzs85gzz
 
@@ -32,6 +32,16 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 20 | `FotoRechazada.dc.html` | Foto no permitida por la revisión |
 | 21 | `AvisoCierre.dc.html` | Aviso de cierre (vista de quien no cerró) |
 | 22 | `Capsula.dc.html` | Cápsula de recuerdos y propuesta de volver |
+| 23 | `Coincidencias.dc.html` | Tarjetas de planes para responder sí o no |
+| 24 | `Fases.dc.html` | Modo yo: las cuatro fases de 30 días |
+| 25 | `Coach.dc.html` | Modo yo: ejercicios guiados y coach con IA (Plus) |
+| 26 | `Diario.dc.html` | Modo yo: diario privado |
+| 27 | `SuscripcionLista.dc.html` | Confirmación de Love uu Plus |
+| 28 | `BorrarCuenta.dc.html` | Confirmación para borrar la cuenta |
+
+## Verlas como app
+
+El visor en [`../app/`](../app/) muestra estas pantallas como una app navegable, y [`../loveuu-mvp.html`](../loveuu-mvp.html) es lo mismo en un solo archivo. Después de cambiar una pantalla, regenera ese archivo con `python app/build.py` desde la raíz del repositorio.
 
 ## Flujo del prototipo
 

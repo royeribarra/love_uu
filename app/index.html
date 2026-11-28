@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Love uu · prototipo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+  html,body{height:100%}
+  body{margin:0;background:#2A1C1A;font-family:"Nunito",system-ui,sans-serif;color:#F5EEEA}
+  .lp-layout{display:flex;justify-content:center;align-items:flex-start;gap:40px;padding:24px 16px;box-sizing:border-box;min-height:100%}
+  .lp-side{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:14px;position:sticky;top:24px}
+  .lp-logo{font-family:"Fredoka",sans-serif;font-weight:700;font-size:34px;letter-spacing:-0.03em;color:#F4C1CB;display:flex;align-items:baseline}
+  .lp-logo svg{margin:0 3px}
+  .lp-hint{font-size:13px;line-height:1.5;color:#C9B3AD;margin:0}
+  .lp-list{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 220px);overflow:auto}
+  .lp-list button{all:unset;cursor:pointer;padding:8px 10px;border-radius:10px;font-size:14px;color:#E6DAD3}
+  .lp-list button:hover{background:#3E2D2A}
+  .lp-list button[aria-current="true"]{background:#A03A69;color:#FFFFFF;font-weight:800}
+  .lp-list button:focus-visible{outline:2px solid #F4C1CB}
+  .lp-phone-wrap{flex-shrink:0}
+  .lp-actions{display:flex;gap:8px}
+  .lp-actions button{all:unset;cursor:pointer;padding:8px 12px;border-radius:999px;border:1px solid #5A4440;font-size:13px;font-weight:800;color:#F5EEEA}
+  .lp-actions button:hover{background:#3E2D2A}
+  .lp-actions button:focus-visible{outline:2px solid #F4C1CB}
+  #lp-toast{position:absolute;left:20px;right:20px;bottom:110px;background:#3B2220;color:#F5EEEA;border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);z-index:5}
+  [hidden]{display:none !important}
+  .lp-phone{width:390px;height:844px;border-radius:44px;overflow:hidden;background:#F5EEEA;box-shadow:0 0 0 10px #120B0A,0 30px 60px -20px rgba(0,0,0,.6);transform-origin:top left;position:relative}
+  #screen{width:390px;height:844px}
+  #screen-head{display:none}
+  @media (max-width:720px){
+    .lp-side{display:none}
+    .lp-layout{padding:0}
+    .lp-phone{border-radius:0;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="lp-layout">
+  <aside class="lp-side">
+    <div class="lp-logo">love u<svg width="12" height="11" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z" fill="#E8697D"></path></svg>u</div>
+    <p class="lp-hint">Prototipo del MVP. Navega tocando los botones de cada pantalla o salta directo desde esta lista.</p>
+    <div class="lp-actions">
+      <button type="button" id="lp-back">‹ Atrás</button>
+      <button type="button" id="lp-restart">Empezar de nuevo</button>
+    </div>
+    <nav class="lp-list" id="lp-list" aria-label="Pantallas"></nav>
+  </aside>
+  <div class="lp-phone-wrap" id="lp-wrap">
+    <div class="lp-phone" id="lp-phone">
+      <div id="screen-head"></div>
+      <div id="screen"></div>
+      <div id="lp-toast" role="status" hidden></div>
+    </div>
+  </div>
+</div>
+<script src="runtime.js?v=4"></script>
+</body>
+</html>

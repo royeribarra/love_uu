@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#24464F}a:hover{color:#4F8590}
+.en{background:#FFFFFF;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.en .d{font-size:12px;font-weight:800;color:#5F6A6D}
+.en .t{font-size:14px;line-height:1.45}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #D9DEDF;padding-top:8px}
+.nav a{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:13px;font-weight:700;color:#5F6A6D;text-decoration:none}
+.nav .on{color:#24464F;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 12px; background: #EEF1F1; font-family: 'Nunito', sans-serif; color: #24464F; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+  <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">Mi diario</h1>
+  <p style="margin: 0; font-size: 14px; color: #5F6A6D">Solo tú lo lees. Nunca se comparte.</p>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="hoy" style="font-size: 13px; font-weight: 700">Hoy, día 6</label>
+    <textarea id="hoy" rows="4" placeholder="¿Qué te pasó hoy por la cabeza?" style="border-radius: 16px; border: 1px solid #D9DEDF; background: #FFFFFF; padding: 12px 14px; font-family: 'Nunito', sans-serif; font-size: 15px; color: #24464F; resize: none; box-sizing: border-box"></textarea>
+    <button type="button" data-toast="Guardado en tu diario" style="min-height: 48px; border-radius: 999px; border: none; background: #24464F; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; cursor: pointer">Guardar</button>
+  </div>
+  <div class="en"><div class="d">Día 5 · Bajón</div><div class="t">Volví a escuchar nuestra canción. Esta vez la pude terminar.</div></div>
+  <div class="en"><div class="d">Día 3 · Mal</div><div class="t">Revisé su perfil tres veces. Mañana lo intento menos.</div></div>
+  <div class="en"><div class="d">Día 1 · Mal</div><div class="t">No sé qué escribir, pero quería escribir algo.</div></div>
+  <nav class="nav" style="margin-top: auto" aria-label="Navegación de Modo yo">
+    <a href="ModoYo.dc.html">Hoy</a>
+    <a href="Fases.dc.html">Fases</a>
+    <a href="Coach.dc.html">Coach</a>
+    <a class="on" href="Diario.dc.html" aria-current="page">Diario</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

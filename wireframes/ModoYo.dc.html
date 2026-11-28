@@ -17,8 +17,8 @@ a{color:#24464F}a:hover{color:#4F8590}
 .card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
 .tiny{font-size:12px;color:#5F6A6D}
 .mood{min-height:44px;border-radius:12px;border:2px solid #D9DEDF;background:#FFFFFF;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:#24464F}
-.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #D9DEDF;padding-top:8px}
-.nav span{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:12px;font-weight:700;color:#5F6A6D}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #D9DEDF;padding-top:8px}
+.nav a{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:13px;font-weight:700;color:#5F6A6D;text-decoration:none}
 .nav .on{color:#24464F;font-weight:800}
 </style>
 </helmet>
@@ -36,11 +36,11 @@ a{color:#24464F}a:hover{color:#4F8590}
   <div class="card" style="display: flex; flex-direction: column; gap: 8px">
     <div style="font-weight: 800">¿Cómo te sientes hoy?</div>
     <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Check-in de hoy">
-      <button type="button" class="mood" style="background: #24464F; color: #FFFFFF; border-color: #24464F" aria-pressed="true">Mal</button>
-      <button type="button" class="mood">Bajón</button>
-      <button type="button" class="mood">Normal</button>
-      <button type="button" class="mood">Bien</button>
-      <button type="button" class="mood">Feliz</button>
+      <button type="button" class="mood" data-toast="Check-in guardado. Un día a la vez" style="background: #24464F; color: #FFFFFF; border-color: #24464F" aria-pressed="true">Mal</button>
+      <button type="button" class="mood" data-toast="Check-in guardado. Un día a la vez">Bajón</button>
+      <button type="button" class="mood" data-toast="Check-in guardado. Un día a la vez">Normal</button>
+      <button type="button" class="mood" data-toast="Check-in guardado. Un día a la vez">Bien</button>
+      <button type="button" class="mood" data-toast="Check-in guardado. Un día a la vez">Feliz</button>
     </div>
   </div>
   <div class="card" style="background: #A9C3C8; display: flex; flex-direction: column; gap: 4px">
@@ -56,11 +56,10 @@ a{color:#24464F}a:hover{color:#4F8590}
     <div style="font-size: 13px; line-height: 1.45">Gratis: contenido guiado por fases y diario. Con membresía: coach con IA para conversar.</div>
   </div>
   <nav class="nav" style="margin-top: auto" aria-label="Navegación de Modo yo">
-    <span class="on" aria-current="page">Hoy</span>
-    <span>Fases</span>
-    <span>Coach</span>
-    <span>Diario</span>
-    <span>Yo</span>
+    <a class="on" href="ModoYo.dc.html" aria-current="page">Hoy</a>
+    <a href="Fases.dc.html">Fases</a>
+    <a href="Coach.dc.html">Coach</a>
+    <a href="Diario.dc.html">Diario</a>
   </nav>
 </div>
 </x-dc>
