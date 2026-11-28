@@ -1,5 +1,6 @@
 import { and, eq, isNull, lte, ne, sql } from "drizzle-orm";
 import type { Db } from "@/db/types";
+import { TERMS_VERSION } from "@/lib/constants";
 import {
   breakupJourneys,
   coupleMembers,
@@ -43,7 +44,8 @@ export async function upsertGoogleUser(
 ): Promise<string> {
   const [row] = await db
     .insert(users)
-    .values(input)
+    // Entrar con la cuenta implica aceptar los Términos y la Política: se guarda cuándo y cuál versión.
+    .values({ ...input, termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION })
     .onConflictDoUpdate({ target: users.googleId, set: { email: input.email } })
     .returning({ id: users.id });
   await db.insert(userSettings).values({ userId: row.id }).onConflictDoNothing();

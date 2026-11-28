@@ -71,6 +71,13 @@
       "when": 1795902680118,
       "tag": "0009_aviso_de_cierre",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795908531081,
+      "tag": "0010_privacidad",
+      "breakpoints": true
     }
   ]
 }

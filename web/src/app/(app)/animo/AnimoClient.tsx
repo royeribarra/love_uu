@@ -20,9 +20,18 @@ type Props = {
   petName: string;
   initial: { mood: Mood | null; note: string; needsCare: boolean };
   shares: { mood: boolean; care: boolean };
+  cycle: { available: boolean; on: boolean; suggest: boolean };
 };
 
-export default function AnimoClient({ me, partner, species, petName, initial, shares }: Props) {
+export default function AnimoClient({
+  me,
+  partner,
+  species,
+  petName,
+  initial,
+  shares,
+  cycle,
+}: Props) {
   const [mood, setMood] = useState(initial.mood);
   const [care, setCare] = useState(initial.needsCare);
   const [note, setNote] = useState(initial.note);
@@ -199,6 +208,40 @@ export default function AnimoClient({ me, partner, species, petName, initial, sh
         <div role="status" className="tiny" style={{ minHeight: "16px", textAlign: "center" }}>
           {status}
         </div>
+        {cycle.suggest && !care && (
+          <div
+            role="status"
+            className="card"
+            style={{
+              background: "#FFFFFF",
+              border: "2px solid #E8697D",
+              display: "flex",
+              gap: "10px",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ flex: 1, fontSize: "14px", lineHeight: 1.4 }}>
+              Hoy podría ser un día delicado. ¿Quieres activar «necesito cuidados»?
+            </div>
+            <button
+              type="button"
+              onClick={toggleCare}
+              style={{
+                minHeight: "44px",
+                padding: "0 14px",
+                borderRadius: "999px",
+                border: "none",
+                background: "#A03A69",
+                color: "#FFFFFF",
+                fontFamily: "inherit",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              Activar
+            </button>
+          </div>
+        )}
         <Link
           href="/ciclo"
           className="card"
@@ -211,8 +254,8 @@ export default function AnimoClient({ me, partner, species, petName, initial, sh
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
-            <span>Registro de ciclo · desactivado</span>
-            <span style={{ color: "#A03A69" }}>Activar ›</span>
+            <span>Registro de ciclo · {cycle.on ? "activado" : "desactivado"}</span>
+            <span style={{ color: "#A03A69" }}>{cycle.on ? "Ver ›" : "Activar ›"}</span>
           </div>
           <div className="tiny">
             Opcional. Requiere tu consentimiento. Nunca se comparte el detalle, solo el modo

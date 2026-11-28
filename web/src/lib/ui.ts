@@ -1,6 +1,8 @@
-/** Primer nombre para mostrar. */
+import { DELETED_NAME } from "@/lib/constants";
+
+/** Primer nombre para mostrar. Una cuenta borrada se muestra con el texto de reemplazo. */
 export const firstName = (name: string | null | undefined, fallback = "tu pareja") =>
-  name?.trim().split(/\s+/)[0] || fallback;
+  !name || name === DELETED_NAME ? fallback : name.trim().split(/\s+/)[0] || fallback;
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

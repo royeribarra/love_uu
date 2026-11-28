@@ -56,12 +56,14 @@ export default function AjustesClient({
   vapidKey,
   plan,
   closed,
+  cycleOn,
 }: {
   partner: string;
   initial: Values;
   vapidKey: string;
   plan: string;
   closed: boolean;
+  cycleOn: boolean;
 }) {
   const [v, setV] = useState(initial);
   const [status, setStatus] = useState<string | null>(null);
@@ -206,7 +208,7 @@ export default function AjustesClient({
               </div>
               <Link className="it" href="/ciclo">
                 <span>Registro de ciclo</span>
-                <span className="v">Desactivado ›</span>
+                <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
               </Link>
             </div>
           </>
@@ -249,6 +251,16 @@ export default function AjustesClient({
               <span className="v">›</span>
             </button>
           </form>
+          {closed && (
+            <Link className="it" href="/ciclo">
+              <span>Registro de ciclo</span>
+              <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
+            </Link>
+          )}
+          <a className="it" href="/api/mis-datos" download>
+            <span>Descargar mis datos</span>
+            <span className="v">›</span>
+          </a>
           <Link className="it" href="/borrar-cuenta">
             <span style={{ color: "#A33A2E", fontWeight: 800 }}>Borrar mi cuenta</span>
             <span className="v">›</span>
@@ -259,6 +271,13 @@ export default function AjustesClient({
             ? "Nunca compartimos tu ubicación."
             : `Nunca compartimos tu ubicación. ${partner} no puede ver qué cambias aquí, solo el resultado.`}
         </p>
+        <nav
+          aria-label="Documentos legales"
+          style={{ display: "flex", gap: "16px", fontSize: "13px", fontWeight: 800 }}
+        >
+          <Link href="/terminos">Términos</Link>
+          <Link href="/privacidad">Privacidad</Link>
+        </nav>
       </div>
     </>
   );

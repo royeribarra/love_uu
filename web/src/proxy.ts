@@ -4,7 +4,7 @@ import authConfig from "./auth.config";
 
 const { auth } = NextAuth(authConfig);
 
-const PUBLIC = [/^\/$/, /^\/registro$/, /^\/unirse\/[^/]+$/];
+const PUBLIC = [/^\/$/, /^\/registro$/, /^\/unirse\/[^/]+$/, /^\/terminos$/, /^\/privacidad$/];
 
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;

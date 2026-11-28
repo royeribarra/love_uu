@@ -26,6 +26,7 @@ export default async function Page() {
         answers={counts.answers}
         partner={firstName(state.partner?.name)}
         initialProposed={proposed}
+        canReturn={!!state.partner}
         support={process.env.SUPPORT_EMAIL ?? null}
       />
     </ModoYoShell>

@@ -15,6 +15,7 @@ type Props = {
   answers: number;
   partner: string;
   initialProposed: boolean;
+  canReturn: boolean;
   support: string | null;
 };
 
@@ -38,6 +39,7 @@ export default function CapsulaClient({
   answers,
   partner,
   initialProposed,
+  canReturn,
   support,
 }: Props) {
   const router = useRouter();
@@ -132,7 +134,14 @@ export default function CapsulaClient({
         Nadie puede ver los recuerdos mientras la cápsula está cerrada, ni tú ni {partner}.
       </div>
 
-      {!proposed ? (
+      {!canReturn ? (
+        <div style={opt} role="status">
+          <b style={{ fontSize: "15px" }}>No se puede reabrir</b>
+          <span style={{ fontSize: "13px", lineHeight: 1.45, color: "#5F6A6D" }}>
+            La otra persona ya no está en el espacio, así que no se puede volver a abrir.
+          </span>
+        </div>
+      ) : !proposed ? (
         <button
           type="button"
           style={{ ...opt, cursor: "pointer" }}

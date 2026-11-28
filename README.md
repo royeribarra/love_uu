@@ -86,3 +86,8 @@ En Vercel, Root Directory = `web`. Las migraciones se generan con `npm run db:ge
 - El archivo y el borrado ocurren en el cron diario (`/api/cron/recordatorios`), y también al abrir la app con el plazo vencido.
 - El coach con IA usa una API compatible con OpenAI (`OPENAI_API_KEY`, opcional `COACH_MODEL` y `COACH_API_URL`) y solo funciona con Plus.
 - **Antes de lanzar:** un psicólogo debe revisar los textos de `web/src/lib/modoyo.ts`, `web/src/lib/exercises.ts` y `web/src/lib/coach.ts` (incluida la lista de frases de riesgo).
+
+### Privacidad y cuenta
+- Ciclo menstrual opcional, con consentimiento; las fechas se cifran con `CYCLE_ENCRYPTION_KEY` (sin la clave, la función queda apagada).
+- `/api/mis-datos` descarga tus datos en JSON. `/borrar-cuenta` anonimiza la cuenta y conserva los pagos.
+- `/terminos` y `/privacidad` son borradores; los datos legales vienen de `LEGAL_*` en el entorno.

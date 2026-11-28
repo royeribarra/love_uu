@@ -3,6 +3,8 @@ import { getDb } from "@/db";
 import { fullDateEs } from "@/lib/dates";
 import { getPlus } from "@/lib/payments";
 import { vapidPublicKey } from "@/lib/push";
+import { cryptoEnabled } from "@/lib/crypto";
+import { getConsent } from "@/lib/cycle";
 import { requireAccount } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { firstName } from "@/lib/ui";
@@ -14,15 +16,17 @@ export default async function Page() {
   const state = await requireAccount();
   const closed = state.couple?.status !== "active";
   const db = await getDb();
-  const [s, plus] = await Promise.all([
+  const [s, plus, consent] = await Promise.all([
     getSettings(db, state.user.id),
     state.couple ? getPlus(db, state.couple.id) : Promise.resolve({ active: false, until: null }),
+    cryptoEnabled() ? getConsent(db, state.user.id) : null,
   ]);
   return (
     <AjustesClient
       partner={firstName(state.partner?.name)}
       vapidKey={vapidPublicKey}
       closed={closed}
+      cycleOn={!!consent}
       plan={
         plus.until ? `Plus hasta el ${fullDateEs(plus.until.toISOString().slice(0, 10))}` : "Gratis"
       }

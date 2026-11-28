@@ -2,7 +2,9 @@ import { timingSafeEqual } from "node:crypto";
 import { getDb } from "@/db";
 import { archiveExpiredCapsules, purgeExpiredArchives } from "@/lib/closing";
 import { cleanupOrphanPhotos } from "@/lib/photos";
+import { runCycleReminders } from "@/lib/cycle";
 import { runQuestionReminders } from "@/lib/reminders";
+import { cryptoEnabled } from "@/lib/crypto";
 import { getStorage } from "@/lib/storage";
 import { sendToUser } from "@/lib/push";
 
@@ -31,5 +33,9 @@ export async function GET(req: Request) {
   const orphans = await cleanupOrphanPhotos(db, storage, new Date(Date.now() - 24 * 3_600_000));
   const archived = await archiveExpiredCapsules(db);
   const purged = await purgeExpiredArchives(db, storage);
-  return Response.json({ ...result, orphans, archived, purged });
+  // Aviso neutro un día antes del inicio previsto (solo a quien activó el registro de ciclo).
+  const cycle = cryptoEnabled()
+    ? await runCycleReminders(db, (userId, payload) => sendToUser(db, userId, payload))
+    : { checked: 0, sent: 0 };
+  return Response.json({ ...result, orphans, archived, purged, cycle });
 }

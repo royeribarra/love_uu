@@ -61,6 +61,9 @@ export const users = pgTable(
     email: text("email"),
     name: text("name").notNull(),
     birthDate: date("birth_date"), // verificar 18+ en la API
+    /** Cuándo y qué versión de los Términos y la Política aceptó al crear la cuenta. */
+    termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+    termsVersion: text("terms_version"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
@@ -437,6 +440,8 @@ export const cycleConsents = pgTable("cycle_consents", {
     .references(() => users.id, { onDelete: "cascade" }),
   acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull(),
   suggestCareMode: boolean("suggest_care_mode").notNull().default(false),
+  /** Fecha del período previsto para el que ya se mandó el recordatorio (evita repetirlo). */
+  lastReminderFor: date("last_reminder_for"),
 });
 
 /** `encryptedPayload` se cifra en la app (AES-GCM) antes de guardar. Al desactivar se borran las filas. */

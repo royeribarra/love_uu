@@ -3,7 +3,7 @@
 Estado del lanzamiento en `web/` (Next.js 16). Se marca `[x]` cuando está hecho **y probado**.
 Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de los wireframes ("Ana", "Luis", "Pancho").
 
-Última actualización: 28 nov 2026 (secciones 2 a 6).
+Última actualización: 28 nov 2026 (secciones 2 a 7).
 
 ## 0. Base del proyecto
 - [x] Proyecto Next.js 16 + TypeScript en `web/`, sin tocar el visor `app/`
@@ -100,10 +100,15 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 - [ ] Probar el flujo completo con dos personas reales
 
 ## 7. Privacidad y cuenta
-- [ ] Registro de ciclo con consentimiento y datos cifrados (`/ciclo`)
-- [ ] Descargar mis datos (el enlace se quitó de Ajustes hasta que exista)
-- [ ] Borrar mi cuenta (`/borrar-cuenta`)
-- [ ] Redactar términos y política de privacidad
+- [x] Registro de ciclo con consentimiento y datos cifrados (`/ciclo`, AES-256-GCM con `CYCLE_ENCRYPTION_KEY`)
+- [x] Descargar mis datos (`/api/mis-datos`, enlace en Ajustes)
+- [x] Borrar mi cuenta (`/borrar-cuenta`): anonimiza la cuenta, borra datos personales, conserva pagos
+- [x] Términos y política de privacidad (`/terminos`, `/privacidad`) como borrador
+- [ ] Revisión de un abogado de Términos y Privacidad
+- [ ] Completar `LEGAL_NAME`, `LEGAL_RUC`, `LEGAL_ADDRESS`, `SUPPORT_EMAIL`, `LIBRO_RECLAMACIONES_URL`
+- [ ] Definir `CYCLE_ENCRYPTION_KEY` de producción y guardarla en un lugar seguro: si se pierde, las fechas no se recuperan
+- [ ] Libro de Reclamaciones (Indecopi)
+- Límites conocidos: la descarga incluye datos de las fotos pero no los archivos; el diario de Modo yo se lee solo en la descarga.
 
 ## 8. Lanzamiento
 - [ ] Crear la base en Neon y aplicar las migraciones

@@ -216,14 +216,9 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
           }}
         >
           {"Al continuar aceptas los "}
-          <a href="#" data-toast="Los términos están por redactar">
-            Términos
-          </a>
+          <a href="/terminos">Términos</a>
           {" y la "}
-          <a href="#" data-toast="La política de privacidad está por redactar">
-            Política de privacidad
-          </a>
-          .
+          <a href="/privacidad">Política de privacidad</a>.
         </p>
       </div>
     </>

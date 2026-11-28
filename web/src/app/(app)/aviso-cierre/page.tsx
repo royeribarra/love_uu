@@ -58,7 +58,7 @@ export default async function Page() {
           <div className="row">
             <span className="dot" />
             Nadie puede verlos mientras esté cerrada, ni tú ni{" "}
-            {who === "Tú" ? "la otra persona" : who}.
+            {who === "Tú" ? "la otra persona" : who === "Tu pareja" ? "tu pareja" : who}.
           </div>
           <div className="row">
             <span className="dot" />
