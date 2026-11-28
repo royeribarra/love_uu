@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tu perfil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:13px;font-weight:700}
+.f input{height:52px;border-radius:14px;border:1px solid #E3D3CC;background:#FFFFFF;padding:0 14px;font-family:'Nunito',sans-serif;font-size:16px;color:#3B2220;box-sizing:border-box}
+.hint{font-size:12px;color:#7A5A55}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <a href="Registro.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Atrás</a>
+    <div style="font-size: 12px; font-weight: 800; color: #7A5A55">Pasos 2 a 4 de 7</div>
+  </div>
+  <div style="display: flex; gap: 6px" aria-hidden="true">
+    <i style="display: block; flex: 1 1 0; height: 6px; border-radius: 3px; background: #A03A69"></i><i style="display: block; flex: 1 1 0; height: 6px; border-radius: 3px; background: #A03A69"></i><i style="display: block; flex: 1 1 0; height: 6px; border-radius: 3px; background: #A03A69"></i><i style="display: block; flex: 1 1 0; height: 6px; border-radius: 3px; background: #A03A69"></i><i style="display: block; flex: 1 1 0; height: 6px; border-radius: 3px; background: #E3D3CC"></i><i style="display: block; flex: 1 1 0; height: 6px; border-radius: 3px; background: #E3D3CC"></i><i style="display: block; flex: 1 1 0; height: 6px; border-radius: 3px; background: #E3D3CC"></i>
+  </div>
+  <div>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05">Cuéntanos de ti</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #7A5A55">Solo tu pareja verá estos datos.</p>
+  </div>
+  <div class="f"><label for="codigo-sms">Código que te enviamos por SMS</label><input id="codigo-sms" type="text" inputmode="numeric" value="4 8 2 9 1 7"></div>
+  <div class="f"><label for="nombre">¿Cómo te llamamos?</label><input id="nombre" type="text" value="Luis"></div>
+  <div class="f"><label for="cumple">Tu cumpleaños</label><input id="cumple" type="text" value="14 de marzo de 2003"><div class="hint">Le avisamos a tu pareja unos días antes.</div></div>
+  <div style="background: #E6DAD3; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+    <label for="desde" style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px">¿Desde cuándo están juntos?</label>
+    <input id="desde" type="text" value="25 de marzo de 2026" style="height: 52px; border-radius: 14px; border: 1px solid #E3D3CC; background: #FFFFFF; padding: 0 14px; font-family: 'Nunito', sans-serif; font-size: 16px; color: #3B2220; box-sizing: border-box">
+    <div class="hint" style="color: #3B2220">Con esta fecha calculamos su contador y sus mesiversarios. Tu pareja puede corregirla.</div>
+  </div>
+  <a href="Main.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: #A03A69; color: #FFFFFF; font-weight: 800; font-size: 16px; text-decoration: none">Continuar</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

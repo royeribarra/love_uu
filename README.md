@@ -12,6 +12,7 @@ Un espacio privado para dos: una pregunta al día, zumbidos que se sienten, recu
 | [`modelo-loveuu.html`](modelo-loveuu.html) | Precios y modelo de negocio: planes, créditos, reglas de cobro y calculadora del punto de equilibrio |
 | [`flujo-mvp.html`](flujo-mvp.html) | Flujo de pantallas del MVP y decisiones tomadas (versión de baja fidelidad) |
 | `mascota-perro.webp`, `mascota-gato.webp` | Ilustraciones de las mascotas en seis poses |
+| [`wireframes/`](wireframes/) | Fuente de las 22 pantallas del MVP diseñadas en Claude Design |
 
 Los archivos `.html` se abren directamente en el navegador.
 

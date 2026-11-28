@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Modo yo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#24464F}a:hover{color:#4F8590}
+.pet{background-image:url(/_blob/4f9e07f5d38ee51c7e96eb0a36ef6caa);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF}
+.p6{background-position:100% 100%}
+.card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
+.tiny{font-size:12px;color:#5F6A6D}
+.mood{min-height:44px;border-radius:12px;border:2px solid #D9DEDF;background:#FFFFFF;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:#24464F}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #D9DEDF;padding-top:8px}
+.nav span{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:12px;font-weight:700;color:#5F6A6D}
+.nav .on{color:#24464F;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 12px; background: #EEF1F1; font-family: 'Nunito', sans-serif; color: #24464F; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="display: flex; align-items: baseline; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.03em">love u<svg width="9" height="8" viewBox="0 0 20 18" aria-hidden="true" style="margin: 0 2px"><path d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z" fill="#E8697D"></path></svg></div>
+    <div class="tiny" style="font-weight: 800">Día 6 de 30</div>
+  </div>
+  <div style="background: #24464F; color: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #B9CBCF">Fase 1 de 4 · Protesta</div>
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2">Extrañar y querer volver es normal</div>
+    <div style="height: 6px; border-radius: 3px; background: #2F5A64; overflow: hidden"><div style="width: 20%; height: 100%; background: #E8697D"></div></div>
+    <div style="font-size: 13px; color: #D9DEDF">Lectura de 3 min · ejercicio de respiración</div>
+  </div>
+  <div class="card" style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-weight: 800">¿Cómo te sientes hoy?</div>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Check-in de hoy">
+      <button type="button" class="mood" style="background: #24464F; color: #FFFFFF; border-color: #24464F" aria-pressed="true">Mal</button>
+      <button type="button" class="mood">Bajón</button>
+      <button type="button" class="mood">Normal</button>
+      <button type="button" class="mood">Bien</button>
+      <button type="button" class="mood">Feliz</button>
+    </div>
+  </div>
+  <div class="card" style="background: #A9C3C8; display: flex; flex-direction: column; gap: 4px">
+    <div style="font-weight: 800">Llevas cinco días difíciles</div>
+    <div style="font-size: 13px; line-height: 1.45">Hablar con un profesional ayuda. Línea 113, opción 5 (MINSA), gratuita.</div>
+  </div>
+  <a href="Capsula.dc.html" class="card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #24464F">
+    <div class="pet p6" role="img" aria-label="Pancho pensativo, te acompaña" style="width: 76px; height: 64px; border-radius: 12px; flex-shrink: 0"></div>
+    <div style="min-width: 0"><div style="font-weight: 800">Cápsula de recuerdos</div><div class="tiny">24 días para decidir. Pancho se queda contigo.</div></div>
+  </a>
+  <div class="card" style="display: flex; flex-direction: column; gap: 4px">
+    <div style="font-weight: 800">Tu coach</div>
+    <div style="font-size: 13px; line-height: 1.45">Gratis: contenido guiado por fases y diario. Con membresía: coach con IA para conversar.</div>
+  </div>
+  <nav class="nav" style="margin-top: auto" aria-label="Navegación de Modo yo">
+    <span class="on" aria-current="page">Hoy</span>
+    <span>Fases</span>
+    <span>Coach</span>
+    <span>Diario</span>
+    <span>Yo</span>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

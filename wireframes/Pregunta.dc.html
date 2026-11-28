@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pregunta del día</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.pet{background-image:url(/_blob/4f9e07f5d38ee51c7e96eb0a36ef6caa);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF}
+.p5{background-position:50% 100%}
+.p3{background-position:100% 0%}
+.card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
+.tiny{font-size:12px;color:#7A5A55}
+.chip{background:#F7D5DC;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E3D3CC;padding-top:8px}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:#7A5A55;text-decoration:none}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .on{color:#A03A69;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 12px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 22px">Pregunta del día</div>
+    <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px"><svg width="14" height="13" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z" fill="#E8697D"></path></svg>12 días</div>
+  </div>
+  <div style="background: #E6DAD3; border-radius: 24px; padding: 20px 18px; display: flex; flex-direction: column; gap: 6px">
+    <div class="tiny" style="font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Jueves 27 de noviembre</div>
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1; color: #A03A69">¿Qué canción te recuerda a mí?</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="resp" style="font-size: 13px; font-weight: 700">Tu respuesta</label>
+    <textarea id="resp" rows="3" placeholder="Escribe aquí…" style="border-radius: 16px; border: 1px solid #E3D3CC; background: #FFFFFF; padding: 12px 14px; font-family: 'Nunito', sans-serif; font-size: 15px; color: #3B2220; resize: none; box-sizing: border-box">Contigo, de Kevin Kaarl</textarea>
+  </div>
+  <sc-if value="{{ hidden }}" hint-placeholder-val="{{ true }}">
+    <div class="card" style="display: flex; align-items: center; gap: 12px">
+      <div class="pet p5" role="img" aria-label="Pancho esperando, jugando con un ovillo" style="width: 76px; height: 64px; border-radius: 12px; flex-shrink: 0"></div>
+      <div style="min-width: 0"><div style="font-weight: 800; font-size: 15px">Ana ya respondió</div><div class="tiny">Su respuesta se revela cuando respondas tú.</div></div>
+    </div>
+    <button type="button" onClick="{{ reveal }}" style="min-height: 52px; border-radius: 999px; border: none; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer">Responder y revelar</button>
+  </sc-if>
+  <sc-if value="{{ shown }}" hint-placeholder-val="{{ false }}">
+    <div class="card" style="display: flex; flex-direction: column; gap: 6px; border: 2px solid #E8697D">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div class="pet p3" role="img" aria-label="Pancho feliz" style="width: 56px; height: 47px; border-radius: 10px; flex-shrink: 0"></div>
+        <div style="font-weight: 800; font-size: 15px">Ana respondió</div>
+      </div>
+      <div style="font-size: 15px; line-height: 1.45">"La que sonaba en el micro cuando nos conocimos en Barranco."</div>
+      <div style="display: flex; gap: 8px"><button type="button" style="min-height: 44px; flex: 1 1 0; border-radius: 999px; border: 1px solid #E3D3CC; background: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 700; color: #3B2220">Reaccionar</button><button type="button" style="min-height: 44px; flex: 1 1 0; border-radius: 999px; border: 1px solid #E3D3CC; background: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 700; color: #3B2220">Comentar</button></div>
+    </div>
+    <div style="text-align: center; font-weight: 800; color: #A03A69">Racha de 13 días · Pancho creció</div>
+  </sc-if>
+  <div class="card" style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px">Coincidencias de la semana</div>
+    <div class="tiny">Solo aparecen los planes en los que los dos dijeron sí.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="chip">Cocinar juntos</span><span class="chip">Ir a la playa</span><span class="chip">Maratón de pelis</span></div>
+  </div>
+  <nav class="nav" style="margin-top: auto" aria-label="Navegación principal">
+    <a href="Inicio.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 L10 3.5 L17 9.5 V17 H12.5 V12 H7.5 V17 H3 Z"></path></svg>Inicio</a>
+    <a href="Chat.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 H16 A1.5 1.5 0 0 1 17.5 6 V12.5 A1.5 1.5 0 0 1 16 14 H9 L5.5 17 V14 H4 A1.5 1.5 0 0 1 2.5 12.5 V6 A1.5 1.5 0 0 1 4 4.5 Z"></path></svg>Chat</a>
+    <a class="on" aria-current="page" href="Pregunta.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"></circle><path d="M7.8 8 A2.3 2.3 0 1 1 10.8 10.2 C10.2 10.5 10 11 10 11.8"></path><path d="M10 14.3 L10 14.4"></path></svg>Pregunta</a>
+    <a href="Recuerdos.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect><circle cx="7.5" cy="8.5" r="1.5"></circle><path d="M17.5 13 L13 9 L5 16"></path></svg>Recuerdos</a>
+    <a href="Animo.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5"></circle><path d="M3.5 17.5 C4.5 13.5 7 12 10 12 C13 12 15.5 13.5 16.5 17.5"></path></svg>Yo</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const shown = !!(this.state && this.state.shown);
+return { shown: shown, hidden: !shown, reveal: () => this.setState({ shown: true }) };
+}
+}
+</script>
+</body>
+</html>
