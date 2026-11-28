@@ -14,6 +14,7 @@ Un espacio privado para dos: una pregunta al día, zumbidos que se sienten, recu
 | `mascota-perro.webp`, `mascota-gato.webp` | Ilustraciones de las mascotas en seis poses |
 | [`loveuu-mvp.html`](loveuu-mvp.html) | **Prototipo navegable del MVP en un solo archivo.** Se abre con doble clic |
 | [`wireframes/`](wireframes/) | Fuente de las 28 pantallas del MVP diseñadas en Claude Design |
+| [`PLAN.md`](PLAN.md) | **Checklist del MVP:** qué está hecho y qué falta |
 | [`web/`](web/) | **App real en Next.js 16 + TypeScript.** Las 28 pantallas ya portadas como rutas, esquema de base de datos (Drizzle + Neon) y `/api` |
 | [`app/`](app/) | Visor que muestra las pantallas como app y `build.py`, que genera `loveuu-mvp.html` |
 
