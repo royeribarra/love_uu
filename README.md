@@ -12,7 +12,21 @@ Un espacio privado para dos: una pregunta al día, zumbidos que se sienten, recu
 | [`modelo-loveuu.html`](modelo-loveuu.html) | Precios y modelo de negocio: planes, créditos, reglas de cobro y calculadora del punto de equilibrio |
 | [`flujo-mvp.html`](flujo-mvp.html) | Flujo de pantallas del MVP y decisiones tomadas (versión de baja fidelidad) |
 | `mascota-perro.webp`, `mascota-gato.webp` | Ilustraciones de las mascotas en seis poses |
-| [`wireframes/`](wireframes/) | Fuente de las 22 pantallas del MVP diseñadas en Claude Design |
+| [`loveuu-mvp.html`](loveuu-mvp.html) | **Prototipo navegable del MVP en un solo archivo.** Se abre con doble clic |
+| [`wireframes/`](wireframes/) | Fuente de las 28 pantallas del MVP diseñadas en Claude Design |
+| [`app/`](app/) | Visor que muestra las pantallas como app y `build.py`, que genera `loveuu-mvp.html` |
+
+## Ver el prototipo
+
+La forma más simple: descarga `loveuu-mvp.html` y ábrelo en el navegador.
+
+Para trabajar sobre las pantallas, sirve la carpeta y abre el visor:
+
+```
+python -m http.server 8765
+```
+
+Luego entra a http://localhost:8765/app/. Si cambias algo en `wireframes/`, regenera el archivo único con `python app/build.py`.
 
 Los archivos `.html` se abren directamente en el navegador.
 
