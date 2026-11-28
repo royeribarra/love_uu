@@ -74,3 +74,15 @@ En Vercel, Root Directory = `web`. Las migraciones se generan con `npm run db:ge
 - Se guardan en un Blob store **privado** de Vercel (crea uno en Storage › Blob y conéctalo al proyecto). En local van a `web/.data/uploads`.
 - La revisión automática necesita `OPENAI_API_KEY`. Sin ella las fotos se aceptan sin revisar.
 - Cada pareja tiene 100 MB gratis. Con el plan Hobby de Blob (1 GB en total) alcanza para unas 10 parejas.
+
+### Pagos con Yape
+- Pon tu QR en `web/public/yape-qr.png` y define `YAPE_NUMBER`, `YAPE_HOLDER` y `ADMIN_EMAILS` (tu correo de Google).
+- Los pagos nuevos aparecen en `/admin/pagos`. Aprueba solo si ves el mismo número de operación y monto en tu app de Yape.
+- `/admin/pagos/export` descarga todos los pagos en Excel (CSV).
+- En desarrollo con el login de prueba, entra con el nombre `Admin` y usa `ADMIN_EMAILS=admin@fake.local`.
+
+### Cierre del espacio y Modo yo
+- Cerrar el espacio deja los recuerdos en una cápsula 30 días y pasa a los dos a Modo yo. Si los dos proponen volver, se reabre todo; si no, al día 30 se archiva 2 años y luego se borra.
+- El archivo y el borrado ocurren en el cron diario (`/api/cron/recordatorios`), y también al abrir la app con el plazo vencido.
+- El coach con IA usa una API compatible con OpenAI (`OPENAI_API_KEY`, opcional `COACH_MODEL` y `COACH_API_URL`) y solo funciona con Plus.
+- **Antes de lanzar:** un psicólogo debe revisar los textos de `web/src/lib/modoyo.ts`, `web/src/lib/exercises.ts` y `web/src/lib/coach.ts` (incluida la lista de frases de riesgo).

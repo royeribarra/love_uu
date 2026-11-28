@@ -50,6 +50,27 @@
       "when": 1795899533210,
       "tag": "0006_fotos_y_recuerdos",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795901022476,
+      "tag": "0007_quitar_tiendas_de_apps",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795901039032,
+      "tag": "0008_pagos_yape",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795902680118,
+      "tag": "0009_aviso_de_cierre",
+      "breakpoints": true
     }
   ]
 }

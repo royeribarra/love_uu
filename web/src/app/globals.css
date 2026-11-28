@@ -63,3 +63,25 @@ a {
   color: #a03a69;
   font-weight: 800;
 }
+
+/* Barra de Modo yo (ModoYoNav) */
+.mnav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid #d9dedf;
+  padding-top: 8px;
+}
+.mnav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5f6a6d;
+  text-decoration: none;
+}
+.mnav .on {
+  color: #24464f;
+  font-weight: 800;
+}

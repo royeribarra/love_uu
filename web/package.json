@@ -12,7 +12,7 @@
     "db:studio": "drizzle-kit studio",
     "db:local": "tsx scripts/local-db.mts",
     "dev:local": "concurrently -k -n db,web -c magenta,cyan \"npm:db:local\" \"wait-on -t 30000 tcp:127.0.0.1:54329 && next dev\"",
-    "test": "tsx scripts/test-couple.mts && tsx scripts/test-dia.mts && tsx --conditions=react-server scripts/test-push.mts && tsx --conditions=react-server scripts/test-fotos.mts"
+    "test": "tsx scripts/test-couple.mts && tsx scripts/test-dia.mts && tsx --conditions=react-server scripts/test-push.mts && tsx --conditions=react-server scripts/test-fotos.mts && tsx --conditions=react-server scripts/test-pagos.mts && tsx --conditions=react-server scripts/test-cierre.mts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

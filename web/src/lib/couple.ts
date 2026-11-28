@@ -1,6 +1,14 @@
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNull, lte, ne, sql } from "drizzle-orm";
 import type { Db } from "@/db/types";
-import { coupleMembers, couples, pets, userSettings, users } from "@/db/schema";
+import {
+  breakupJourneys,
+  coupleMembers,
+  couples,
+  pets,
+  reconciliationProposals,
+  userSettings,
+  users,
+} from "@/db/schema";
 
 export const INVITE_TTL_MS = 24 * 60 * 60 * 1000;
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin 0/O/1/I/L
@@ -50,9 +58,52 @@ export async function updateProfile(
   await db.update(users).set(data).where(eq(users.id, userId));
 }
 
+/* ───────────── Cápsula y archivo ───────────── */
+
+/** Años que se guarda un espacio archivado antes de borrar su contenido. */
+export const ARCHIVE_YEARS = 2;
+
+/**
+ * Pasa a "archivado" una cápsula cuyo plazo de 30 días ya venció, y libera a las dos personas
+ * para que puedan empezar un espacio nuevo. Se puede llamar muchas veces sin efecto extra.
+ */
+export async function archiveCapsuleIfExpired(
+  db: Db,
+  coupleId: string,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const done = await db
+    .update(couples)
+    .set({
+      status: "archived",
+      archiveEndsAt: sql`${couples.capsuleEndsAt} + make_interval(years => ${ARCHIVE_YEARS})`,
+    })
+    .where(
+      and(eq(couples.id, coupleId), eq(couples.status, "capsule"), lte(couples.capsuleEndsAt, now)),
+    )
+    .returning({ id: couples.id });
+  if (done.length === 0) return false;
+  await db
+    .update(coupleMembers)
+    .set({ leftAt: now })
+    .where(and(eq(coupleMembers.coupleId, coupleId), isNull(coupleMembers.leftAt)));
+  await db.delete(reconciliationProposals).where(eq(reconciliationProposals.coupleId, coupleId));
+  return true;
+}
+
 /* ───────────── Estado del flujo ───────────── */
 
-export async function getFlowState(db: Db, userId: string) {
+export type FlowState = {
+  user: typeof users.$inferSelect;
+  couple: typeof couples.$inferSelect | null;
+  myRulesAcceptedAt: Date | null;
+  partner: { id: string; name: string; rulesAcceptedAt: Date | null } | null;
+  pet: typeof pets.$inferSelect | null;
+  /** Recorrido de Modo yo de esta persona en el espacio actual (si lo cerraron). */
+  journey: { startedAt: Date; noticeSeenAt: Date | null; coupleId: string } | null;
+};
+
+export async function getFlowState(db: Db, userId: string): Promise<FlowState | null> {
   const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   if (!user || user.deletedAt) return null;
 
@@ -63,7 +114,25 @@ export async function getFlowState(db: Db, userId: string) {
     .where(and(eq(coupleMembers.userId, userId), isNull(coupleMembers.leftAt)))
     .limit(1);
 
-  if (!mine) return { user, couple: null, myRulesAcceptedAt: null, partner: null, pet: null };
+  if (!mine) {
+    return { user, couple: null, myRulesAcceptedAt: null, partner: null, pet: null, journey: null };
+  }
+
+  // Si la cápsula ya venció, se archiva ahora y esta persona queda sin espacio.
+  if (mine.couple.status === "capsule" && mine.couple.capsuleEndsAt) {
+    if (mine.couple.capsuleEndsAt.getTime() <= Date.now()) {
+      if (await archiveCapsuleIfExpired(db, mine.couple.id)) {
+        return {
+          user,
+          couple: null,
+          myRulesAcceptedAt: null,
+          partner: null,
+          pet: null,
+          journey: null,
+        };
+      }
+    }
+  }
 
   const [partner] = await db
     .select({ id: users.id, name: users.name, rulesAcceptedAt: coupleMembers.rulesAcceptedAt })
@@ -79,6 +148,18 @@ export async function getFlowState(db: Db, userId: string) {
     .limit(1);
 
   const [pet] = await db.select().from(pets).where(eq(pets.coupleId, mine.couple.id)).limit(1);
+  const [journeyRow] = await db
+    .select({
+      startedAt: breakupJourneys.startedAt,
+      noticeSeenAt: breakupJourneys.noticeSeenAt,
+      coupleId: breakupJourneys.coupleId,
+    })
+    .from(breakupJourneys)
+    .where(and(eq(breakupJourneys.userId, userId), eq(breakupJourneys.coupleId, mine.couple.id)))
+    .limit(1);
+  // El `[x]` de un select no incluye `undefined` en el tipo; lo declaramos para que se compruebe.
+  const journey: { startedAt: Date; noticeSeenAt: Date | null; coupleId: string } | undefined =
+    journeyRow;
 
   return {
     user,
@@ -86,10 +167,9 @@ export async function getFlowState(db: Db, userId: string) {
     myRulesAcceptedAt: mine.rulesAcceptedAt,
     partner: partner ?? null,
     pet: pet ?? null,
+    journey: journey ?? null,
   };
 }
-
-export type FlowState = NonNullable<Awaited<ReturnType<typeof getFlowState>>>;
 
 /** Pantalla que le toca a la persona según cuánto ha avanzado. */
 export function nextPath(s: FlowState): string {
@@ -97,7 +177,11 @@ export function nextPath(s: FlowState): string {
   if (!s.couple) return "/perfil";
   if (s.couple.status === "pending") return s.myRulesAcceptedAt ? "/esperando" : "/vinculacion";
   if (s.couple.status === "active") return s.pet ? "/inicio" : "/mascota";
-  return "/modo-yo"; // capsule, archived
+  // Espacio cerrado: quien no cerró primero ve un aviso cuidadoso y luego entra a Modo yo.
+  if (s.couple.status === "capsule") {
+    return s.journey && !s.journey.noticeSeenAt ? "/aviso-cierre" : "/modo-yo";
+  }
+  return "/perfil"; // archivado o borrado: puede empezar de nuevo
 }
 
 /* ───────────── Crear y unirse ───────────── */

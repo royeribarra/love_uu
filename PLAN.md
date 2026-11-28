@@ -3,7 +3,7 @@
 Estado del lanzamiento en `web/` (Next.js 16). Se marca `[x]` cuando está hecho **y probado**.
 Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de los wireframes ("Ana", "Luis", "Pancho").
 
-Última actualización: 28 nov 2026 (secciones 2, 3 y 4).
+Última actualización: 28 nov 2026 (secciones 2 a 6).
 
 ## 0. Base del proyecto
 - [x] Proyecto Next.js 16 + TypeScript en `web/`, sin tocar el visor `app/`
@@ -61,19 +61,43 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 - [ ] Generar las claves VAPID y el `CRON_SECRET` de producción y ponerlas en Vercel
 
 ## 5. Pagos con Yape (manual)
-- [ ] Tabla `payments` en lugar de las de Google Play y App Store
-- [ ] Tienda con tu QR de Yape (`/tienda`)
-- [ ] Formulario para subir la captura o el código de operación
-- [ ] Activar Plus o sumar créditos a mano (al inicio con Excel)
-- [ ] Panel admin para ver y aprobar pagos · *después*
-- [ ] Confirmación de Plus (`/suscripcion-lista`)
+- [x] Tabla `payments` (con el precio de ese momento) en lugar de las de Google Play y App Store
+- [x] Tienda con los precios reales: Plus S/ 11.90 al mes o S/ 99.90 al año, y créditos 100, 250 y 600
+- [x] Pantalla "Pagar con Yape": tu QR, el monto exacto, tu número y un formulario para el número de operación
+- [x] Cada número de operación solo se puede usar una vez; máximo 3 pagos en revisión por pareja
+- [x] Panel `/admin/pagos` para aprobar o rechazar (con motivo) y descarga a Excel (CSV)
+- [x] Al aprobar: Plus activa 50 GB y 50 créditos de regalo; si ya tenían Plus, el nuevo período empieza donde termina el actual
+- [x] Créditos de regalo cada mes mientras haya Plus; el saldo es de la pareja
+- [x] Avisos: a ti cuando llega un pago y a la pareja cuando se aprueba o rechaza
+- [x] Pantalla de confirmación según el estado: en revisión, aprobado o rechazado con su motivo
+- [x] Ajustes muestra "Plus hasta el …"
+- [ ] Subir tu QR: guardarlo como `web/public/yape-qr.png` (mientras no esté, se muestra tu número)
+- [ ] Poner `YAPE_NUMBER`, `YAPE_HOLDER` y `ADMIN_EMAILS` en Vercel
+- [ ] Pasar Vercel a Pro antes de cobrar: el plan Hobby no permite uso comercial
+- [ ] Catálogo para **gastar** los créditos (razas, accesorios, camitas): hoy se pueden comprar pero no usar
+- [ ] Preguntas temáticas, accesorios de temporada y coach con IA (la tienda los muestra como "pronto")
+- [ ] Cancelar o devolver un pago ya aprobado (hoy habría que hacerlo en la base de datos)
 
 ## 6. Cierre del espacio y Modo yo
-- [ ] Cerrar el espacio (`/cerrar`) y aviso a la pareja (`/aviso-cierre`)
-- [ ] Modo yo: día y fase (`/modo-yo`, `/fases`)
-- [ ] Diario privado (`/diario`)
-- [ ] Coach: ejercicios guiados gratis; coach con IA solo en Plus (`/coach`)
-- [ ] Cápsula de recuerdos y propuesta de volver (`/capsula`)
+- [x] Cerrar el espacio (`/cerrar`): cualquiera de los dos, sin permiso del otro, con mensaje de despedida opcional
+- [x] Al cerrar: se apagan zumbidos, chat, ánimo y preguntas; las fotos dejan de verse; los dos entran a Modo yo
+- [x] Aviso cuidadoso para quien no cerró (`/aviso-cierre`), con el mensaje de despedida y sin posibilidad de responder
+- [x] Modo yo (`/modo-yo`): día de 30, fase, lectura del día, check-in de ánimo y línea de ayuda siempre visible
+- [x] Fases (`/fases`): las 4 etapas con "Estás aquí"
+- [x] Diario privado (`/diario`): solo lo ve quien lo escribe; se puede borrar entrada por entrada
+- [x] Coach gratis (`/coach`): respiración 4·7·8, carta que no vas a enviar y tres planes solo para ti
+- [x] Coach con IA solo con Plus (`/coach/conversar`): si hay frases de riesgo no llama al modelo y muestra la Línea 113
+- [x] Cápsula (`/capsula`): días para decidir, proponer volver (privado hasta que sea mutuo), retirarla y borrar lo que subí con confirmación
+- [x] Si los dos proponen volver, se reabre todo tal como estaba (recuerdos, fotos, mascota y racha)
+- [x] Al día 30 se archiva 2 años y los dos quedan libres para empezar un espacio nuevo
+- [x] Pasados los 2 años el cron borra fotos, recuerdos, chat y respuestas (se conservan los pagos)
+- [ ] **Revisión por un psicólogo** de todos los textos de Modo yo (fases, lecturas, ejercicios, frases de riesgo y las instrucciones del coach). No se debe lanzar sin esto
+- [ ] Confirmar con el MINSA que "Línea 113, opción 5" sigue vigente y añadir una línea de emergencia local
+- [ ] Poner `OPENAI_API_KEY` (también activa el coach); opcional `COACH_MODEL` y `COACH_API_URL` si usas otro proveedor compatible
+- [ ] Decidir cómo se atiende la "solicitud formal" para recuperar lo archivado (hoy: un correo a `SUPPORT_EMAIL`)
+- [ ] Decidir si el coach con IA se puede comprar por separado: hoy solo lo tiene quien tenía Plus al cerrar
+- [ ] Mi diario cuando termina Modo yo: los datos se conservan pero no hay pantalla para leerlo; se resolverá con "Descargar mis datos" (sección 7)
+- [ ] Probar el flujo completo con dos personas reales
 
 ## 7. Privacidad y cuenta
 - [ ] Registro de ciclo con consentimiento y datos cifrados (`/ciclo`)
@@ -94,6 +118,6 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 - **Base de datos:** Neon Postgres (gratis) en producción y Postgres local en desarrollo.
 - **Fotos:** Vercel Blob privado. El plan Hobby incluye 1 GB **en total**, por eso cada pareja gratis tiene 100 MB (unas 10 parejas llenan el cupo). Con más usuarios hay que pasar a Pro.
 - **Foto rechazada:** no hay botón de apelar, porque obligaría a guardar una foto que puede ser sexual o de un menor. En su lugar se muestra un correo de soporte (`SUPPORT_EMAIL`).
-- **Pagos:** QR de Yape con verificación manual. Para cobrar hay que pasar Vercel a Pro, porque Hobby no permite uso comercial.
+- **Pagos:** QR de Yape con verificación manual: la persona avisa con el número de operación y tú lo compruebas en tu propia app de Yape. No hace falta captura. Sin cobros automáticos: cada pago compra un mes o un año. Para cobrar hay que pasar Vercel a Pro, porque Hobby no permite uso comercial.
 - **Recordatorio de la pregunta:** en el plan Hobby de Vercel un cron solo corre una vez al día (entre la hora indicada y 59 min después). `vercel.json` lo programa a las 8 p. m. de Lima. Para respetar la hora que elige cada persona hace falta llamar a la ruta cada 15 min desde un servicio externo gratis (cron-job.org) o pasar a Pro.
 - **Lo que no se puede en una web:** la vibración con patrón en iPhone y los widgets de pantalla de inicio.

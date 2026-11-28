@@ -1,0 +1,1 @@
+ALTER TABLE "breakup_journeys" ADD COLUMN "notice_seen_at" timestamp with time zone;

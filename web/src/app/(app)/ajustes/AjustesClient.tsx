@@ -54,10 +54,14 @@ export default function AjustesClient({
   partner,
   initial,
   vapidKey,
+  plan,
+  closed,
 }: {
   partner: string;
   initial: Values;
   vapidKey: string;
+  plan: string;
+  closed: boolean;
 }) {
   const [v, setV] = useState(initial);
   const [status, setStatus] = useState<string | null>(null);
@@ -95,7 +99,7 @@ export default function AjustesClient({
         }}
       >
         <Link
-          href="/animo"
+          href={closed ? "/modo-yo" : "/animo"}
           style={{
             alignSelf: "flex-start",
             minHeight: "44px",
@@ -105,7 +109,7 @@ export default function AjustesClient({
             textDecoration: "none",
           }}
         >
-          ‹ Yo
+          ‹ {closed ? "Modo yo" : "Yo"}
         </Link>
         <h1
           style={{
@@ -178,31 +182,35 @@ export default function AjustesClient({
           )}
         </div>
 
-        <div className="sec">Qué ve {partner}</div>
-        <div className="box">
-          <div className="it">
-            <label htmlFor="sh-animo">Mi ánimo del día</label>
-            <input
-              id="sh-animo"
-              type="checkbox"
-              checked={v.shareMood}
-              onChange={(e) => set({ shareMood: e.target.checked })}
-            />
-          </div>
-          <div className="it">
-            <label htmlFor="sh-cuid">Modo cuidados</label>
-            <input
-              id="sh-cuid"
-              type="checkbox"
-              checked={v.shareCareMode}
-              onChange={(e) => set({ shareCareMode: e.target.checked })}
-            />
-          </div>
-          <Link className="it" href="/ciclo">
-            <span>Registro de ciclo</span>
-            <span className="v">Desactivado ›</span>
-          </Link>
-        </div>
+        {!closed && (
+          <>
+            <div className="sec">Qué ve {partner}</div>
+            <div className="box">
+              <div className="it">
+                <label htmlFor="sh-animo">Mi ánimo del día</label>
+                <input
+                  id="sh-animo"
+                  type="checkbox"
+                  checked={v.shareMood}
+                  onChange={(e) => set({ shareMood: e.target.checked })}
+                />
+              </div>
+              <div className="it">
+                <label htmlFor="sh-cuid">Modo cuidados</label>
+                <input
+                  id="sh-cuid"
+                  type="checkbox"
+                  checked={v.shareCareMode}
+                  onChange={(e) => set({ shareCareMode: e.target.checked })}
+                />
+              </div>
+              <Link className="it" href="/ciclo">
+                <span>Registro de ciclo</span>
+                <span className="v">Desactivado ›</span>
+              </Link>
+            </div>
+          </>
+        )}
         <div
           role="status"
           style={{ minHeight: "16px", fontSize: "12px", color: "#7A5A55", textAlign: "center" }}
@@ -212,14 +220,18 @@ export default function AjustesClient({
 
         <div className="sec">Cuenta</div>
         <div className="box">
-          <Link className="it" href="/tienda">
-            <span>Membresía de pareja</span>
-            <span className="v">Gratis ›</span>
-          </Link>
-          <Link className="it" href="/cerrar">
-            <span>Cerrar el espacio con {partner}</span>
-            <span className="v">›</span>
-          </Link>
+          {!closed && (
+            <>
+              <Link className="it" href="/tienda">
+                <span>Membresía de pareja</span>
+                <span className="v">{plan} ›</span>
+              </Link>
+              <Link className="it" href="/cerrar">
+                <span>Cerrar el espacio con {partner}</span>
+                <span className="v">›</span>
+              </Link>
+            </>
+          )}
           <form action={signOutAction} style={{ display: "contents" }}>
             <button
               type="submit"
@@ -243,8 +255,9 @@ export default function AjustesClient({
           </Link>
         </div>
         <p style={{ margin: "4px 0 0", fontSize: "12px", lineHeight: 1.45, color: "#7A5A55" }}>
-          Nunca compartimos tu ubicación. {partner} no puede ver qué cambias aquí, solo el
-          resultado.
+          {closed
+            ? "Nunca compartimos tu ubicación."
+            : `Nunca compartimos tu ubicación. ${partner} no puede ver qué cambias aquí, solo el resultado.`}
         </p>
       </div>
     </>

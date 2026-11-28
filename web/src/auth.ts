@@ -14,9 +14,14 @@ const fakeProvider = Credentials({
       .trim()
       .slice(0, 40);
     if (!fakeAuthEnabled || !name) return null;
+    const slug =
+      name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "usuario";
     const id = await upsertGoogleUser(await getDb(), {
       googleId: `fake:${name.toLowerCase()}`,
-      email: null,
+      email: `${slug}@fake.local`, // para probar el panel de admin con ADMIN_EMAILS
       name,
     });
     return { id, name };

@@ -167,8 +167,6 @@ await db.insert(schema.subscriptions).values({
   coupleId,
   payerUserId: luis,
   tier: "monthly",
-  store: "google_play",
-  storeOriginalTransactionId: "t1",
   currentPeriodEnd: new Date(Date.now() + 86_400_000),
 });
 assert.equal(await quotaBytes(db, coupleId), PLUS_QUOTA_BYTES);

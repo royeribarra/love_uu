@@ -1,15 +1,60 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { getDb } from "@/db";
+import { fullDateEs } from "@/lib/dates";
+import { getPlus, latestPayments } from "@/lib/payments";
+import { requireReady } from "@/lib/session";
+import { MONTHLY_GIFT_CREDITS, PRODUCTS, soles } from "@/lib/shop";
+import { PET_CSS, firstName, petClass } from "@/lib/ui";
 
-export const metadata: Metadata = { title: "Suscripción lista · Love uu" };
+export const metadata: Metadata = { title: "Tu pago · Love uu" };
 
-const styles = `body{margin:0}
-a{color:#A03A69}a:hover{color:#3B2220}
-.pet{background-image:url(/mascota-perro.webp);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF;background-position:100% 0%}
+const styles = `${PET_CSS}
 .row{display:flex;gap:10px;align-items:center;font-size:15px}
 `;
 
-export default function Page() {
+const Heart = () => (
+  <svg width="18" height="16" viewBox="0 0 20 18" aria-hidden="true" style={{ flexShrink: 0 }}>
+    <path
+      d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z"
+      fill="#E8697D"
+    />
+  </svg>
+);
+
+export default async function Page() {
+  const state = await requireReady();
+  const db = await getDb();
+  const coupleId = state.couple!.id;
+  const [recent, plus] = await Promise.all([
+    latestPayments(db, coupleId, 1),
+    getPlus(db, coupleId),
+  ]);
+  const last = recent[0];
+  const partner = firstName(state.partner?.name);
+  const species = state.pet?.species ?? "dog";
+
+  let pose: 1 | 2 | 3 | 4 | 5 | 6 = 5;
+  let title = "Todavía no hay pagos";
+  let text = "Cuando avises un pago con Yape, aquí verás cómo va.";
+  if (last?.status === "pending") {
+    title = "Estamos verificando tu pago";
+    text = `Recibimos tu aviso de ${soles(last.amountCents)}. Lo revisamos a mano, normalmente el mismo día, y te avisamos.`;
+  } else if (last?.status === "rejected") {
+    pose = 6;
+    title = "No pudimos verificar tu pago";
+    const reason = (last.rejectReason ?? "No coincide con ningún pago").replace(/[.\s]+$/, "");
+    text = `${reason}. Revisa el número de operación y vuelve a intentarlo.`;
+  } else if (last?.status === "approved") {
+    pose = 3;
+    const item = PRODUCTS[last.product];
+    title = item.kind === "plus" ? "¡Ya son Love uu Plus!" : `¡Sumaron ${item.credits} créditos!`;
+    text =
+      item.kind === "plus"
+        ? `${partner} también tiene todo desbloqueado.`
+        : "Ya están en su cuenta.";
+  }
+
   return (
     <>
       <style>{styles}</style>
@@ -18,7 +63,7 @@ export default function Page() {
           width: "100%",
           minHeight: "100dvh",
           boxSizing: "border-box",
-          padding: "48px 20px 24px",
+          padding: "40px 20px 24px",
           background: "#F5EEEA",
           fontFamily: "var(--font-nunito), sans-serif",
           color: "#3B2220",
@@ -37,94 +82,94 @@ export default function Page() {
           }}
         >
           <div
-            className="pet"
+            className={petClass(species, pose)}
             role="img"
-            aria-label="Pancho feliz"
+            aria-label="Tu mascota"
             style={{ width: "170px", height: "143px", borderRadius: "24px" }}
-          ></div>
+          />
           <h1
             style={{
-              margin: "0",
+              margin: 0,
               fontFamily: "var(--font-fredoka), sans-serif",
-              fontWeight: "700",
-              fontSize: "30px",
-              lineHeight: "1.1",
+              fontWeight: 700,
+              fontSize: "28px",
+              lineHeight: 1.1,
             }}
           >
-            ¡Ya son Love uu Plus!
+            {title}
           </h1>
-          <p style={{ margin: "0", fontSize: "15px", lineHeight: "1.5", color: "#7A5A55" }}>
-            Ana también tiene todo desbloqueado. Le avisamos con un zumbido.
+          <p
+            role="status"
+            style={{ margin: 0, fontSize: "15px", lineHeight: 1.5, color: "#7A5A55" }}
+          >
+            {text}
           </p>
         </div>
-        <div
-          style={{
-            background: "#FFFFFF",
-            borderRadius: "20px",
-            padding: "16px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "12px",
-          }}
-        >
-          <div className="row">
-            <svg width="18" height="16" viewBox="0 0 20 18" aria-hidden="true">
-              <path
-                d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z"
-                fill="#E8697D"
-              ></path>
-            </svg>
-            50 GB para sus recuerdos
+
+        {plus.active && last?.status === "approved" && PRODUCTS[last.product].kind === "plus" && (
+          <div
+            style={{
+              background: "#FFFFFF",
+              borderRadius: "20px",
+              padding: "16px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+            }}
+          >
+            <div className="row">
+              <Heart />
+              50 GB para sus recuerdos
+            </div>
+            <div className="row">
+              <Heart />
+              {MONTHLY_GIFT_CREDITS} créditos de regalo cada mes
+            </div>
+            <div style={{ fontSize: "13px", color: "#7A5A55" }}>
+              Plus activo hasta el {fullDateEs(plus.until!.toISOString().slice(0, 10))}. No hay
+              cobros automáticos: pueden extenderlo cuando quieran.
+            </div>
           </div>
-          <div className="row">
-            <svg width="18" height="16" viewBox="0 0 20 18" aria-hidden="true">
-              <path
-                d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z"
-                fill="#E8697D"
-              ></path>
-            </svg>
-            50 créditos de regalo ya en su cuenta
-          </div>
-          <div className="row">
-            <svg width="18" height="16" viewBox="0 0 20 18" aria-hidden="true">
-              <path
-                d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z"
-                fill="#E8697D"
-              ></path>
-            </svg>
-            Preguntas temáticas desbloqueadas
-          </div>
+        )}
+
+        <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "10px" }}>
+          {last?.status === "rejected" && (
+            <Link
+              href={`/tienda/pagar?producto=${last.product}`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: "52px",
+                borderRadius: "999px",
+                background: "#FFFFFF",
+                border: "2px solid #A03A69",
+                color: "#A03A69",
+                fontWeight: 800,
+                textDecoration: "none",
+              }}
+            >
+              Volver a intentarlo
+            </Link>
+          )}
+          <Link
+            href="/inicio"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minHeight: "52px",
+              borderRadius: "999px",
+              background: "#A03A69",
+              color: "#FFFFFF",
+              fontWeight: 800,
+              fontSize: "16px",
+              textDecoration: "none",
+            }}
+          >
+            Volver al inicio
+          </Link>
         </div>
-        <div
-          style={{
-            background: "#E6DAD3",
-            borderRadius: "16px",
-            padding: "12px 14px",
-            fontSize: "13px",
-            lineHeight: "1.45",
-          }}
-        >
-          Próximo cobro: S/ 11.90 el 28 de diciembre. Cancela cuando quieras desde Ajustes. Compra
-          simulada en este prototipo.
-        </div>
-        <Link
-          href="/inicio"
-          style={{
-            marginTop: "auto",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            minHeight: "52px",
-            borderRadius: "999px",
-            background: "#A03A69",
-            color: "#FFFFFF",
-            fontWeight: "800",
-            fontSize: "16px",
-            textDecoration: "none",
-          }}
-        >
-          Volver al inicio
-        </Link>
       </div>
     </>
   );

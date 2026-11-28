@@ -171,3 +171,8 @@ export function monthsLabel(months: number): string {
   const mons = m ? `${m} ${m === 1 ? "mes" : "meses"}` : "";
   return [years, mons].filter(Boolean).join(" y ");
 }
+
+/** "28 de noviembre de 2027" a partir de "YYYY-MM-DD". */
+export function fullDateEs(date: string): string {
+  return `${dayMonthEs(date)} de ${date.slice(0, 4)}`;
+}

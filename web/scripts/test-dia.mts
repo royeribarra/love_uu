@@ -285,8 +285,9 @@ assert.equal(hourLabel("12:00"), "12 p. m.");
 console.log("OK: pruebas de la sección 2");
 
 // horas iguales en cualquier entorno (sin espacios especiales del formato regional)
-import { dayMonthEs, timeLima } from "../src/lib/dates";
+import { dayMonthEs, fullDateEs, timeLima } from "../src/lib/dates";
 assert.equal(timeLima("2026-11-28T19:44:00Z"), "2:44 p. m.");
 assert.equal(timeLima("2026-11-28T05:05:00Z"), "12:05 a. m.");
 assert.equal(dayMonthEs("2026-11-27"), "27 de noviembre");
+assert.equal(fullDateEs("2027-11-28"), "28 de noviembre de 2027");
 console.log("OK: formato de horas");

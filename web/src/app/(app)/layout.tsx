@@ -1,9 +1,9 @@
 import { BuzzListener } from "@/components/BuzzListener";
 import { PwaRegister } from "@/components/PwaRegister";
-import { requireReady } from "@/lib/session";
+import { requireAccount } from "@/lib/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const state = await requireReady();
+  const state = await requireAccount();
   return (
     <>
       <PwaRegister />

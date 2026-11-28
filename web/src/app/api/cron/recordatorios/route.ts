@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { getDb } from "@/db";
+import { archiveExpiredCapsules, purgeExpiredArchives } from "@/lib/closing";
 import { cleanupOrphanPhotos } from "@/lib/photos";
 import { runQuestionReminders } from "@/lib/reminders";
 import { getStorage } from "@/lib/storage";
@@ -14,7 +15,7 @@ function authorized(req: Request): boolean {
 }
 
 /**
- * Tarea diaria: recordatorio de la pregunta del día y limpieza de fotos sin usar. Vercel Cron la llama con `Authorization: Bearer $CRON_SECRET`.
+ * Tarea diaria: recordatorio de la pregunta del día, limpieza de fotos sin usar y archivo de espacios cerrados. Vercel Cron la llama con `Authorization: Bearer $CRON_SECRET`.
  * En el plan Hobby Vercel solo permite 1 llamada al día; con un servicio externo (por ejemplo
  * cron-job.org) se puede llamar cada 15 minutos para respetar la hora que elige cada persona.
  */
@@ -24,11 +25,11 @@ export async function GET(req: Request) {
   const result = await runQuestionReminders(db, (userId, payload) =>
     sendToUser(db, userId, payload),
   );
-  // Mantenimiento diario: borra fotos que se subieron pero nunca se usaron (más de 24 h).
-  const orphans = await cleanupOrphanPhotos(
-    db,
-    getStorage(),
-    new Date(Date.now() - 24 * 3_600_000),
-  );
-  return Response.json({ ...result, orphans });
+  // Mantenimiento diario: fotos sin usar (más de 24 h), cápsulas que cumplieron 30 días pasan a
+  // archivo y los archivos de más de 2 años se borran.
+  const storage = getStorage();
+  const orphans = await cleanupOrphanPhotos(db, storage, new Date(Date.now() - 24 * 3_600_000));
+  const archived = await archiveExpiredCapsules(db);
+  const purged = await purgeExpiredArchives(db, storage);
+  return Response.json({ ...result, orphans, archived, purged });
 }

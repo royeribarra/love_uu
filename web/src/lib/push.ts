@@ -1,8 +1,9 @@
 import "server-only";
 import { sendNotification, setVapidDetails } from "web-push";
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/db/types";
-import { coupleMembers, pushSubscriptions, userSettings } from "@/db/schema";
+import { coupleMembers, pushSubscriptions, userSettings, users } from "@/db/schema";
+import { adminEmails } from "@/lib/admin";
 import { inQuietHours } from "@/lib/dates";
 
 export const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
@@ -128,4 +129,17 @@ export async function sendToPartner(
     .limit(1);
   if (!partner) return 0;
   return sendToUser(db, partner.id, payload, opts);
+}
+
+/** Avisa a quienes administran la app (los de ADMIN_EMAILS). */
+export async function sendToAdmins(db: Db, payload: PushPayload, opts: SendOptions = {}) {
+  const emails = adminEmails();
+  if (emails.length === 0) return 0;
+  const admins = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(inArray(sql`lower(${users.email})`, emails));
+  let sent = 0;
+  for (const a of admins) sent += await sendToUser(db, a.id, payload, opts);
+  return sent;
 }

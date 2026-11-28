@@ -31,9 +31,16 @@ export const moodLevel = pgEnum("mood_level", ["mal", "bajon", "normal", "bien",
 export const buzzPattern = pgEnum("buzz_pattern", ["toque", "doble", "extrano", "llamame"]);
 export const memoryKind = pgEnum("memory_kind", ["photo", "milestone"]);
 export const messageKind = pgEnum("message_kind", ["text", "photo", "buzz"]);
+export const paymentStatus = pgEnum("payment_status", ["pending", "approved", "rejected"]);
+export const paymentProduct = pgEnum("payment_product", [
+  "plus_monthly",
+  "plus_yearly",
+  "credits_100",
+  "credits_250",
+  "credits_600",
+]);
 export const planTier = pgEnum("plan_tier", ["monthly", "yearly"]);
 export const subscriptionStatus = pgEnum("subscription_status", ["active", "canceled", "expired"]);
-export const paymentStore = pgEnum("payment_store", ["google_play", "app_store"]);
 export const creditReason = pgEnum("credit_reason", [
   "purchase",
   "monthly_gift",
@@ -189,10 +196,42 @@ export const creditLedger = pgTable(
     amount: integer("amount").notNull(), // + compra/regalo, - gasto
     reason: creditReason("reason").notNull(),
     itemId: uuid("item_id").references(() => items.id),
-    storeTransactionId: text("store_transaction_id").unique(), // idempotencia con la tienda
+    /** Clave que evita registrar dos veces lo mismo ("payment:<id>", "gift:<pareja>:2026-11"). */
+    refKey: text("ref_key").unique(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("credit_ledger_couple_idx").on(t.coupleId)],
+);
+
+/** Pagos con Yape que la persona avisa y tú verificas a mano. */
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    product: paymentProduct("product").notNull(),
+    amountCents: integer("amount_cents").notNull(), // soles × 100, el precio de ese momento
+    operationCode: text("operation_code").notNull(), // número de operación que muestra Yape
+    yapeName: text("yape_name"), // nombre con el que pagó, para encontrarlo
+    status: paymentStatus("status").notNull().default("pending"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    rejectReason: text("reject_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("payments_status_idx").on(t.status, t.createdAt),
+    index("payments_couple_idx").on(t.coupleId, t.createdAt),
+    // Un mismo número de operación no se puede usar dos veces (salvo que se haya rechazado).
+    uniqueIndex("payments_operation_active")
+      .on(sql`lower(${t.operationCode})`)
+      .where(sql`${t.status} <> 'rejected'`),
+  ],
 );
 
 export const subscriptions = pgTable(
@@ -207,8 +246,9 @@ export const subscriptions = pgTable(
       .references(() => users.id),
     tier: planTier("tier").notNull(),
     status: subscriptionStatus("status").notNull().default("active"),
-    store: paymentStore("store").notNull(),
-    storeOriginalTransactionId: text("store_original_transaction_id").notNull().unique(),
+    /** Pago que originó este período (null si lo regalaste o lo diste a mano). */
+    paymentId: uuid("payment_id").unique(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull().defaultNow(),
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -423,6 +463,8 @@ export const breakupJourneys = pgTable("breakup_journeys", {
     .notNull()
     .references(() => couples.id),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Cuándo vio el aviso de cierre quien no cerró (null = aún no lo ve). */
+  noticeSeenAt: timestamp("notice_seen_at", { withTimezone: true }),
   // día actual y fase (1-4) se calculan a partir de startedAt
 });
 

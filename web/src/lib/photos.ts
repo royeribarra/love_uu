@@ -166,7 +166,7 @@ export async function getPhotoForUser(db: Db, photoId: string, userId: string) {
 
 /* ───────────── Borrar ───────────── */
 
-type PhotoRow = { id: string; coupleId: string; storageKey: string; sizeBytes: number };
+export type PhotoRow = { id: string; coupleId: string; storageKey: string; sizeBytes: number };
 
 const columns = {
   id: photos.id,
@@ -212,7 +212,7 @@ export async function cleanupOrphanPhotos(
   return removed;
 }
 
-async function removePhotos(db: Db, storage: Storage, coupleId: string, rows: PhotoRow[]) {
+export async function removePhotos(db: Db, storage: Storage, coupleId: string, rows: PhotoRow[]) {
   let freed = 0;
   for (const r of rows) {
     await db.delete(photos).where(eq(photos.id, r.id));
