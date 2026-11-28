@@ -1,0 +1,442 @@
+import { relations, sql } from "drizzle-orm";
+import {
+  bigint,
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  time,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/* ───────────── Enums ───────────── */
+
+export const coupleStatus = pgEnum("couple_status", [
+  "pending", // creado, falta que la pareja acepte
+  "active",
+  "capsule", // cerrado: cápsula 30 días (Modo yo)
+  "archived", // archivado 2 años
+  "deleted",
+]);
+export const petSpecies = pgEnum("pet_species", ["dog", "cat"]);
+export const moodLevel = pgEnum("mood_level", ["mal", "bajon", "normal", "bien", "feliz"]);
+export const buzzPattern = pgEnum("buzz_pattern", ["toque", "doble", "extrano", "llamame"]);
+export const memoryKind = pgEnum("memory_kind", ["photo", "milestone"]);
+export const moderationStatus = pgEnum("moderation_status", ["pending", "approved", "rejected"]);
+export const messageKind = pgEnum("message_kind", ["text", "photo", "buzz"]);
+export const planTier = pgEnum("plan_tier", ["monthly", "yearly"]);
+export const subscriptionStatus = pgEnum("subscription_status", ["active", "canceled", "expired"]);
+export const paymentStore = pgEnum("payment_store", ["google_play", "app_store"]);
+export const creditReason = pgEnum("credit_reason", ["purchase", "monthly_gift", "spend", "refund"]);
+export const itemKind = pgEnum("item_kind", ["breed", "accessory", "bed", "buzz"]);
+export const coachRole = pgEnum("coach_role", ["user", "assistant"]);
+
+/* ───────────── Usuarios y pareja ───────────── */
+
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    phone: text("phone").unique(), // E.164, ej. +51999999999
+    googleId: text("google_id").unique(),
+    email: text("email"),
+    name: text("name").notNull(),
+    birthDate: date("birth_date"), // verificar 18+ en la API
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [check("users_login_method", sql`${t.phone} is not null or ${t.googleId} is not null`)],
+);
+
+export const userSettings = pgTable("user_settings", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  questionTime: time("question_time").notNull().default("20:00"),
+  receiveBuzz: boolean("receive_buzz").notNull().default(true),
+  dndStart: time("dnd_start").notNull().default("23:00"),
+  dndEnd: time("dnd_end").notNull().default("07:00"),
+  shareMood: boolean("share_mood").notNull().default(true), // "Mi ánimo del día"
+  shareCareMode: boolean("share_care_mode").notNull().default(true),
+  timezone: text("timezone").notNull().default("America/Lima"),
+  pushToken: text("push_token"),
+});
+
+/** El "espacio" de la pareja. */
+export const couples = pgTable(
+  "couples",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    inviteCode: text("invite_code").notNull().unique(), // ej. K7P2QX
+    status: coupleStatus("status").notNull().default("pending"),
+    startedOn: date("started_on"), // fecha en que empezaron
+    createdBy: uuid("created_by").references(() => users.id),
+    closedBy: uuid("closed_by").references(() => users.id),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    farewellMessage: text("farewell_message"),
+    capsuleEndsAt: timestamp("capsule_ends_at", { withTimezone: true }), // closedAt + 30 días
+    archiveEndsAt: timestamp("archive_ends_at", { withTimezone: true }), // + 2 años
+    storageUsedBytes: bigint("storage_used_bytes", { mode: "number" }).notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("couples_status_idx").on(t.status)],
+);
+
+/** Máximo 2 miembros por pareja (validar en la API). */
+export const coupleMembers = pgTable(
+  "couple_members",
+  {
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    rulesAcceptedAt: timestamp("rules_accepted_at", { withTimezone: true }),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    leftAt: timestamp("left_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.coupleId, t.userId] }), index("couple_members_user_idx").on(t.userId)],
+);
+
+/* ───────────── Mascota, catálogo y créditos ───────────── */
+
+export const pets = pgTable("pets", {
+  coupleId: uuid("couple_id")
+    .primaryKey()
+    .references(() => couples.id, { onDelete: "cascade" }),
+  species: petSpecies("species").notNull(),
+  name: text("name").notNull(),
+  breedItemId: uuid("breed_item_id"), // raza equipada (items.kind = breed)
+  level: smallint("level").notNull().default(1),
+  streakDays: integer("streak_days").notNull().default(0),
+  lastStreakOn: date("last_streak_on"),
+});
+
+export const items = pgTable("items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  kind: itemKind("kind").notNull(),
+  name: text("name").notNull(),
+  priceCredits: integer("price_credits").notNull(),
+  plusOnly: boolean("plus_only").notNull().default(false),
+  active: boolean("active").notNull().default(true),
+});
+
+/** Lo comprado queda con la pareja aunque cancelen la membresía. */
+export const coupleItems = pgTable(
+  "couple_items",
+  {
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => items.id),
+    equipped: boolean("equipped").notNull().default(false),
+    acquiredAt: timestamp("acquired_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.coupleId, t.itemId] })],
+);
+
+/** Libro de movimientos. El saldo = suma de `amount`. */
+export const creditLedger = pgTable(
+  "credit_ledger",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id),
+    amount: integer("amount").notNull(), // + compra/regalo, - gasto
+    reason: creditReason("reason").notNull(),
+    itemId: uuid("item_id").references(() => items.id),
+    storeTransactionId: text("store_transaction_id").unique(), // idempotencia con la tienda
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("credit_ledger_couple_idx").on(t.coupleId)],
+);
+
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    payerUserId: uuid("payer_user_id")
+      .notNull()
+      .references(() => users.id),
+    tier: planTier("tier").notNull(),
+    status: subscriptionStatus("status").notNull().default("active"),
+    store: paymentStore("store").notNull(),
+    storeOriginalTransactionId: text("store_original_transaction_id").notNull().unique(),
+    currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("subscriptions_couple_idx").on(t.coupleId)],
+);
+
+/* ───────────── Pregunta del día y coincidencias ───────────── */
+
+export const questions = pgTable("questions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  text: text("text").notNull(),
+  theme: text("theme"), // preguntas temáticas son de Plus
+  plusOnly: boolean("plus_only").notNull().default(false),
+});
+
+/** Pregunta asignada a la pareja en una fecha. */
+export const coupleQuestions = pgTable(
+  "couple_questions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => questions.id),
+    day: date("day").notNull(),
+  },
+  (t) => [uniqueIndex("couple_questions_couple_day").on(t.coupleId, t.day)],
+);
+
+/**
+ * Regla de revelación: la API solo devuelve la respuesta de la pareja
+ * si el usuario que consulta ya respondió.
+ */
+export const answers = pgTable(
+  "answers",
+  {
+    coupleQuestionId: uuid("couple_question_id")
+      .notNull()
+      .references(() => coupleQuestions.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    reaction: text("reaction"), // emoji que deja la pareja
+    comment: text("comment"),
+    answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.coupleQuestionId, t.userId] })],
+);
+
+export const planCards = pgTable("plan_cards", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  text: text("text").notNull(), // "Cocinar juntos"
+  active: boolean("active").notNull().default(true),
+});
+
+/** Un "no" nunca se muestra a la pareja. Coincidencia = ambos con yes = true. */
+export const planAnswers = pgTable(
+  "plan_answers",
+  {
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    planCardId: uuid("plan_card_id")
+      .notNull()
+      .references(() => planCards.id),
+    weekStart: date("week_start").notNull(),
+    yes: boolean("yes").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.coupleId, t.userId, t.planCardId, t.weekStart] })],
+);
+
+/* ───────────── Zumbidos, ánimo, chat ───────────── */
+
+export const buzzes = pgTable(
+  "buzzes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    pattern: buzzPattern("pattern").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // Límite de 5 seguidos y horario No molestar se validan en la API.
+  (t) => [index("buzzes_couple_created_idx").on(t.coupleId, t.createdAt)],
+);
+
+export const moods = pgTable(
+  "moods",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    mood: moodLevel("mood").notNull(),
+    privateNote: text("private_note"), // nunca se expone a la pareja
+    needsCare: boolean("needs_care").notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: messageKind("kind").notNull().default("text"),
+    body: text("body"),
+    photoUrl: text("photo_url"),
+    buzzPattern: buzzPattern("buzz_pattern"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("messages_couple_created_idx").on(t.coupleId, t.createdAt)],
+);
+
+/* ───────────── Recuerdos ───────────── */
+
+export const memories = pgTable(
+  "memories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").references(() => users.id), // null = hito automático
+    kind: memoryKind("kind").notNull().default("photo"),
+    title: text("title").notNull(),
+    photoUrls: text("photo_urls").array().notNull().default(sql`'{}'::text[]`),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull().default(0),
+    moderation: moderationStatus("moderation").notNull().default("pending"),
+    occurredOn: date("occurred_on").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("memories_couple_day_idx").on(t.coupleId, t.occurredOn)],
+);
+
+/* ───────────── Registro de ciclo (dato de salud) ───────────── */
+
+export const cycleConsents = pgTable("cycle_consents", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull(),
+  suggestCareMode: boolean("suggest_care_mode").notNull().default(false),
+});
+
+/** `encryptedPayload` se cifra en la app (AES-GCM) antes de guardar. Al desactivar se borran las filas. */
+export const cycleEntries = pgTable(
+  "cycle_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    encryptedPayload: text("encrypted_payload").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("cycle_entries_user_idx").on(t.userId)],
+);
+
+/* ───────────── Modo yo ───────────── */
+
+export const breakupJourneys = pgTable("breakup_journeys", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  coupleId: uuid("couple_id")
+    .notNull()
+    .references(() => couples.id),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  // día actual y fase (1-4) se calculan a partir de startedAt
+});
+
+export const breakupCheckins = pgTable(
+  "breakup_checkins",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    mood: moodLevel("mood").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+export const journalEntries = pgTable(
+  "journal_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    dayNumber: smallint("day_number").notNull(),
+    mood: moodLevel("mood"),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("journal_user_idx").on(t.userId, t.createdAt)],
+);
+
+/** Si ambos proponen volver, la cápsula se reabre. */
+export const reconciliationProposals = pgTable(
+  "reconciliation_proposals",
+  {
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.coupleId, t.userId] })],
+);
+
+export const coachMessages = pgTable(
+  "coach_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: coachRole("role").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("coach_user_idx").on(t.userId, t.createdAt)],
+);
+
+/* ───────────── Relaciones ───────────── */
+
+export const usersRelations = relations(users, ({ one, many }) => ({
+  settings: one(userSettings, { fields: [users.id], references: [userSettings.userId] }),
+  memberships: many(coupleMembers),
+}));
+
+export const couplesRelations = relations(couples, ({ one, many }) => ({
+  members: many(coupleMembers),
+  pet: one(pets, { fields: [couples.id], references: [pets.coupleId] }),
+  memories: many(memories),
+  subscriptions: many(subscriptions),
+}));
+
+export const coupleMembersRelations = relations(coupleMembers, ({ one }) => ({
+  couple: one(couples, { fields: [coupleMembers.coupleId], references: [couples.id] }),
+  user: one(users, { fields: [coupleMembers.userId], references: [users.id] }),
+}));

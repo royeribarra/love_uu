@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5eeea;
+  --foreground: #3b2220;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-nunito), sans-serif;
+}
+
+/* Columna de celular: ocupa toda la pantalla en móvil y se centra en escritorio. */
+.app-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell > * {
+  flex: 1 1 auto;
+}
+
+a {
+  color: #a03a69;
+}

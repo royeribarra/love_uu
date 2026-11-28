@@ -14,6 +14,7 @@ Un espacio privado para dos: una pregunta al día, zumbidos que se sienten, recu
 | `mascota-perro.webp`, `mascota-gato.webp` | Ilustraciones de las mascotas en seis poses |
 | [`loveuu-mvp.html`](loveuu-mvp.html) | **Prototipo navegable del MVP en un solo archivo.** Se abre con doble clic |
 | [`wireframes/`](wireframes/) | Fuente de las 28 pantallas del MVP diseñadas en Claude Design |
+| [`web/`](web/) | **App real en Next.js 16 + TypeScript.** Las 28 pantallas ya portadas como rutas, esquema de base de datos (Drizzle + Neon) y `/api` |
 | [`app/`](app/) | Visor que muestra las pantallas como app y `build.py`, que genera `loveuu-mvp.html` |
 
 ## Ver el prototipo
@@ -52,3 +53,12 @@ Son privados: hay que compartirlos desde su menú Compartir para que otras perso
 - Ilustraciones finales en vector, más las poses "durmiendo" y "serena".
 - Prueba de precios con parejas reales.
 - Definir el stack técnico.
+
+## App web (`web/`)
+```
+cd web
+cp .env.example .env.local   # DATABASE_URL de Neon
+npm install
+npm run dev
+```
+En Vercel, Root Directory = `web`. Las migraciones se generan con `npm run db:generate` y se aplican con `npm run db:migrate`.
