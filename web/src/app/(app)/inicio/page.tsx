@@ -1,11 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { coupleCounter, todayLima } from "@/lib/dates";
+import { requireReady } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Inicio · Love uu" };
 
 const styles = `body{margin:0}
 a{color:#A03A69}a:hover{color:#3B2220}
 .pet{background-image:url(/mascota-perro.webp);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF}
+.pet.cat{background-image:url(/mascota-gato.webp)}
 .p3{background-position:100% 0%}
 .card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
 .tiny{font-size:12px;color:#7A5A55}
@@ -15,7 +18,21 @@ a{color:#A03A69}a:hover{color:#3B2220}
 .nav .on{color:#A03A69;font-weight:800}
 `;
 
-export default function Page() {
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+export default async function Page() {
+  const state = await requireReady();
+  const couple = state.couple!;
+  const pet = state.pet!;
+  const me = state.user.name.split(" ")[0];
+  const partner = state.partner?.name.split(" ")[0] ?? "Tu pareja";
+  const today = todayLima();
+  const counter = coupleCounter(couple.startedOn ?? today, today);
+  const anniversary =
+    counter.daysToNext === 0
+      ? `¡Hoy cumplen ${plural(counter.nextMonthIndex, "mes", "meses")}!`
+      : `Mesiversario en ${plural(counter.daysToNext, "día", "días")} · ${plural(counter.nextMonthIndex, "mes", "meses")}`;
+
   return (
     <>
       <style>{styles}</style>
@@ -41,7 +58,7 @@ export default function Page() {
               fontSize: "22px",
             }}
           >
-            Ana y Luis
+            {partner} y {me}
           </div>
           <Link
             href="/ajustes"
@@ -109,7 +126,7 @@ export default function Page() {
               color: "#A03A69",
             }}
           >
-            247 días
+            {plural(counter.days, "día", "días")}
           </div>
           <div
             style={{
@@ -122,14 +139,14 @@ export default function Page() {
               fontWeight: "700",
             }}
           >
-            Mesiversario en 3 días · 9 meses
+            {anniversary}
           </div>
         </div>
         <div className="card" style={{ display: "flex", alignItems: "center", gap: "14px" }}>
           <div
-            className="pet p3"
+            className={`pet p3${pet.species === "cat" ? " cat" : ""}`}
             role="img"
-            aria-label="Pancho feliz"
+            aria-label={`${pet.name} feliz`}
             style={{ width: "92px", height: "77px", borderRadius: "14px", flexShrink: "0" }}
           ></div>
           <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "0" }}>
@@ -140,9 +157,9 @@ export default function Page() {
                 fontSize: "20px",
               }}
             >
-              Pancho
+              {pet.name}
             </div>
-            <div className="tiny">Nivel 4 · crece con su racha</div>
+            <div className="tiny">Nivel {pet.level} · crece con su racha</div>
             <div
               style={{
                 display: "flex",
@@ -158,7 +175,7 @@ export default function Page() {
                   fill="#E8697D"
                 ></path>
               </svg>
-              Racha de 12 días
+              Racha de {plural(pet.streakDays, "día", "días")}
             </div>
           </div>
         </div>
@@ -169,11 +186,11 @@ export default function Page() {
             style={{ flex: "1 1 0", minWidth: "0", textDecoration: "none", color: "#3B2220" }}
           >
             <div className="tiny">Tú</div>
-            <div style={{ fontWeight: "800", fontSize: "15px" }}>Tranquilo</div>
+            <div style={{ fontWeight: "800", fontSize: "15px" }}>¿Cómo estás hoy?</div>
           </Link>
-          <div className="card" style={{ flex: "1 1 0", minWidth: "0", background: "#F7D5DC" }}>
-            <div className="tiny">Ana</div>
-            <div style={{ fontWeight: "800", fontSize: "15px" }}>Necesita cuidados</div>
+          <div className="card" style={{ flex: "1 1 0", minWidth: "0", background: "#FFFFFF" }}>
+            <div className="tiny">{partner}</div>
+            <div style={{ fontWeight: "800", fontSize: "15px" }}>Aún sin ánimo hoy</div>
           </div>
         </div>
         <Link
@@ -209,7 +226,7 @@ export default function Page() {
           >
             ¿Qué canción te recuerda a mí?
           </div>
-          <div className="tiny">Ana ya respondió · tu turno</div>
+          <div className="tiny">Cuéntale a {partner} lo que piensas</div>
         </Link>
         <Link
           href="/zumbido"

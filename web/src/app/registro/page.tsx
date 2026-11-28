@@ -1,4 +1,10 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import { signInFake, signInWithGoogle } from "@/app/actions";
+import { auth } from "@/auth";
+import { getDb } from "@/db";
+import { getFlowState } from "@/lib/couple";
+import { fakeAuthEnabled, googleAuthEnabled } from "@/lib/flags";
+import { safePath } from "@/lib/session";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Registro · Love uu" };
@@ -10,7 +16,13 @@ a{color:#A03A69}a:hover{color:#3B2220}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none}
 `;
 
-export default function Page() {
+export default async function Page({ searchParams }: PageProps<"/registro">) {
+  const { callbackUrl: raw } = await searchParams;
+  const callbackUrl = safePath(typeof raw === "string" ? raw : null);
+  const session = await auth();
+  if (session?.user?.id && (await getFlowState(await getDb(), session.user.id)))
+    redirect(callbackUrl ?? "/continuar");
+
   return (
     <>
       <style>{styles}</style>
@@ -103,55 +115,97 @@ export default function Page() {
         >
           Una pregunta al día, zumbidos que se sienten y sus recuerdos, solo para ustedes.
         </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "auto" }}>
-          <label htmlFor="cel" style={{ fontSize: "13px", fontWeight: "700" }}>
-            Tu número de celular
-          </label>
-          <div style={{ display: "flex", gap: "8px" }}>
-            <div
+        <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
+          {fakeAuthEnabled && (
+            <form
+              action={signInFake}
               style={{
-                height: "52px",
+                background: "#E6DAD3",
+                borderRadius: "20px",
+                padding: "14px",
                 display: "flex",
-                alignItems: "center",
-                padding: "0 14px",
-                borderRadius: "14px",
-                border: "1px solid #E3D3CC",
-                background: "#FFFFFF",
-                fontWeight: "800",
+                flexDirection: "column",
+                gap: "8px",
               }}
             >
-              +51
-            </div>
-            <input
-              id="cel"
-              type="tel"
-              placeholder="987 654 321"
-              style={{
-                flex: "1 1 0",
-                minWidth: "0",
-                height: "52px",
-                borderRadius: "14px",
-                border: "1px solid #E3D3CC",
-                background: "#FFFFFF",
-                padding: "0 14px",
-                fontFamily: "var(--font-nunito), sans-serif",
-                fontSize: "16px",
-                color: "#3B2220",
-                boxSizing: "border-box",
-              }}
-            />
-          </div>
+              <input type="hidden" name="callbackUrl" value={callbackUrl ?? ""} />
+              <div style={{ fontSize: "12px", fontWeight: 800, letterSpacing: "0.08em" }}>
+                MODO DE PRUEBA · SIN GOOGLE
+              </div>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <input
+                  name="name"
+                  placeholder="Tu nombre"
+                  maxLength={40}
+                  aria-label="Nombre de prueba"
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    height: "48px",
+                    borderRadius: "14px",
+                    border: "1px solid #E3D3CC",
+                    padding: "0 14px",
+                    fontSize: "16px",
+                    fontFamily: "inherit",
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="btn"
+                  style={{
+                    background: "#A03A69",
+                    color: "#FFFFFF",
+                    border: "none",
+                    padding: "0 18px",
+                    fontFamily: "inherit",
+                    cursor: "pointer",
+                  }}
+                >
+                  Entrar
+                </button>
+              </div>
+              <div style={{ display: "flex", gap: "8px" }}>
+                {["Luis", "Ana"].map((n) => (
+                  <button
+                    key={n}
+                    type="submit"
+                    name="quick"
+                    value={n}
+                    className="btn"
+                    style={{
+                      flex: 1,
+                      background: "#FFFFFF",
+                      color: "#3B2220",
+                      border: "1px solid #E3D3CC",
+                      fontFamily: "inherit",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Entrar como {n}
+                  </button>
+                ))}
+              </div>
+            </form>
+          )}
+          {(googleAuthEnabled || !fakeAuthEnabled) && (
+            <form action={signInWithGoogle} style={{ display: "flex", flexDirection: "column" }}>
+              <input type="hidden" name="callbackUrl" value={callbackUrl ?? ""} />
+              <button
+                type="submit"
+                className="btn"
+                style={{
+                  background: "#FFFFFF",
+                  color: "#3B2220",
+                  border: "1px solid #E3D3CC",
+                  fontFamily: "inherit",
+                  cursor: "pointer",
+                }}
+              >
+                Continuar con Google
+              </button>
+            </form>
+          )}
         </div>
-        <Link className="btn" href="/perfil" style={{ background: "#A03A69", color: "#FFFFFF" }}>
-          Recibir código por SMS
-        </Link>
-        <Link
-          className="btn"
-          href="/perfil"
-          style={{ background: "#FFFFFF", color: "#3B2220", border: "1px solid #E3D3CC" }}
-        >
-          Continuar con Google
-        </Link>
         <p
           style={{
             margin: "0",

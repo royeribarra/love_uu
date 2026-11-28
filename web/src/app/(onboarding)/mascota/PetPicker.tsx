@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { choosePet } from "@/app/actions";
 import { css } from "@/lib/css";
 
 const styles = `body{margin:0}
@@ -11,7 +11,7 @@ a{color:#A03A69}a:hover{color:#3B2220}
 .opt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:20px;background:#FFFFFF;cursor:pointer;font-family:var(--font-fredoka),sans-serif;font-weight:600;font-size:18px;color:#3B2220}
 `;
 
-type State = { pet?: "perro" | "gato" };
+type State = { pet?: "perro" | "gato"; name?: string };
 
 function useVals() {
   const [state, setRaw] = useState<State>({});
@@ -26,19 +26,22 @@ function useVals() {
     isCat: !isDog,
     dogStyle: isDog ? on : off,
     catStyle: isDog ? off : on,
-    petName: isDog ? "Pancho" : "Michi",
-    choice: isDog ? "un perrito llamado Pancho" : "una gatita llamada Michi",
+    species: isDog ? "dog" : "cat",
+    name: self.state.name ?? (isDog ? "Pancho" : "Michi"),
+    setName: (name: string) => self.setState({ name }),
+    choice: isDog ? "un perrito" : "una gatita",
     pickDog: () => self.setState({ pet: "perro" }),
     pickCat: () => self.setState({ pet: "gato" }),
   };
 }
 
-export default function Page() {
+export default function PetPicker({ error }: { error?: boolean }) {
   const v = useVals();
   return (
     <>
       <style>{styles}</style>
-      <div
+      <form
+        action={choosePet}
         style={{
           width: "100%",
           minHeight: "100dvh",
@@ -103,14 +106,24 @@ export default function Page() {
             Gato
           </button>
         </div>
+        <input type="hidden" name="species" value={v.species} />
+        {error && (
+          <div role="alert" style={{ fontWeight: 700, color: "#A03A69" }}>
+            Ponle un nombre de hasta 20 letras.
+          </div>
+        )}
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <label htmlFor="nombre-mascota" style={{ fontSize: "13px", fontWeight: "700" }}>
             ¿Cómo se va a llamar?
           </label>
           <input
             id="nombre-mascota"
+            name="name"
             type="text"
-            defaultValue={v.petName}
+            required
+            maxLength={20}
+            value={v.name}
+            onChange={(e) => v.setName(e.target.value)}
             style={{
               height: "52px",
               borderRadius: "14px",
@@ -136,17 +149,19 @@ export default function Page() {
           }}
         >
           <div style={{ fontWeight: "800" }}>
-            {"Luis propuso: "}
+            {"Vas a adoptar "}
             {v.choice}
           </div>
           <div style={{ fontSize: "13px", lineHeight: "1.45" }}>
-            Ana tiene que aceptar para que la adopción quede lista. Las razas y los accesorios se
-            desbloquean después.
+            Tu pareja la verá al entrar. Las razas y los accesorios se desbloquean después.
           </div>
         </div>
-        <Link
-          href="/inicio"
+        <button
+          type="submit"
           style={{
+            border: "none",
+            fontFamily: "inherit",
+            cursor: "pointer",
             marginTop: "auto",
             display: "flex",
             alignItems: "center",
@@ -161,8 +176,8 @@ export default function Page() {
           }}
         >
           Adoptar y empezar
-        </Link>
-      </div>
+        </button>
+      </form>
     </>
   );
 }

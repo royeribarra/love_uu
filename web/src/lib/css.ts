@@ -9,7 +9,8 @@ export function css(input: string | undefined | null): CSSProperties {
     const key = decl.slice(0, i).trim();
     const value = decl.slice(i + 1).trim();
     if (!key) continue;
-    out[key.startsWith("--") ? key : key.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = value;
+    out[key.startsWith("--") ? key : key.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] =
+      value;
   }
   return out as CSSProperties;
 }

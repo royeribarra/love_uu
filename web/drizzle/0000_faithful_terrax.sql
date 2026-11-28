@@ -77,6 +77,7 @@ CREATE TABLE "couple_questions" (
 CREATE TABLE "couples" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"invite_code" text NOT NULL,
+	"invite_expires_at" timestamp with time zone NOT NULL,
 	"status" "couple_status" DEFAULT 'pending' NOT NULL,
 	"started_on" date,
 	"created_by" uuid,
@@ -285,6 +286,7 @@ ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_user_id_users_id_fk" F
 CREATE INDEX "buzzes_couple_created_idx" ON "buzzes" USING btree ("couple_id","created_at");--> statement-breakpoint
 CREATE INDEX "coach_user_idx" ON "coach_messages" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "couple_members_user_idx" ON "couple_members" USING btree ("user_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "couple_members_one_active_per_user" ON "couple_members" USING btree ("user_id") WHERE "couple_members"."left_at" is null;--> statement-breakpoint
 CREATE UNIQUE INDEX "couple_questions_couple_day" ON "couple_questions" USING btree ("couple_id","day");--> statement-breakpoint
 CREATE INDEX "couples_status_idx" ON "couples" USING btree ("status");--> statement-breakpoint
 CREATE INDEX "credit_ledger_couple_idx" ON "credit_ledger" USING btree ("couple_id");--> statement-breakpoint

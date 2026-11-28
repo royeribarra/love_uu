@@ -1,5 +1,5 @@
 {
-  "id": "7892a582-6004-48dd-b428-93e7a80dc776",
+  "id": "1fb094f3-7da9-4adf-819f-5bcb36f6f7be",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -504,6 +504,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "couple_members_one_active_per_user": {
+          "name": "couple_members_one_active_per_user",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"couple_members\".\"left_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -649,6 +665,12 @@
         "invite_code": {
           "name": "invite_code",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "invite_expires_at": {
+          "name": "invite_expires_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
         },

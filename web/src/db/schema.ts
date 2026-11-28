@@ -35,7 +35,12 @@ export const messageKind = pgEnum("message_kind", ["text", "photo", "buzz"]);
 export const planTier = pgEnum("plan_tier", ["monthly", "yearly"]);
 export const subscriptionStatus = pgEnum("subscription_status", ["active", "canceled", "expired"]);
 export const paymentStore = pgEnum("payment_store", ["google_play", "app_store"]);
-export const creditReason = pgEnum("credit_reason", ["purchase", "monthly_gift", "spend", "refund"]);
+export const creditReason = pgEnum("credit_reason", [
+  "purchase",
+  "monthly_gift",
+  "spend",
+  "refund",
+]);
 export const itemKind = pgEnum("item_kind", ["breed", "accessory", "bed", "buzz"]);
 export const coachRole = pgEnum("coach_role", ["user", "assistant"]);
 
@@ -76,6 +81,7 @@ export const couples = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     inviteCode: text("invite_code").notNull().unique(), // ej. K7P2QX
+    inviteExpiresAt: timestamp("invite_expires_at", { withTimezone: true }).notNull(),
     status: coupleStatus("status").notNull().default("pending"),
     startedOn: date("started_on"), // fecha en que empezaron
     createdBy: uuid("created_by").references(() => users.id),
@@ -104,7 +110,14 @@ export const coupleMembers = pgTable(
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
     leftAt: timestamp("left_at", { withTimezone: true }),
   },
-  (t) => [primaryKey({ columns: [t.coupleId, t.userId] }), index("couple_members_user_idx").on(t.userId)],
+  (t) => [
+    primaryKey({ columns: [t.coupleId, t.userId] }),
+    index("couple_members_user_idx").on(t.userId),
+    // Una persona solo puede estar en un espacio a la vez.
+    uniqueIndex("couple_members_one_active_per_user")
+      .on(t.userId)
+      .where(sql`${t.leftAt} is null`),
+  ],
 );
 
 /* ───────────── Mascota, catálogo y créditos ───────────── */
@@ -320,7 +333,10 @@ export const memories = pgTable(
     authorId: uuid("author_id").references(() => users.id), // null = hito automático
     kind: memoryKind("kind").notNull().default("photo"),
     title: text("title").notNull(),
-    photoUrls: text("photo_urls").array().notNull().default(sql`'{}'::text[]`),
+    photoUrls: text("photo_urls")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     sizeBytes: bigint("size_bytes", { mode: "number" }).notNull().default(0),
     moderation: moderationStatus("moderation").notNull().default("pending"),
     occurredOn: date("occurred_on").notNull(),

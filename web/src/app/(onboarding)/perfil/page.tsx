@@ -1,5 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import { saveProfile } from "@/app/actions";
+import { requireStep, safePath } from "@/lib/session";
+import { todayLima } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Tu perfil · Love uu" };
 
@@ -11,11 +13,25 @@ a{color:#A03A69}a:hover{color:#3B2220}
 .hint{font-size:12px;color:#7A5A55}
 `;
 
-export default function Page() {
+const ERRORS: Record<string, string> = {
+  datos: "Revisa tu nombre y tu cumpleaños.",
+  edad: "Love uu es para mayores de 18 años.",
+  fecha: "Elige una fecha válida, que no sea futura.",
+};
+
+export default async function Page({ searchParams }: PageProps<"/perfil">) {
+  const state = await requireStep("/perfil");
+  const sp = await searchParams;
+  const next = safePath(typeof sp.next === "string" ? sp.next : null);
+  const error = typeof sp.error === "string" ? ERRORS[sp.error] : undefined;
+  const joining = next !== null; // viene de una invitación: el espacio ya existe
+  const today = todayLima();
+
   return (
     <>
       <style>{styles}</style>
-      <div
+      <form
+        action={saveProfile}
         style={{
           width: "100%",
           minHeight: "100dvh",
@@ -30,18 +46,7 @@ export default function Page() {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Link
-            href="/registro"
-            style={{
-              minHeight: "44px",
-              display: "flex",
-              alignItems: "center",
-              fontWeight: "800",
-              textDecoration: "none",
-            }}
-          >
-            ‹ Atrás
-          </Link>
+          <span />
           <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55" }}>
             Pasos 2 a 4 de 7
           </div>
@@ -127,62 +132,95 @@ export default function Page() {
             Solo tu pareja verá estos datos.
           </p>
         </div>
-        <div className="f">
-          <label htmlFor="codigo-sms">Código que te enviamos por SMS</label>
-          <input id="codigo-sms" type="text" inputMode="numeric" defaultValue="4 8 2 9 1 7" />
-        </div>
+        {next && <input type="hidden" name="next" value={next} />}
+        {error && (
+          <div
+            role="alert"
+            style={{
+              background: "#F7D5DC",
+              borderRadius: "14px",
+              padding: "10px 14px",
+              fontWeight: 700,
+              fontSize: "14px",
+            }}
+          >
+            {error}
+          </div>
+        )}
         <div className="f">
           <label htmlFor="nombre">¿Cómo te llamamos?</label>
-          <input id="nombre" type="text" defaultValue="Luis" />
+          <input
+            id="nombre"
+            name="name"
+            type="text"
+            required
+            maxLength={40}
+            defaultValue={state.user.name}
+          />
         </div>
         <div className="f">
           <label htmlFor="cumple">Tu cumpleaños</label>
-          <input id="cumple" type="text" defaultValue="14 de marzo de 2003" />
+          <input
+            id="cumple"
+            name="birthDate"
+            type="date"
+            required
+            max={today}
+            defaultValue={state.user.birthDate ?? ""}
+          />
           <div className="hint">Le avisamos a tu pareja unos días antes.</div>
         </div>
-        <div
-          style={{
-            background: "#E6DAD3",
-            borderRadius: "20px",
-            padding: "16px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "8px",
-          }}
-        >
-          <label
-            htmlFor="desde"
+        {!joining && (
+          <div
             style={{
-              fontFamily: "var(--font-fredoka), sans-serif",
-              fontWeight: "600",
-              fontSize: "19px",
+              background: "#E6DAD3",
+              borderRadius: "20px",
+              padding: "16px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
             }}
           >
-            ¿Desde cuándo están juntos?
-          </label>
-          <input
-            id="desde"
-            type="text"
-            defaultValue="25 de marzo de 2026"
-            style={{
-              height: "52px",
-              borderRadius: "14px",
-              border: "1px solid #E3D3CC",
-              background: "#FFFFFF",
-              padding: "0 14px",
-              fontFamily: "var(--font-nunito), sans-serif",
-              fontSize: "16px",
-              color: "#3B2220",
-              boxSizing: "border-box",
-            }}
-          />
-          <div className="hint" style={{ color: "#3B2220" }}>
-            Con esta fecha calculamos su contador y sus mesiversarios. Tu pareja puede corregirla.
+            <label
+              htmlFor="desde"
+              style={{
+                fontFamily: "var(--font-fredoka), sans-serif",
+                fontWeight: "600",
+                fontSize: "19px",
+              }}
+            >
+              ¿Desde cuándo están juntos?
+            </label>
+            <input
+              id="desde"
+              name="startedOn"
+              type="date"
+              required
+              max={today}
+              defaultValue={state.couple?.startedOn ?? ""}
+              style={{
+                height: "52px",
+                borderRadius: "14px",
+                border: "1px solid #E3D3CC",
+                background: "#FFFFFF",
+                padding: "0 14px",
+                fontFamily: "var(--font-nunito), sans-serif",
+                fontSize: "16px",
+                color: "#3B2220",
+                boxSizing: "border-box",
+              }}
+            />
+            <div className="hint" style={{ color: "#3B2220" }}>
+              Con esta fecha calculamos su contador y sus mesiversarios. Tu pareja puede corregirla.
+            </div>
           </div>
-        </div>
-        <Link
-          href="/vinculacion"
+        )}
+        <button
+          type="submit"
           style={{
+            border: "none",
+            fontFamily: "inherit",
+            cursor: "pointer",
             marginTop: "auto",
             display: "flex",
             alignItems: "center",
@@ -197,8 +235,8 @@ export default function Page() {
           }}
         >
           Continuar
-        </Link>
-      </div>
+        </button>
+      </form>
     </>
   );
 }

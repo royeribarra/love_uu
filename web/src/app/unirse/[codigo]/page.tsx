@@ -1,5 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { joinInvite } from "@/app/actions";
+import { auth } from "@/auth";
+import { getDb } from "@/db";
+import { getFlowState, getInvitePreview, normalizeCode } from "@/lib/couple";
 
 export const metadata: Metadata = { title: "Unirse por invitación · Love uu" };
 
@@ -10,7 +15,36 @@ a{color:#A03A69}a:hover{color:#3B2220}
 .btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none}
 `;
 
-export default function Page() {
+const ERRORS: Record<string, string> = {
+  invalid: "Esta invitación ya no es válida.",
+  expired: "Esta invitación venció. Pídele a tu pareja que la renueve.",
+  busy: "Ya tienes un espacio con otra persona. Ciérralo antes de unirte a uno nuevo.",
+  full: "Este espacio ya tiene a sus dos personas.",
+};
+
+export default async function Page({ params, searchParams }: PageProps<"/unirse/[codigo]">) {
+  const code = normalizeCode((await params).codigo);
+  const sp = await searchParams;
+  const here = `/unirse/${code}`;
+
+  const session = await auth();
+  const state = session?.user?.id ? await getFlowState(await getDb(), session.user.id) : null;
+  if (state?.couple?.inviteCode === code) redirect("/continuar"); // ya es parte de este espacio
+  if (state && !state.user.birthDate) redirect(`/perfil?next=${encodeURIComponent(here)}`);
+
+  const preview = await getInvitePreview(await getDb(), code);
+  const inviter = preview?.inviterName.split(" ")[0];
+  const blocked = !preview || preview.expired || !!state?.couple;
+  const message =
+    (typeof sp.error === "string" ? ERRORS[sp.error] : undefined) ??
+    (!preview
+      ? ERRORS.invalid
+      : preview.expired
+        ? ERRORS.expired
+        : state?.couple
+          ? ERRORS.busy
+          : null);
+
   return (
     <>
       <style>{styles}</style>
@@ -28,9 +62,6 @@ export default function Page() {
           gap: "14px",
         }}
       >
-        <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55" }}>
-          Vista de Ana · abrió loveuu.app/k7p2qx
-        </div>
         <div
           style={{
             background: "#E6DAD3",
@@ -58,7 +89,7 @@ export default function Page() {
               lineHeight: "1.1",
             }}
           >
-            Luis te invitó a Love uu
+            {inviter ? `${inviter} te invitó a Love uu` : "Invitación a Love uu"}
           </h1>
           <p style={{ margin: "0", fontSize: "14px", lineHeight: "1.45" }}>
             Un espacio privado solo para ustedes dos. Nadie más puede verlo.
@@ -164,19 +195,59 @@ export default function Page() {
             Los zumbidos son cariño, no control
           </div>
         </div>
-        <p style={{ margin: "0", fontSize: "12px", lineHeight: "1.45", color: "#7A5A55" }}>
-          Primero verificamos tu número. Luis no verá tus datos hasta que aceptes.
-        </p>
+        {message && (
+          <div
+            role="alert"
+            style={{
+              background: "#F7D5DC",
+              borderRadius: "14px",
+              padding: "10px 14px",
+              fontWeight: 700,
+              fontSize: "14px",
+            }}
+          >
+            {message}
+          </div>
+        )}
+        {!blocked && (
+          <p style={{ margin: "0", fontSize: "12px", lineHeight: "1.45", color: "#7A5A55" }}>
+            Entras con tu cuenta. {inviter} no verá tus datos hasta que aceptes.
+          </p>
+        )}
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "10px" }}>
-          <Link className="btn" href="/mascota" style={{ background: "#A03A69", color: "#FFFFFF" }}>
-            Acepto y me uno
-          </Link>
+          {!blocked && !session && (
+            <Link
+              className="btn"
+              href={`/registro?callbackUrl=${encodeURIComponent(here)}`}
+              style={{ background: "#A03A69", color: "#FFFFFF" }}
+            >
+              Continuar
+            </Link>
+          )}
+          {!blocked && session && (
+            <form action={joinInvite} style={{ display: "flex", flexDirection: "column" }}>
+              <input type="hidden" name="code" value={code} />
+              <button
+                type="submit"
+                className="btn"
+                style={{
+                  background: "#A03A69",
+                  color: "#FFFFFF",
+                  border: "none",
+                  fontFamily: "inherit",
+                  cursor: "pointer",
+                }}
+              >
+                Acepto y me uno
+              </button>
+            </form>
+          )}
           <Link
             className="btn"
             href="/registro"
             style={{ background: "transparent", color: "#3B2220", border: "1px solid #E3D3CC" }}
           >
-            No conozco a esta persona
+            {blocked ? "Volver" : "No conozco a esta persona"}
           </Link>
         </div>
       </div>

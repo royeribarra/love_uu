@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { signOutAction } from "@/app/actions";
+import { requireReady } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Ajustes y privacidad · Love uu" };
 
@@ -13,7 +15,10 @@ a{color:#A03A69}a:hover{color:#3B2220}
 .it input{width:22px;height:22px;accent-color:#A03A69;flex-shrink:0}
 `;
 
-export default function Page() {
+export default async function Page() {
+  const state = await requireReady();
+  const partner = state.partner?.name.split(" ")[0] ?? "tu pareja";
+
   return (
     <>
       <style>{styles}</style>
@@ -70,7 +75,7 @@ export default function Page() {
             <span className="v">11 p. m. a 7 a. m.</span>
           </div>
         </div>
-        <div className="sec">Qué ve Ana</div>
+        <div className="sec">Qué ve {partner}</div>
         <div className="box">
           <div className="it">
             <label htmlFor="sh-animo">Mi ánimo del día</label>
@@ -96,16 +101,34 @@ export default function Page() {
             <span className="v">›</span>
           </a>
           <Link className="it" href="/cerrar">
-            <span>Cerrar el espacio con Ana</span>
+            <span>Cerrar el espacio con {partner}</span>
             <span className="v">›</span>
           </Link>
+          <form action={signOutAction} style={{ display: "contents" }}>
+            <button
+              type="submit"
+              className="it"
+              style={{
+                background: "none",
+                border: "none",
+                width: "100%",
+                font: "inherit",
+                cursor: "pointer",
+                textAlign: "left",
+              }}
+            >
+              <span>Cerrar sesión</span>
+              <span className="v">›</span>
+            </button>
+          </form>
           <Link className="it" href="/borrar-cuenta">
             <span style={{ color: "#A33A2E", fontWeight: "800" }}>Borrar mi cuenta</span>
             <span className="v">›</span>
           </Link>
         </div>
         <p style={{ margin: "4px 0 0", fontSize: "12px", lineHeight: "1.45", color: "#7A5A55" }}>
-          Nunca compartimos tu ubicación. Ana no puede ver qué cambias aquí, solo el resultado.
+          Nunca compartimos tu ubicación. {partner} no puede ver qué cambias aquí, solo el
+          resultado.
         </p>
       </div>
     </>

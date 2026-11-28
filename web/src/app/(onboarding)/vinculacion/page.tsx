@@ -1,5 +1,8 @@
-import Link from "next/link";
 import type { Metadata } from "next";
+import { acceptRulesAction, goToInvite } from "@/app/actions";
+import { formatCode } from "@/lib/couple";
+import { requireStep } from "@/lib/session";
+import { appUrl } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Vinculación · Love uu" };
 
@@ -12,7 +15,16 @@ a{color:#A03A69}a:hover{color:#3B2220}
 .btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none}
 `;
 
-export default function Page() {
+export default async function Page({ searchParams }: PageProps<"/vinculacion">) {
+  const state = await requireStep("/vinculacion");
+  const sp = await searchParams;
+  const code = state.couple!.inviteCode;
+  const inviteUrl = `${await appUrl()}/unirse/${code}`;
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(
+    `Te invito a nuestro espacio en Love uu 💞 Entra aquí: ${inviteUrl}`,
+  )}`;
+  const partner = state.partner;
+
   return (
     <>
       <style>{styles}</style>
@@ -115,19 +127,29 @@ export default function Page() {
               color: "#A03A69",
             }}
           >
-            K7P·2QX
+            {formatCode(code)}
           </div>
         </div>
-        <Link className="btn" href="/esperando" style={{ background: "#A03A69", color: "#FFFFFF" }}>
+        <a
+          className="btn"
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ background: "#A03A69", color: "#FFFFFF" }}
+        >
           Enviar invitación por WhatsApp
-        </Link>
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        </a>
+        <form action={goToInvite} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <label htmlFor="codigo" style={{ fontSize: "13px", fontWeight: "700" }}>
             ¿Tu pareja ya te mandó su código?
           </label>
           <input
             id="codigo"
+            name="code"
             type="text"
+            autoCapitalize="characters"
+            autoComplete="off"
+            required
             placeholder="Escribe su código"
             style={{
               height: "48px",
@@ -141,7 +163,25 @@ export default function Page() {
               boxSizing: "border-box",
             }}
           />
-        </div>
+          {sp.error === "codigo" && (
+            <div role="alert" style={{ fontSize: "13px", fontWeight: 700, color: "#A03A69" }}>
+              El código tiene 6 letras o números.
+            </div>
+          )}
+          <button
+            type="submit"
+            className="btn"
+            style={{
+              background: "#FFFFFF",
+              color: "#3B2220",
+              border: "1px solid #E3D3CC",
+              fontFamily: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            Usar su código
+          </button>
+        </form>
         <div className="card" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           <div
             style={{
@@ -233,14 +273,29 @@ export default function Page() {
             Los zumbidos son cariño, no control
           </div>
         </div>
-        <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "8px" }}>
+        <form
+          action={acceptRulesAction}
+          style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "8px" }}
+        >
           <div style={{ fontSize: "13px", textAlign: "center", color: "#7A5A55" }}>
-            Luis aceptó · falta tu confirmación
+            {partner
+              ? `${partner.name.split(" ")[0]} aceptó · falta tu confirmación`
+              : "Cuando tu pareja use el código, te avisamos."}
           </div>
-          <Link className="btn" href="/mascota" style={{ background: "#3B2220", color: "#F5EEEA" }}>
+          <button
+            type="submit"
+            className="btn"
+            style={{
+              background: "#3B2220",
+              color: "#F5EEEA",
+              border: "none",
+              fontFamily: "inherit",
+              cursor: "pointer",
+            }}
+          >
             Acepto las reglas
-          </Link>
-        </div>
+          </button>
+        </form>
       </div>
     </>
   );
