@@ -62,6 +62,32 @@ cp .env.example .env.local   # DATABASE_URL de Neon
 npm install
 npm run dev
 ```
+### Probar en local (sin cuentas ni Neon)
+```
+cd web
+npm install
+cp .env.development.example .env.local
+npm run dev:local     # base Postgres local (puerto 54329) + web en http://localhost:3000
+npm run seed          # en otra terminal: carga datos de ejemplo
+```
+- Usa siempre `npm run dev:local`. `npm run dev` no levanta la base y el login falla.
+- Los datos quedan en `web/.data/`. Para empezar de cero: `npm run seed -- --reset`. El seed solo corre contra la base local y se niega a correr contra Neon.
+- En la pantalla de registro elige "Modo de prueba" y escribe uno de estos nombres:
+
+| Nombre | Qué ves |
+|---|---|
+| `Luis` | Pareja activa con racha de 4 días, pregunta de hoy respondida, chat, un recuerdo, un hito y un pago Yape pendiente |
+| `Ana` | La misma pareja, con la pregunta de hoy sin responder |
+| `Sofi` | Esperando a su pareja (código de invitación) |
+| `Valeria` | Espacio cerrado: cápsula y Modo yo (Mateo es quien cerró) |
+| `Nuevo` | Recién registrado, sin perfil (onboarding) |
+| `Admin` | Panel `/admin/pagos` (necesita `ADMIN_EMAILS=admin@fake.local` en `.env.local`) |
+
+- Panel de administración: entra como `Admin` y abre `http://localhost:3000/admin/pagos` a mano (la app no tiene enlace). Con otro nombre no deja pasar.
+- Para ver a Luis y Ana a la vez, abre una ventana normal y otra de incógnito.
+- Los recuerdos del seed no tienen fotos. Para ver Plus, entra como `Admin` y aprueba el pago pendiente de Luis.
+- Pruebas automáticas: `npm test`.
+
 En Vercel, Root Directory = `web`. Las migraciones se generan con `npm run db:generate` y se aplican con `npm run db:migrate`.
 
 ### PWA y avisos
