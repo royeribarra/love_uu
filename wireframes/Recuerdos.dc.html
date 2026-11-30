@@ -13,47 +13,70 @@
 body{margin:0}
 a{color:#A03A69}a:hover{color:#3B2220}
 .tiny{font-size:12px;color:#7A5A55}
-.item{position:relative;background:#FFFFFF;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.item::before{content:"";position:absolute;left:-21px;top:16px;width:10px;height:10px;border-radius:50%;background:#A03A69}
-.ph{border-radius:12px;background:#E6DAD3;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#7A5A55}
-.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E3D3CC;padding-top:8px}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E3D3CC;padding-top:8px;background:#F5EEEA}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:#7A5A55;text-decoration:none}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav .on{color:#A03A69;font-weight:800}
+.tl{display:flex;flex-direction:row-reverse;overflow-x:auto;width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;padding:0 12px 4px;scrollbar-width:none}
+.tl::-webkit-scrollbar{display:none}
+.ev{flex:0 0 auto;width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;text-decoration:none;color:#3B2220;padding-top:2px}
+.ev::before{content:"";position:absolute;top:13px;left:0;right:0;height:3px;background:#E3D3CC}
+.ev .dot{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:#FFFFFF;border:3px solid #A03A69;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:11px}
+.ev.hito .dot{background:#F7D5DC;border-color:#E8697D}
+.ev.add .dot{background:#A03A69;color:#FFFFFF;font-size:16px;font-weight:800;width:28px;height:28px;margin-top:-2px}
+.ev.add::before{right:50%}
+.ev.first::before{left:50%}
+.ev .when{font-size:10px;font-weight:800;color:#A03A69;margin-top:2px}
+.ev .blk{width:88px;height:76px;border-radius:12px;background:#FFFFFF;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:6px;font-size:10px;line-height:1.25;color:#7A5A55;box-shadow:0 2px 6px rgba(59,34,32,.08)}
+.ev .blk b{display:block;font-size:11px;color:#3B2220;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .blk.ph{padding:0;position:relative;background:#E6DAD3}
+.ev .blk.ph i{position:absolute;inset:0}
+.ev .blk.ph b{position:absolute;left:0;right:0;bottom:0;padding:10px 4px 4px;background:linear-gradient(rgba(59,34,32,0),rgba(59,34,32,.6));color:#FFFFFF}
+.ev.hito .blk{background:#F7D5DC}
+.ev.add .blk{background:transparent;box-shadow:none;border:2px dashed #E3D3CC;color:#A03A69;font-weight:800;font-size:11px}
+.tabs{display:flex;gap:6px;padding:0 20px}
+.tab{flex:1 1 0;min-height:38px;border-radius:999px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;border:1px solid #E3D3CC;background:#FFFFFF;color:#7A5A55}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0 3px}
+.g{aspect-ratio:1/1;position:relative;display:block;text-decoration:none}
+.g i{position:absolute;inset:0;font-style:normal}
+.g .v{position:absolute;right:6px;top:6px;background:rgba(59,34,32,.65);color:#FFFFFF;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px}
+.g .top{position:absolute;left:0;right:0;top:0;padding:6px 7px 14px;background:linear-gradient(rgba(59,34,32,.55),rgba(59,34,32,0));color:#FFFFFF;font-size:10px;line-height:1.2}
+.g .top b{display:block;font-size:11px}
+.g .v{top:auto;bottom:6px}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 12px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 12px; overflow: hidden; position: relative">
-  <div style="display: flex; justify-content: space-between; align-items: flex-end">
-    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05">Recuerdos</h1>
-    <div class="tiny" style="font-weight: 800">Espacio 82 % usado</div>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div style="padding: 28px 20px 0; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05">Recuerdos</h1>
+      <div class="tiny" style="font-weight: 800">Espacio 82 % usado</div>
+    </div>
+    <div style="height: 8px; border-radius: 4px; background: #E3D3CC; overflow: hidden"><div style="width: 82%; height: 100%; background: #A03A69"></div></div>
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #7A5A55; margin-top: -2px"><span>82 MB de 100 MB</span><a href="Tienda.dc.html" style="font-weight: 800; text-decoration: none">Más espacio ›</a></div>
   </div>
-  <div style="height: 8px; border-radius: 4px; background: #E3D3CC; overflow: hidden"><div style="width: 82%; height: 100%; background: #A03A69"></div></div>
-  <div style="display: flex; flex-direction: column; gap: 12px; border-left: 2px solid #E3D3CC; margin-left: 6px; padding-left: 16px">
-    <div class="item">
-      <div class="tiny">Hoy</div>
-      <div style="font-weight: 800">Ceviche en Chorrillos</div>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><div class="ph" style="height: 96px">Foto</div><div class="ph" style="height: 96px">Foto</div></div>
-    </div>
-    <div class="item" style="background: #F7D5DC">
-      <div class="tiny" style="color: #3B2220">15 oct · hito automático</div>
-      <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px; color: #A03A69">Cumplieron 8 meses</div>
-    </div>
-    <div class="item">
-      <div class="tiny">2 oct</div>
-      <div style="font-weight: 800">Primera racha de 7 días</div>
-      <div class="tiny">Pancho subió al nivel 2</div>
-    </div>
-    <div class="item">
-      <div class="tiny">20 sep</div>
-      <div style="font-weight: 800">Cine y canchita</div>
-      <div class="ph" style="height: 72px">Foto</div>
+  <div class="tiny" style="padding: 8px 20px 4px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase">Su historia</div>
+  <div class="tl" role="list" aria-label="Línea del tiempo, de la más antigua a la más reciente">
+    <a class="ev add" role="listitem" href="NuevoRecuerdo.dc.html"><span class="dot">+</span><span class="when">Ahora</span><span class="blk">Agregar un recuerdo</span></a>
+    <a class="ev" role="listitem" href="Recuerdo.dc.html"><span class="dot"></span><span class="when">Hoy</span><span class="blk ph"><i style="background: #F2E2D8; display: flex; align-items: center; justify-content: center; font-size: 22px; font-style: normal">🍋</i><b>Ceviche · 2 fotos</b></span></a>
+    <div class="ev hito" role="listitem"><span class="dot"></span><span class="when">15 oct</span><span class="blk"><span style="font-size: 16px">💞</span><b>8 meses</b>Su mesiversario</span></div>
+    <div class="ev hito" role="listitem"><span class="dot"></span><span class="when">2 oct</span><span class="blk"><span style="font-size: 16px">🔥</span><b>Racha de 7</b>Pancho subió de nivel</span></div>
+    <a class="ev" role="listitem" href="Recuerdo.dc.html"><span class="dot"></span><span class="when">20 sep</span><span class="blk ph"><i style="background: #E2B9C2; display: flex; align-items: center; justify-content: center; font-size: 22px; font-style: normal">🍿</i><b>Cine · 1 foto</b></span></a>
+    <div class="ev hito" role="listitem"><span class="dot"></span><span class="when">15 sep</span><span class="blk"><span style="font-size: 16px">💞</span><b>6 meses</b>Su mesiversario</span></div>
+    <a class="ev" role="listitem" href="Recuerdo.dc.html"><span class="dot"></span><span class="when">3 ago</span><span class="blk ph"><i style="background: #BFE0F2; display: flex; align-items: center; justify-content: center; font-size: 22px; font-style: normal">🏖️</i><b>Paracas · 5 fotos</b></span></a>
+    <a class="ev first" role="listitem" href="Recuerdo.dc.html"><span class="dot"></span><span class="when">15 mar</span><span class="blk"><span style="font-size: 16px">✨</span><b>Primera cita</b>Donde empezó todo</span></a>
+  </div>
+  <div class="tabs" role="group" aria-label="Qué mostrar" style="margin: 4px 0 8px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" class="tab" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+  </div>
+  <div style="flex: 1 1 auto; overflow-y: auto; min-height: 0">
+    <div class="grid">
+      <sc-for list="{{ tiles }}" as="g" hint-placeholder-count="12">
+        <a class="g" href="Recuerdo.dc.html" aria-label="{{ g.label }}"><i style="{{ g.style }}"></i><sc-if value="{{ g.vid }}" hint-placeholder-val="{{ false }}"><span class="v">▶ {{ g.dur }}</span></sc-if><span class="top"><b>{{ g.whoName }}</b>{{ g.date }}</span></a>
+      </sc-for>
     </div>
   </div>
-  <div style="background: #E6DAD3; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 10px">
-    <div style="flex: 1 1 0; min-width: 0"><div style="font-weight: 800; font-size: 14px">Su espacio está casi lleno</div><div class="tiny" style="color: #3B2220">Consigan más con la membresía de pareja.</div></div>
-    <a href="Tienda.dc.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #3B2220; color: #F5EEEA; font-weight: 800; font-size: 13px; text-decoration: none; flex-shrink: 0">Ver planes</a>
-  </div>
-  <a href="NuevoRecuerdo.dc.html" aria-label="Agregar recuerdo" style="position: absolute; right: 20px; bottom: 100px; width: 60px; height: 60px; border-radius: 50%; background: #A03A69; color: #FFFFFF; font-size: 30px; line-height: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 8px 20px -8px #A03A69">+</a>
+  <a href="NuevoRecuerdo.dc.html" aria-label="Agregar fotos o videos" style="position: absolute; right: 20px; bottom: 84px; width: 60px; height: 60px; border-radius: 50%; background: #A03A69; color: #FFFFFF; font-size: 30px; line-height: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 8px 20px -8px #A03A69; z-index: 3">+</a>
+  <div style="padding: 0 20px 12px">
   <nav class="nav" style="margin-top: auto" aria-label="Navegación principal">
     <a href="Inicio.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 L10 3.5 L17 9.5 V17 H12.5 V12 H7.5 V17 H3 Z"></path></svg>Inicio</a>
     <a href="Chat.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 H16 A1.5 1.5 0 0 1 17.5 6 V12.5 A1.5 1.5 0 0 1 16 14 H9 L5.5 17 V14 H4 A1.5 1.5 0 0 1 2.5 12.5 V6 A1.5 1.5 0 0 1 4 4.5 Z"></path></svg>Chat</a>
@@ -61,11 +84,21 @@ a{color:#A03A69}a:hover{color:#3B2220}
     <a class="on" aria-current="page" href="Recuerdos.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect><circle cx="7.5" cy="8.5" r="1.5"></circle><path d="M17.5 13 L13 9 L5 16"></path></svg>Recuerdos</a>
     <a href="Animo.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5"></circle><path d="M3.5 17.5 C4.5 13.5 7 12 10 12 C13 12 15.5 13.5 16.5 17.5"></path></svg>Yo</a>
   </nav>
+  </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-renderVals() { return {}; }
+renderVals() {
+const st = (this.state && this.state.t) || 'todo';
+const all = [{"bg": "#E6DAD3", "vid": false, "dur": "", "who": "L"}, {"bg": "#F7D5DC", "vid": true, "dur": "0:12", "who": "A"}, {"bg": "#D9C7BF", "vid": false, "dur": "", "who": "L"}, {"bg": "#EBC9B6", "vid": false, "dur": "", "who": "L"}, {"bg": "#E8697D33", "vid": false, "dur": "", "who": "A"}, {"bg": "#CFB8AE", "vid": false, "dur": "", "who": "L"}, {"bg": "#F2E2D8", "vid": false, "dur": "", "who": "L"}, {"bg": "#E2B9C2", "vid": true, "dur": "0:31", "who": "A"}, {"bg": "#D8CFC9", "vid": false, "dur": "", "who": "L"}, {"bg": "#EED7CC", "vid": false, "dur": "", "who": "L"}, {"bg": "#C9A9A0", "vid": false, "dur": "", "who": "A"}, {"bg": "#F7D5DC", "vid": false, "dur": "", "who": "L"}, {"bg": "#E6DAD3", "vid": true, "dur": "0:08", "who": "L"}, {"bg": "#DCC2B8", "vid": false, "dur": "", "who": "A"}, {"bg": "#EBC9B6", "vid": false, "dur": "", "who": "L"}];
+const defs = [['todo', 'Todo'], ['fotos', 'Fotos'], ['videos', 'Videos']];
+const tabs = defs.map(([k, l]) => ({ label: l, pick: () => this.setState({ t: k }), style: k === st ? 'background: #A03A69; color: #FFFFFF; border-color: #A03A69' : '' }));
+const list = all.filter(t => st === 'todo' || (st === 'videos' ? t.vid : !t.vid));
+const dates = ['Hoy', 'Hoy', '27 nov', '27 nov', '20 nov', '15 nov', '2 nov', '28 oct', '20 oct', '15 oct', '2 oct', '20 sep', '20 sep', '3 ago', '3 ago'];
+const tiles = list.map((t, i) => ({ vid: t.vid, dur: t.dur, whoName: t.who === 'A' ? 'Ana' : 'Luis', date: dates[all.indexOf(t)], label: (t.vid ? 'Video' : 'Foto') + ' de ' + (t.who === 'A' ? 'Ana' : 'Luis'), style: 'background: ' + t.bg }));
+return { tabs: tabs, tiles: tiles };
+}
 }
 </script>
 </body>

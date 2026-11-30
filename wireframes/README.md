@@ -1,6 +1,6 @@
 # Wireframes del MVP · versión 2
 
-28 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
+39 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
 
 https://claude.ai/artifact/FRfMqt5BXoubEeTzs85gzz
 
@@ -11,23 +11,23 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | # | Archivo | Pantalla |
 |---|---|---|
 | 1 | `Main.dc.html` | Vinculación y reglas del espacio |
-| 2 | `Inicio.dc.html` | Inicio: contador, mascota, ánimo, pregunta y zumbido |
+| 2 | `Inicio.dc.html` | Inicio: contador con "Nuestras fechas", la mascota en su casita con cuidados diarios, "¿Cómo están hoy?", pregunta y zumbido |
 | 3 | `Pregunta.dc.html` | Pregunta del día con revelación mutua y coincidencias |
 | 4 | `Zumbido.dc.html` | Zumbido con cuatro patrones y límites |
-| 5 | `Animo.dc.html` | Tu ánimo y modo "necesito cuidados" |
-| 6 | `Recuerdos.dc.html` | Línea de tiempo y espacio usado |
+| 5 | `Animo.dc.html` | Yo: foto de perfil, ánimo, "necesito cuidados", Conóceme y test del lenguaje del amor |
+| 6 | `Recuerdos.dc.html` | Espacio usado, línea del tiempo horizontal y banco de fotos |
 | 7 | `Widgets.dc.html` | Widgets en pareja y en Modo yo |
 | 8 | `Cerrar.dc.html` | Cerrar el espacio |
 | 9 | `ModoYo.dc.html` | Modo yo: fase, check-in, apoyo y cápsula |
 | 10 | `Registro.dc.html` | Registro con celular o Google |
-| 11 | `Perfil.dc.html` | Perfil y fecha en que empezaron |
+| 11 | `Perfil.dc.html` | Perfil: nombre, cumpleaños, sexo y fecha en que empezaron |
 | 12 | `Mascota.dc.html` | Elegir perro o gato |
 | 13 | `Chat.dc.html` | Chat privado con zumbidos y fotos |
-| 14 | `Tienda.dc.html` | Membresía y créditos con precios |
+| 14 | `Tienda.dc.html` | Membresía y créditos con precios (pago con Yape) |
 | 15 | `Esperando.dc.html` | Esperando a que la pareja acepte |
 | 16 | `Unirse.dc.html` | Unirse por invitación (vista de la pareja) |
 | 17 | `Ajustes.dc.html` | Ajustes y privacidad |
-| 18 | `Ciclo.dc.html` | Consentimiento del registro de ciclo |
+| 18 | `Ciclo.dc.html` | Consentimiento del registro de ciclo (solo si eligió Mujer o Prefiero no decirlo) |
 | 19 | `NuevoRecuerdo.dc.html` | Subir un recuerdo |
 | 20 | `FotoRechazada.dc.html` | Foto no permitida por la revisión |
 | 21 | `AvisoCierre.dc.html` | Aviso de cierre (vista de quien no cerró) |
@@ -36,8 +36,19 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 24 | `Fases.dc.html` | Modo yo: las cuatro fases de 30 días |
 | 25 | `Coach.dc.html` | Modo yo: ejercicios guiados y coach con IA (Plus) |
 | 26 | `Diario.dc.html` | Modo yo: diario privado |
-| 27 | `SuscripcionLista.dc.html` | Confirmación de Love uu Plus |
+| 27 | `SuscripcionLista.dc.html` | Tu pago: en revisión, aprobado o rechazado |
 | 28 | `BorrarCuenta.dc.html` | Confirmación para borrar la cuenta |
+| 29 | `Recuerdo.dc.html` | Detalle de un recuerdo |
+| 30 | `PagarYape.dc.html` | Pagar con Yape |
+| 31 | `EjercicioRespira.dc.html` | Ejercicio: Respira 4·7·8 |
+| 32 | `EjercicioCarta.dc.html` | Ejercicio: Una carta que no vas a enviar |
+| 33 | `EjercicioPlanes.dc.html` | Ejercicio: Tres planes solo para ti |
+| 34 | `CoachIA.dc.html` | Coach con IA (Plus) |
+| 35 | `Terminos.dc.html` | Términos y condiciones |
+| 36 | `Privacidad.dc.html` | Política de privacidad |
+| 37 | `AdminPagos.dc.html` | Admin: revisar pagos de Yape |
+| 38 | `Calendario.dc.html` | Nuestras fechas: calendario con recordatorios |
+| 39 | `LenguajeAmor.dc.html` | Test del lenguaje del amor |
 
 ## Verlas como app
 

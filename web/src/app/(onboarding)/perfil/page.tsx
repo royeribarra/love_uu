@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SexoField } from "@/components/Sexo";
 import { saveProfile } from "@/app/actions";
 import { requireStep, safePath } from "@/lib/session";
 import { todayLima } from "@/lib/dates";
@@ -170,6 +171,7 @@ export default async function Page({ searchParams }: PageProps<"/perfil">) {
           />
           <div className="hint">Le avisamos a tu pareja unos días antes.</div>
         </div>
+        <SexoField />
         {!joining && (
           <div
             style={{

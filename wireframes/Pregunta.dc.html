@@ -36,13 +36,14 @@ a{color:#A03A69}a:hover{color:#3B2220}
   <div style="display: flex; flex-direction: column; gap: 6px">
     <label for="resp" style="font-size: 13px; font-weight: 700">Tu respuesta</label>
     <textarea id="resp" rows="3" placeholder="Escribe aquí…" style="border-radius: 16px; border: 1px solid #E3D3CC; background: #FFFFFF; padding: 12px 14px; font-family: 'Nunito', sans-serif; font-size: 15px; color: #3B2220; resize: none; box-sizing: border-box">Contigo, de Kevin Kaarl</textarea>
+    <div style="font-size: 12px; color: #7A5A55; text-align: right">No se puede cambiar después de enviarla.</div>
   </div>
   <sc-if value="{{ hidden }}" hint-placeholder-val="{{ true }}">
     <div class="card" style="display: flex; align-items: center; gap: 12px">
       <div class="pet p5" role="img" aria-label="Pancho esperando, jugando con un ovillo" style="width: 76px; height: 64px; border-radius: 12px; flex-shrink: 0"></div>
       <div style="min-width: 0"><div style="font-weight: 800; font-size: 15px">Ana ya respondió</div><div class="tiny">Su respuesta se revela cuando respondas tú.</div></div>
     </div>
-    <button type="button" onClick="{{ reveal }}" style="min-height: 52px; border-radius: 999px; border: none; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer">Responder y revelar</button>
+    <button type="button" onClick="{{ reveal }}" style="min-height: 52px; border-radius: 999px; border: none; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer">Enviar respuesta</button>
   </sc-if>
   <sc-if value="{{ shown }}" hint-placeholder-val="{{ false }}">
     <div class="card" style="display: flex; flex-direction: column; gap: 6px; border: 2px solid #E8697D">

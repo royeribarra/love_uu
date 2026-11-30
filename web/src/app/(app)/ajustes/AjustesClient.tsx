@@ -1,5 +1,6 @@
 "use client";
 
+import { SoloSiCiclo } from "@/components/Sexo";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { updateSettingsAction } from "@/app/(app)/acciones";
@@ -206,10 +207,12 @@ export default function AjustesClient({
                   onChange={(e) => set({ shareCareMode: e.target.checked })}
                 />
               </div>
-              <Link className="it" href="/ciclo">
+              <SoloSiCiclo>
+                <Link className="it" href="/ciclo">
                 <span>Registro de ciclo</span>
                 <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
               </Link>
+              </SoloSiCiclo>
             </div>
           </>
         )}
@@ -252,10 +255,12 @@ export default function AjustesClient({
             </button>
           </form>
           {closed && (
-            <Link className="it" href="/ciclo">
+            <SoloSiCiclo>
+              <Link className="it" href="/ciclo">
               <span>Registro de ciclo</span>
               <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
             </Link>
+            </SoloSiCiclo>
           )}
           <a className="it" href="/api/mis-datos" download>
             <span>Descargar mis datos</span>

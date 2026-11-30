@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lenguaje del amor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.tiny{font-size:12px;color:#7A5A55}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#FFFFFF;border:2px solid #E3D3CC;border-radius:18px;padding:16px;font-family:'Nunito',sans-serif;font-size:15px;line-height:1.4;color:#3B2220;cursor:pointer}
+.bar{height:10px;border-radius:5px;background:#E3D3CC;overflow:hidden}
+.bar i{display:block;height:100%;background:#A03A69}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; overflow: hidden; position: relative; padding: 28px 20px 24px; gap: 14px">
+  <a href="Animo.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Yo</a>
+  <sc-if value="{{ intro }}" hint-placeholder-val="{{ false }}">
+    <div style="font-size: 54px; text-align: center" aria-hidden="true">💌</div>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1; text-align: center">¿Cuál es tu lenguaje del amor?</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; text-align: center; color: #7A5A55">Hay cinco formas en que solemos dar y recibir cariño. Elige en cada pregunta la opción que más te llega. Son 10 preguntas y no hay respuestas malas.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center">
+      <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 13px; font-weight: 700">💬 Palabras</span>
+      <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 13px; font-weight: 700">⏳ Tiempo juntos</span>
+      <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 13px; font-weight: 700">🎁 Detalles</span>
+      <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 13px; font-weight: 700">🤝 Ayuda</span>
+      <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 10px; font-size: 13px; font-weight: 700">🫂 Contacto</span>
+    </div>
+    <button type="button" onClick="{{ start }}" style="margin-top: auto; min-height: 52px; border-radius: 999px; border: none; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer">Empezar el test</button>
+  </sc-if>
+  <sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}">
+    <div class="tiny" style="font-weight: 800">Pregunta {{ n }} de 10</div>
+    <div class="bar"><i style="{{ prog }}"></i></div>
+    <h1 style="margin: 6px 0 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.2">¿Qué te hace sentir más querido o querida?</h1>
+    <button type="button" class="opt" onClick="{{ pickA }}"><span style="font-size: 26px">{{ a.e }}</span><span>{{ a.t }}</span></button>
+    <div style="text-align: center; font-weight: 800; color: #7A5A55">o</div>
+    <button type="button" class="opt" onClick="{{ pickB }}"><span style="font-size: 26px">{{ b.e }}</span><span>{{ b.t }}</span></button>
+    <div class="tiny" style="margin-top: auto; text-align: center">Responde por instinto: lo primero que sientas.</div>
+  </sc-if>
+  <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+    <div style="text-align: center; font-size: 46px" aria-hidden="true">🫂</div>
+    <div class="tiny" style="text-align: center; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase">Tu lenguaje principal</div>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; text-align: center; color: #A03A69">Contacto físico</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; text-align: center">Un abrazo, tomarse de la mano o un beso de buenos días te llegan más que mil palabras.</p>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{ res }}" as="r" hint-placeholder-count="5"><div><div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 800"><span>{{ r.l }}</span><span>{{ r.p }} %</span></div><div class="bar"><i style="{{ r.w }}"></i></div></div></sc-for>
+    </div>
+    <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #F7D5DC; border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 800">Mostrarle mi resultado a Ana<input type="checkbox" checked style="width: 24px; height: 24px; accent-color: #A03A69"></label>
+    <a href="Animo.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: #A03A69; color: #FFFFFF; font-weight: 800; font-size: 16px; text-decoration: none">Listo</a>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const step = st.step === undefined ? -1 : st.step;
+const pairs = [
+  [['💬', 'Que me digan lo mucho que me quieren'], ['🫂', 'Un abrazo largo sin decir nada']],
+  [['⏳', 'Una tarde entera solo para los dos'], ['🎁', 'Un detalle que me recuerde a la otra persona']],
+  [['🤝', 'Que me ayuden cuando estoy con mucho que hacer'], ['💬', 'Un mensaje lindo en medio del día']],
+  [['🫂', 'Ir de la mano por la calle'], ['⏳', 'Una conversación larga y sin celular']],
+  [['🎁', 'Una sorpresa pequeña sin motivo'], ['🤝', 'Que me preparen algo rico']],
+  [['💬', 'Que me digan qué admiran de mí'], ['⏳', 'Que planifiquen una salida conmigo']],
+  [['🫂', 'Un masaje después de un día pesado'], ['🎁', 'Una carta escrita a mano']],
+  [['🤝', 'Que resuelvan algo que me preocupaba'], ['🫂', 'Quedarnos abrazados viendo una peli']],
+  [['⏳', 'Que me escuchen con toda su atención'], ['💬', 'Que me feliciten por mis logros']],
+  [['🎁', 'Que se acuerden de algo que mencioné hace tiempo'], ['🤝', 'Que me acompañen a hacer un trámite']]
+];
+const go = () => this.setState({ step: step + 1 });
+const q = pairs[Math.max(0, Math.min(step, 9))];
+const res = [['🫂 Contacto físico', 34], ['⏳ Tiempo juntos', 24], ['💬 Palabras', 18], ['🎁 Detalles', 14], ['🤝 Ayuda', 10]].map(r => ({ l: r[0], p: r[1], w: 'width: ' + r[1] * 2.5 + '%' }));
+return {
+  intro: step < 0, asking: step >= 0 && step < 10, done: step >= 10,
+  n: step + 1, prog: 'width: ' + ((step + 1) * 10) + '%',
+  a: { e: q[0][0], t: q[0][1] }, b: { e: q[1][0], t: q[1][1] },
+  pickA: go, pickB: go, start: () => this.setState({ step: 0 }), res: res
+};
+}
+}
+</script>
+</body>
+</html>
