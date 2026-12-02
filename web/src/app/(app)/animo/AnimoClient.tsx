@@ -6,6 +6,9 @@ import { saveMoodAction } from "@/app/(app)/acciones";
 import { BottomNav } from "@/components/BottomNav";
 import { MAX_NOTE, MOODS, MOOD_IDS, type Mood } from "@/lib/mood";
 import { PET_CSS, petClass } from "@/lib/ui";
+import { SoloSiCiclo } from "@/components/Sexo";
+import { Conoceme } from "./Conoceme";
+import { PerfilFoto } from "./PerfilFoto";
 
 const styles = `${PET_CSS}
 .card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
@@ -86,23 +89,27 @@ export default function AnimoClient({
           gap: "12px",
         }}
       >
-        <div>
-          <h1
-            style={{
-              margin: 0,
-              fontFamily: "var(--font-fredoka), sans-serif",
-              fontWeight: 700,
-              fontSize: "30px",
-              lineHeight: 1.05,
-            }}
-          >
-            ¿Cómo estás hoy?
-          </h1>
-          <p style={{ margin: "6px 0 0", fontSize: "14px", color: "#7A5A55" }}>
-            {shares.mood
-              ? `Solo tú decides qué ve ${partner}.`
-              : `${partner} no ve tu ánimo (lo cambias en Ajustes).`}
-          </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+          <PerfilFoto name={me} />
+          <div style={{ minWidth: 0 }}>
+            <h1
+              style={{
+                margin: 0,
+                fontFamily: "var(--font-fredoka), sans-serif",
+                fontWeight: 700,
+                fontSize: "28px",
+                lineHeight: 1.05,
+              }}
+            >
+              ¡Hola, {me}!
+            </h1>
+            <p style={{ margin: "4px 0 0", fontSize: "15px", fontWeight: 700 }}>¿Cómo estás hoy?</p>
+            <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#7A5A55" }}>
+              {shares.mood
+                ? `Solo tú decides qué ve ${partner}.`
+                : `${partner} no ve tu ánimo (lo cambias en Ajustes).`}
+            </p>
+          </div>
         </div>
         <div
           style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: "6px" }}
@@ -208,6 +215,7 @@ export default function AnimoClient({
         <div role="status" className="tiny" style={{ minHeight: "16px", textAlign: "center" }}>
           {status}
         </div>
+        <Conoceme partner={partner} />
         {cycle.suggest && !care && (
           <div
             role="status"
@@ -242,6 +250,7 @@ export default function AnimoClient({
             </button>
           </div>
         )}
+        <SoloSiCiclo>
         <Link
           href="/ciclo"
           className="card"
@@ -262,6 +271,7 @@ export default function AnimoClient({
             cuidados si tú lo activas.
           </div>
         </Link>
+        </SoloSiCiclo>
         <Link
           href="/ajustes"
           style={{

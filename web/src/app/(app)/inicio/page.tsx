@@ -7,6 +7,7 @@ import { currentStreak, getQuestionView } from "@/lib/question";
 import { requireReady } from "@/lib/session";
 import { AvisosCard } from "@/components/AvisosCard";
 import { BottomNav } from "@/components/BottomNav";
+import { PetRoom } from "@/components/PetRoom";
 import { vapidPublicKey } from "@/lib/push";
 import { plural } from "@/lib/ui";
 
@@ -127,14 +128,18 @@ export default async function Page() {
             </div>
           </Link>
         </div>
-        <div
+        <Link
+          href="/fechas"
+          aria-label={`Juntos hace ${plural(counter.days, "día", "días")}. Ver nuestras fechas`}
           style={{
             background: "#E6DAD3",
             borderRadius: "24px",
-            padding: "18px",
+            padding: "16px 18px",
             display: "flex",
             flexDirection: "column",
             gap: "4px",
+            textDecoration: "none",
+            color: "#3B2220",
           }}
         >
           <div
@@ -156,54 +161,57 @@ export default async function Page() {
           </div>
           <div
             style={{
-              alignSelf: "flex-start",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "8px",
               marginTop: "6px",
-              background: "#FFFFFF",
-              borderRadius: "999px",
-              padding: "6px 12px",
-              fontSize: "13px",
-              fontWeight: "700",
+              flexWrap: "wrap",
             }}
           >
-            {anniversary}
-          </div>
-        </div>
-        <div className="card" style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <div
-            className={`pet p3${pet.species === "cat" ? " cat" : ""}`}
-            role="img"
-            aria-label={`${pet.name} feliz`}
-            style={{ width: "92px", height: "77px", borderRadius: "14px", flexShrink: "0" }}
-          ></div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "0" }}>
             <div
               style={{
-                fontFamily: "var(--font-fredoka), sans-serif",
-                fontWeight: "600",
-                fontSize: "20px",
+                background: "#FFFFFF",
+                borderRadius: "999px",
+                padding: "6px 10px",
+                fontSize: "12px",
+                fontWeight: "700",
               }}
             >
-              {pet.name}
+              {anniversary}
             </div>
-            <div className="tiny">Nivel {pet.level} · crece con su racha</div>
-            <div
+            <span
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
+                background: "#A03A69",
+                color: "#FFFFFF",
+                borderRadius: "999px",
+                padding: "6px 10px",
+                fontSize: "12px",
                 fontWeight: "800",
-                fontSize: "14px",
+                whiteSpace: "nowrap",
               }}
             >
-              <svg width="16" height="14" viewBox="0 0 20 18" aria-hidden="true">
-                <path
-                  d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z"
-                  fill="#E8697D"
-                ></path>
-              </svg>
-              Racha de {plural(streak, "día", "días")}
-            </div>
+              📅 Nuestras fechas
+            </span>
           </div>
+        </Link>
+        <PetRoom
+          species={pet.species}
+          name={pet.name}
+          level={pet.level}
+          streak={streak}
+          today={today}
+        />
+        <div
+          className="tiny"
+          style={{
+            fontWeight: "800",
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            marginBottom: "-6px",
+          }}
+        >
+          ¿Cómo están hoy?
         </div>
         <div style={{ display: "flex", gap: "10px" }}>
           <Link

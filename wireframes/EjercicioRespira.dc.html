@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Respira 4 · 7 · 8</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#24464F}a:hover{color:#4F8590}
+.lbl{font-size:13px;font-weight:700;color:#5F6A6D}
+.in{border-radius:16px;border:1px solid #D9DEDF;background:#FFFFFF;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:16px;color:#24464F;box-sizing:border-box;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;text-decoration:none;cursor:pointer;border:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; background: #EEF1F1; font-family: 'Nunito', sans-serif; color: #24464F; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+  <a href="Coach.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Coach</a>
+  <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1">Respira 4 · 7 · 8</h1>
+  <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #5F6A6D">Inhala 4 segundos, sostén 7 y exhala 8. Repetimos 4 veces. Si te mareas, respira normal.</p>
+  <div style="background: #FFFFFF; border-radius: 22px; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+    <div style="{{ ring }}"><div style="{{ dot }}"></div></div>
+    <sc-if value="{{ running }}" hint-placeholder-val="{{ false }}">
+      <div style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px">{{ phase }}</div>
+      <div style="font-size: 12px; color: #5F6A6D">Respiración {{ round }} de 4</div>
+      <button type="button" class="btn" onClick="{{ stop }}" style="min-height: 44px; padding: 0 22px; background: #FFFFFF; color: #24464F; border: 1px solid #D9DEDF; font-size: 14px">Parar</button>
+    </sc-if>
+    <sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}">
+      <div style="font-size: 14px; color: #5F6A6D">Ponte cómodo o cómoda y toca Empezar.</div>
+      <button type="button" class="btn" onClick="{{ start }}" style="min-height: 48px; padding: 0 32px; background: #24464F; color: #FFFFFF">Empezar</button>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const steps = [['Inhala · 4', 140], ['Sostén · 7', 140], ['Exhala · 8', 70]];
+const i = st.i || 0;
+const running = !!st.running;
+const size = running ? steps[i % 3][1] : 90;
+return {
+  running: running, idle: !running,
+  phase: steps[i % 3][0], round: Math.floor(i / 3) + 1,
+  ring: 'width: 170px; height: 170px; border-radius: 50%; background: #D9E4E6; display: flex; align-items: center; justify-content: center',
+  dot: 'width: ' + size + 'px; height: ' + size + 'px; border-radius: 50%; background: #7FA6AE; transition: all .6s',
+  start: () => { this.setState({ running: true, i: 0 }); clearInterval(this._t); this._t = setInterval(() => { const n = ((this.state && this.state.i) || 0) + 1; if (n >= 12) { clearInterval(this._t); this.setState({ running: false, i: 0 }); } else this.setState({ i: n }); }, 1500); },
+  stop: () => { clearInterval(this._t); this.setState({ running: false, i: 0 }); }
+};
+}
+}
+</script>
+</body>
+</html>

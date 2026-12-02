@@ -9,7 +9,7 @@ import { getSettings } from "@/lib/settings";
 import { firstName } from "@/lib/ui";
 import AnimoClient from "./AnimoClient";
 
-export const metadata: Metadata = { title: "Ánimo y cuidados · Love uu" };
+export const metadata: Metadata = { title: "Yo · Love uu" };
 
 export default async function Page() {
   const state = await requireReady();
