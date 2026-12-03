@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Avisame } from "@/components/Avisame";
 import { Back, Helpline, MODO_YO_CSS, ModoYoShell } from "@/components/ModoYo";
 import { getDb } from "@/db";
 import { coachEnabled, coachHistory } from "@/lib/coach";
@@ -21,10 +22,20 @@ export default async function Page() {
         <Back href="/coach">Coach</Back>
         <h1 className="h1">Tu coach</h1>
         {!enabled || !plus ? (
-          <div className="card" style={{ fontSize: "14px", lineHeight: 1.5 }}>
+          <div
+            className="card"
+            style={{
+              fontSize: "14px",
+              lineHeight: 1.5,
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+            }}
+          >
             {!enabled
-              ? "El coach con IA llegará pronto."
+              ? "El coach con IA llegará muy pronto."
               : "El coach con IA está disponible si tenían Love uu Plus al cerrar el espacio."}
+            {!enabled && <Avisame id="coach-ia" tone="modoyo" />}
           </div>
         ) : (
           <Chat initial={history.map((h) => ({ id: h.id, role: h.role, body: h.body }))} />

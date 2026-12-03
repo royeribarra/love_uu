@@ -13,7 +13,7 @@ import {
   phaseOf,
 } from "@/lib/modoyo";
 import { requireModoYo } from "@/lib/session";
-import { PET_CSS, petClass, plural } from "@/lib/ui";
+import { PET_CSS, firstName, petClass, plural } from "@/lib/ui";
 import CheckinClient from "./CheckinClient";
 
 export const metadata: Metadata = { title: "Modo yo · Love uu" };
@@ -90,6 +90,32 @@ export default async function Page() {
           </div>
         )}
 
+        {state.couple!.farewellMessage && state.couple!.closedBy !== state.user.id && (
+          <Link
+            href="/mensaje"
+            className="card"
+            style={{
+              textDecoration: "none",
+              color: "#24464F",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+            }}
+          >
+            <span style={{ fontSize: "22px" }} aria-hidden="true">
+              💌
+            </span>
+            <span style={{ flex: "1 1 auto" }}>
+              <b style={{ display: "block" }}>
+                {firstName(state.partner?.name, "Tu pareja")} te dejó un mensaje
+              </b>
+              <span className="tiny">Léelo cuando quieras</span>
+            </span>
+            <span style={{ fontWeight: 800 }} aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        )}
         <Link
           href="/capsula"
           className="card"

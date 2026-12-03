@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Avisame } from "@/components/Avisame";
 import { Helpline, MODO_YO_CSS, ModoYoShell } from "@/components/ModoYo";
 import { ModoYoNav } from "@/components/ModoYoNav";
 import { getDb } from "@/db";
@@ -59,11 +60,14 @@ export default async function Page() {
               Hablar con mi coach
             </Link>
           ) : (
-            <div className="tiny" style={{ fontWeight: 700 }}>
-              {!coachEnabled()
-                ? "El coach con IA llegará pronto."
-                : "Está disponible si tenían Love uu Plus al cerrar el espacio."}
-            </div>
+            <>
+              <div className="tiny" style={{ fontWeight: 700 }}>
+                {!coachEnabled()
+                  ? "El coach con IA llegará muy pronto."
+                  : "Está disponible si tenían Love uu Plus al cerrar el espacio."}
+              </div>
+              {!coachEnabled() && <Avisame id="coach-ia" tone="modoyo" />}
+            </>
           )}
         </div>
         <Helpline />
