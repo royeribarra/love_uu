@@ -130,58 +130,69 @@ export default function AjustesClient({
         <div className="box">
           <PushRow publicKey={vapidKey} />
           <InstallRow />
-          <div className="it">
-            <label htmlFor="qt">Pregunta del día</label>
-            <HourSelect
-              id="qt"
-              label="Hora del aviso de la pregunta"
-              value={v.questionTime}
-              onChange={(questionTime) => set({ questionTime })}
-            />
-          </div>
-          <div className="it">
-            <label htmlFor="zb">Recibir zumbidos</label>
-            <input
-              id="zb"
-              type="checkbox"
-              checked={v.receiveBuzz}
-              onChange={(e) => set({ receiveBuzz: e.target.checked })}
-            />
-          </div>
-          <div className="it">
-            <label htmlFor="dnd">No molestar</label>
-            <input
-              id="dnd"
-              type="checkbox"
-              checked={quietOn}
-              onChange={(e) =>
-                set(
-                  e.target.checked
-                    ? { dndStart: "23:00", dndEnd: "07:00" }
-                    : { dndStart: "00:00", dndEnd: "00:00" },
-                )
-              }
-            />
-          </div>
-          {quietOn && (
-            <div className="it">
-              <span>De</span>
-              <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          {/* En Modo yo no hay pregunta del día ni zumbidos: no se muestran esos ajustes. */}
+          {!closed && (
+            <>
+              <div className="it">
+                <label htmlFor="qt">Pregunta del día</label>
                 <HourSelect
-                  id="dnd-start"
-                  label="Inicio de No molestar"
-                  value={v.dndStart}
-                  onChange={(dndStart) => dndStart !== v.dndEnd && set({ dndStart })}
+                  id="qt"
+                  label="Hora del aviso de la pregunta"
+                  value={v.questionTime}
+                  onChange={(questionTime) => set({ questionTime })}
                 />
-                a
-                <HourSelect
-                  id="dnd-end"
-                  label="Fin de No molestar"
-                  value={v.dndEnd}
-                  onChange={(dndEnd) => dndEnd !== v.dndStart && set({ dndEnd })}
+              </div>
+              <div className="it">
+                <label htmlFor="zb">Recibir zumbidos</label>
+                <input
+                  id="zb"
+                  type="checkbox"
+                  checked={v.receiveBuzz}
+                  onChange={(e) => set({ receiveBuzz: e.target.checked })}
                 />
-              </span>
-            </div>
+              </div>
+              <div className="it">
+                <label htmlFor="dnd">No molestar</label>
+                <input
+                  id="dnd"
+                  type="checkbox"
+                  checked={quietOn}
+                  onChange={(e) =>
+                    set(
+                      e.target.checked
+                        ? { dndStart: "23:00", dndEnd: "07:00" }
+                        : { dndStart: "00:00", dndEnd: "00:00" },
+                    )
+                  }
+                />
+              </div>
+              {quietOn && (
+                <div className="it">
+                  <span>De</span>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <HourSelect
+                      id="dnd-start"
+                      label="Inicio de No molestar"
+                      value={v.dndStart}
+                      onChange={(dndStart) => dndStart !== v.dndEnd && set({ dndStart })}
+                    />
+                    a
+                    <HourSelect
+                      id="dnd-end"
+                      label="Fin de No molestar"
+                      value={v.dndEnd}
+                      onChange={(dndEnd) => dndEnd !== v.dndStart && set({ dndEnd })}
+                    />
+                  </span>
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -209,16 +220,21 @@ export default function AjustesClient({
               </div>
               <SoloSiCiclo>
                 <Link className="it" href="/ciclo">
-                <span>Registro de ciclo</span>
-                <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
-              </Link>
+                  <span>Registro de ciclo</span>
+                  <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
+                </Link>
               </SoloSiCiclo>
             </div>
           </>
         )}
         <div
           role="status"
-          style={{ minHeight: "16px", fontSize: "12px", color: "#7A5A55", textAlign: "center" }}
+          style={{
+            minHeight: "16px",
+            fontSize: "12px",
+            color: "#7A5A55",
+            textAlign: "center",
+          }}
         >
           {status}
         </div>
@@ -257,9 +273,9 @@ export default function AjustesClient({
           {closed && (
             <SoloSiCiclo>
               <Link className="it" href="/ciclo">
-              <span>Registro de ciclo</span>
-              <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
-            </Link>
+                <span>Registro de ciclo</span>
+                <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
+              </Link>
             </SoloSiCiclo>
           )}
           <a className="it" href="/api/mis-datos" download>
@@ -271,14 +287,26 @@ export default function AjustesClient({
             <span className="v">›</span>
           </Link>
         </div>
-        <p style={{ margin: "4px 0 0", fontSize: "12px", lineHeight: 1.45, color: "#7A5A55" }}>
+        <p
+          style={{
+            margin: "4px 0 0",
+            fontSize: "12px",
+            lineHeight: 1.45,
+            color: "#7A5A55",
+          }}
+        >
           {closed
             ? "Nunca compartimos tu ubicación."
             : `Nunca compartimos tu ubicación. ${partner} no puede ver qué cambias aquí, solo el resultado.`}
         </p>
         <nav
           aria-label="Documentos legales"
-          style={{ display: "flex", gap: "16px", fontSize: "13px", fontWeight: 800 }}
+          style={{
+            display: "flex",
+            gap: "16px",
+            fontSize: "13px",
+            fontWeight: 800,
+          }}
         >
           <Link href="/terminos">Términos</Link>
           <Link href="/privacidad">Privacidad</Link>

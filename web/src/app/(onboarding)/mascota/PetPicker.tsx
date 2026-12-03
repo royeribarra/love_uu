@@ -15,7 +15,10 @@ type State = { pet?: "perro" | "gato"; name?: string };
 
 function useVals() {
   const [state, setRaw] = useState<State>({});
-  const self = { state, setState: (s: State) => setRaw((p) => ({ ...p, ...s })) };
+  const self = {
+    state,
+    setState: (s: State) => setRaw((p) => ({ ...p, ...s })),
+  };
 
   const pet = (self.state && self.state.pet) || "perro";
   const isDog = pet === "perro";
@@ -35,7 +38,7 @@ function useVals() {
   };
 }
 
-export default function PetPicker({ error }: { error?: boolean }) {
+export default function PetPicker({ error, partner }: { error?: boolean; partner: string }) {
   const v = useVals();
   return (
     <>
@@ -55,7 +58,14 @@ export default function PetPicker({ error }: { error?: boolean }) {
           gap: "16px",
         }}
       >
-        <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55", textAlign: "right" }}>
+        <div
+          style={{
+            fontSize: "12px",
+            fontWeight: "800",
+            color: "#7A5A55",
+            textAlign: "right",
+          }}
+        >
           Paso 7 de 7
         </div>
         <div>
@@ -70,8 +80,15 @@ export default function PetPicker({ error }: { error?: boolean }) {
           >
             Adopten a su mascota
           </h1>
-          <p style={{ margin: "6px 0 0", fontSize: "14px", lineHeight: "1.45", color: "#7A5A55" }}>
-            Crece con su racha y su pose les cuenta cómo va el día. Ana y tú eligen juntos.
+          <p
+            style={{
+              margin: "6px 0 0",
+              fontSize: "14px",
+              lineHeight: "1.45",
+              color: "#7A5A55",
+            }}
+          >
+            Crece con su racha y su pose les cuenta cómo va el día. {partner} y tú eligen juntos.
           </p>
         </div>
         <div style={{ display: "flex", gap: "12px" }} role="group" aria-label="Elige perro o gato">
@@ -86,7 +103,12 @@ export default function PetPicker({ error }: { error?: boolean }) {
               className="dog"
               role="img"
               aria-label="Perrito feliz"
-              style={{ display: "block", width: "130px", height: "109px", borderRadius: "14px" }}
+              style={{
+                display: "block",
+                width: "130px",
+                height: "109px",
+                borderRadius: "14px",
+              }}
             ></span>
             Perro
           </button>
@@ -101,7 +123,12 @@ export default function PetPicker({ error }: { error?: boolean }) {
               className="cat"
               role="img"
               aria-label="Gatito feliz"
-              style={{ display: "block", width: "130px", height: "109px", borderRadius: "14px" }}
+              style={{
+                display: "block",
+                width: "130px",
+                height: "109px",
+                borderRadius: "14px",
+              }}
             ></span>
             Gato
           </button>

@@ -270,6 +270,28 @@ export default async function Page() {
           <div className="tiny">{questionHint}</div>
         </Link>
         <Link
+          href="/coincidencias"
+          className="card"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            textDecoration: "none",
+            color: "#3B2220",
+          }}
+        >
+          <span style={{ fontSize: "24px" }} aria-hidden="true">
+            💞
+          </span>
+          <span style={{ flex: "1 1 auto" }}>
+            <b style={{ display: "block", fontSize: "15px" }}>Coincidencias de la semana</b>
+            <span className="tiny">5 planes para decir sí o no, en privado</span>
+          </span>
+          <span style={{ fontWeight: 800, color: "#A03A69" }} aria-hidden="true">
+            ›
+          </span>
+        </Link>
+        <Link
           href="/zumbido"
           style={{
             display: "flex",

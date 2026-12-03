@@ -1,6 +1,6 @@
 # Wireframes del MVP · versión 2
 
-39 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
+43 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
 
 https://claude.ai/artifact/FRfMqt5BXoubEeTzs85gzz
 
@@ -31,7 +31,7 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 19 | `NuevoRecuerdo.dc.html` | Subir un recuerdo |
 | 20 | `FotoRechazada.dc.html` | Foto no permitida por la revisión |
 | 21 | `AvisoCierre.dc.html` | Aviso de cierre (vista de quien no cerró) |
-| 22 | `Capsula.dc.html` | Cápsula de recuerdos y propuesta de volver |
+| 22 | `Capsula.dc.html` | Cápsula de recuerdos, propuesta de volver y "Cerrar esta etapa" |
 | 23 | `Coincidencias.dc.html` | Tarjetas de planes para responder sí o no |
 | 24 | `Fases.dc.html` | Modo yo: las cuatro fases de 30 días |
 | 25 | `Coach.dc.html` | Modo yo: ejercicios guiados y coach con IA (Plus) |
@@ -49,6 +49,10 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 37 | `AdminPagos.dc.html` | Admin: revisar pagos de Yape |
 | 38 | `Calendario.dc.html` | Nuestras fechas: calendario con recordatorios |
 | 39 | `LenguajeAmor.dc.html` | Test del lenguaje del amor |
+| 40 | `CerrarEtapa.dc.html` | Cerrar esta etapa: confirmación |
+| 41 | `EtapaCerrada.dc.html` | Etapa cerrada: ¿empezar un espacio nuevo? |
+| 42 | `UnirseEnCapsula.dc.html` | Invitación nueva estando en la cápsula |
+| 43 | `AjustesModoYo.dc.html` | Ajustes en Modo yo |
 
 ## Verlas como app
 

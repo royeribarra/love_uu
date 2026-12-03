@@ -1,5 +1,6 @@
 "use client";
 
+import { BackLink } from "@/components/BackLink";
 import Link from "next/link";
 import { useState } from "react";
 import { fullDateEs, todayLima } from "@/lib/dates";
@@ -53,19 +54,7 @@ export default function TiendaClient({ plusUntil, balance, pending, petName }: P
           gap: "16px",
         }}
       >
-        <Link
-          href="/recuerdos"
-          style={{
-            alignSelf: "flex-start",
-            minHeight: "44px",
-            display: "flex",
-            alignItems: "center",
-            fontWeight: 800,
-            textDecoration: "none",
-          }}
-        >
-          ‹ Recuerdos
-        </Link>
+        <BackLink fallback="/ajustes" />
 
         {pending > 0 && (
           <Link

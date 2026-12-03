@@ -43,6 +43,13 @@ const styles = `
 .empty .big{font-family:var(--font-fredoka),sans-serif;font-weight:600;font-size:20px}
 `;
 
+/** "25 mar" este año; "25 mar 2025" si es de otro año. */
+function dateEs(day: string, today: string): string {
+  return day.slice(0, 4) === today.slice(0, 4)
+    ? shortDateEs(day)
+    : `${shortDateEs(day)} ${day.slice(0, 4)}`;
+}
+
 function milestoneEmoji(title: string): string {
   if (/racha/i.test(title)) return "🔥";
   if (/nivel/i.test(title)) return "⭐";
@@ -91,7 +98,13 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
   // Banco de fotos: todas las fotos de los recuerdos, de la más nueva a la más vieja.
   const photos = items.flatMap((it) =>
     it.type === "memory"
-      ? it.photoIds.map((pid) => ({ pid, memoryId: it.id, title: it.title, byMe: it.byMe, day: it.day }))
+      ? it.photoIds.map((pid) => ({
+          pid,
+          memoryId: it.id,
+          title: it.title,
+          byMe: it.byMe,
+          day: it.day,
+        }))
       : [],
   );
   const showVideos = view === "videos";
@@ -127,8 +140,21 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
           position: "relative",
         }}
       >
-        <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: "8px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+        <div
+          style={{
+            padding: "0 20px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+            }}
+          >
             <h1
               style={{
                 margin: 0,
@@ -150,7 +176,12 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
             aria-valuenow={usage.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            style={{ height: "8px", borderRadius: "4px", background: "#E3D3CC", overflow: "hidden" }}
+            style={{
+              height: "8px",
+              borderRadius: "4px",
+              background: "#E3D3CC",
+              overflow: "hidden",
+            }}
           >
             <div
               style={{
@@ -160,11 +191,25 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
               }}
             />
           </div>
-          <div className="tiny" style={{ display: "flex", justifyContent: "space-between", marginTop: "-2px" }}>
+          <div
+            className="tiny"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginTop: "-2px",
+            }}
+          >
             <span>
               {mb(usage.used)} de {mb(usage.quota)}
             </span>
-            <Link href="/tienda" style={{ fontWeight: 800, textDecoration: "none", color: "#A03A69" }}>
+            <Link
+              href="/tienda"
+              style={{
+                fontWeight: 800,
+                textDecoration: "none",
+                color: "#A03A69",
+              }}
+            >
               Más espacio ›
             </Link>
           </div>
@@ -182,8 +227,17 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
           Su historia
         </div>
         {/* row-reverse: el primer elemento queda a la derecha y la línea arranca mostrando lo más reciente. */}
-        <div className="tl" role="list" aria-label="Línea del tiempo, de lo más antiguo a lo más reciente">
-          <Link className="ev add" role="listitem" href="/nuevo-recuerdo" aria-label="Agregar un recuerdo">
+        <div
+          className="tl"
+          role="list"
+          aria-label="Línea del tiempo, de lo más antiguo a lo más reciente"
+        >
+          <Link
+            className="ev add"
+            role="listitem"
+            href="/nuevo-recuerdo"
+            aria-label="Agregar un recuerdo"
+          >
             <span className="dot" aria-hidden="true">
               +
             </span>
@@ -191,7 +245,7 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
             <span className="blk">Agregar un recuerdo</span>
           </Link>
           {items.map((it, i) => {
-            const when = it.day === today ? "Hoy" : shortDateEs(it.day);
+            const when = it.day === today ? "Hoy" : dateEs(it.day, today);
             const cls = `ev${it.type === "milestone" ? " hito" : ""}${i === items.length - 1 ? " first" : ""}`;
             if (it.type === "milestone") {
               return (
@@ -210,7 +264,13 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
             }
             const cover = it.photoIds[0];
             return (
-              <Link key={it.id} className={cls} role="listitem" href={`/recuerdos/${it.id}`} title={it.title}>
+              <Link
+                key={it.id}
+                className={cls}
+                role="listitem"
+                href={`/recuerdos/${it.id}`}
+                title={it.title}
+              >
                 <span className="dot" />
                 <span className="when">{when}</span>
                 {cover ? (
@@ -263,7 +323,7 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
                 <img src={`/api/fotos/${ph.pid}`} alt="" loading="lazy" />
                 <span className="top">
                   <b>{ph.byMe ? meName : partnerName}</b>
-                  {ph.day === today ? "Hoy" : shortDateEs(ph.day)}
+                  {ph.day === today ? "Hoy" : dateEs(ph.day, today)}
                 </span>
               </Link>
             ))}
