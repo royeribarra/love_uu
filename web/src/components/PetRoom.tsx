@@ -63,7 +63,7 @@ export function PetRoom({
     last === "bath"
       ? "¡Quedé limpiecito! ✨"
       : last === "play"
-        ? "¡Otra vez, otra vez! 🧶"
+        ? "¡Otra vez, otra vez! ⚽"
         : last === "full"
           ? "¡Ya comí mis 2 veces! 💕"
           : fed === 0
@@ -153,7 +153,7 @@ export function PetRoom({
           <span aria-hidden="true">🍖</span>Comida<small>{fed} de 2 hoy</small>
         </button>
         <button type="button" className={`care${day.played ? " on" : ""}`} onClick={play}>
-          <span aria-hidden="true">🧶</span>Jugar<small>{day.played ? "hecho hoy" : "1 vez al día"}</small>
+          <span aria-hidden="true">⚽</span>Jugar<small>{day.played ? "hecho hoy" : "1 vez al día"}</small>
         </button>
         <button type="button" className={`care${bathDone ? " on" : ""}`} onClick={bath}>
           <span aria-hidden="true">🫧</span>Baño<small>{bathDone ? "hecho esta semana" : "toca esta semana"}</small>
