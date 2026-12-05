@@ -1,1 +1,4 @@
 .DS_Store
+
+# Originales de las ilustraciones (PNG de 1024 px, pesan mucho): la app usa las versiones WebP de web/public/mascotas
+/Mascotas/
