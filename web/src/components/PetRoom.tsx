@@ -54,6 +54,8 @@ export function PetRoom({
   const [bathOn, setBathOn] = useStored<string | null>("loveuu:mascota-bano", null);
   const [last, setLast] = useState<"feed" | "play" | "bath" | "full" | null>(null);
 
+  // El juguete coincide con la ilustración: pelota para el perro, ovillo para el gato.
+  const toy = species === "cat" ? "🧶" : "⚽";
   const fed = day.feeds.length;
   const bathDone = !!bathOn && daysSince(bathOn, today) < 7;
   const pose =
@@ -63,7 +65,7 @@ export function PetRoom({
     last === "bath"
       ? "¡Quedé limpiecito! ✨"
       : last === "play"
-        ? "¡Otra vez, otra vez! ⚽"
+        ? `¡Otra vez, otra vez! ${toy}`
         : last === "full"
           ? "¡Ya comí mis 2 veces! 💕"
           : fed === 0
@@ -153,7 +155,7 @@ export function PetRoom({
           <span aria-hidden="true">🍖</span>Comida<small>{fed} de 2 hoy</small>
         </button>
         <button type="button" className={`care${day.played ? " on" : ""}`} onClick={play}>
-          <span aria-hidden="true">⚽</span>Jugar<small>{day.played ? "hecho hoy" : "1 vez al día"}</small>
+          <span aria-hidden="true">{toy}</span>Jugar<small>{day.played ? "hecho hoy" : "1 vez al día"}</small>
         </button>
         <button type="button" className={`care${bathDone ? " on" : ""}`} onClick={bath}>
           <span aria-hidden="true">🫧</span>Baño<small>{bathDone ? "hecho esta semana" : "toca esta semana"}</small>
