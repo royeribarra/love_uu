@@ -89,6 +89,21 @@ npm run seed          # en otra terminal: carga datos de ejemplo
 - Pruebas automáticas: `npm test`.
 
 En Vercel, Root Directory = `web`. Las migraciones se generan con `npm run db:generate` y se aplican con `npm run db:migrate`.
+### Desplegar en AWS Amplify
+Amplify aloja todo (páginas y API). La base de datos sigue en Neon. Costo estimado: unos pocos dólares al mes con tráfico bajo.
+
+1. **Neon:** crea la base y aplica las migraciones desde tu equipo: `cd web && DATABASE_URL=… npm run db:migrate`.
+2. **S3:** crea un bucket **privado** (Block Public Access activado) en la misma región que la app. Ponle una regla de ciclo de vida para borrar subidas incompletas.
+3. **Amplify:** New app › GitHub › este repo. Detecta `amplify.yml` en la raíz (monorepo, `appRoot: web`). Usa Next.js 16.2 o superior.
+4. **Variables** (Amplify › Hosting › Environment variables): las de `web/.env.example` más `S3_BUCKET`, `S3_REGION`, `AUTH_URL=https://tu-dominio`, `AUTH_TRUST_HOST=true` y `APP_URL=https://tu-dominio`. **No definas `AUTH_FAKE`.** Si cambias una variable hay que volver a desplegar, porque `amplify.yml` las copia a `.env.production` durante el build.
+5. **Rol IAM de la app** (Amplify › App settings › IAM roles › Compute role): permisos `s3:GetObject`, `s3:PutObject` y `s3:DeleteObject` solo sobre `arn:aws:s3:::TU-BUCKET/*`. Sin claves de acceso en variables.
+6. **Dominio:** Amplify › Custom domains › agrega el dominio de Route 53. Crea el certificado y los registros solo.
+7. **Cron:** EventBridge Scheduler › Create schedule › `rate(15 minutes)` › target *API destination* con método GET a `https://tu-dominio/api/cron/recordatorios` y el encabezado `Authorization: Bearer <CRON_SECRET>`. Esto reemplaza a `vercel.json`, que AWS ignora.
+8. **Google:** en Google Cloud agrega `https://tu-dominio/api/auth/callback/google` como URI de redirección.
+9. **Costos:** crea una alerta en AWS Budgets (por ejemplo, 20 USD al mes).
+
+Todavía no se ha desplegado en AWS: tras el primer despliegue prueba el login, subir una foto y llamar a la ruta del cron.
+
 
 ### PWA y avisos
 - La app se instala desde el navegador (Ajustes › Instalar la app). En iPhone hay que instalarla antes de poder activar los avisos.
