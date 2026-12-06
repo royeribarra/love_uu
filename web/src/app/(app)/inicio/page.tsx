@@ -201,6 +201,7 @@ export default async function Page() {
           level={pet.level}
           streak={streak}
           today={today}
+          hourNow={limaHour()}
         />
         <div
           className="tiny"
@@ -334,4 +335,14 @@ export default async function Page() {
       </div>
     </>
   );
+}
+
+/** Hora actual en Lima, de 0 a 23. */
+function limaHour(): number {
+  const h = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Lima",
+    hour: "numeric",
+    hourCycle: "h23",
+  }).format(new Date());
+  return Number(h) % 24;
 }

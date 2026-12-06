@@ -2,27 +2,34 @@
 
 import { useState } from "react";
 import { useStored } from "@/lib/useStored";
-import { PET_CSS } from "@/lib/ui";
 
 /**
- * La mascota en su casita, con cuidados diarios: comida (2 al día), jugar (1 al día) y baño
+ * La mascota en su casita, con sus 13 poses (public/mascotas/<perro|gato>/<pose>.webp) y cuidados diarios: comida (2 al día), jugar (1 al día) y baño
  * (1 por semana). VISTA PREVIA: se guarda solo en este navegador, así que todavía no se ve
  * lo que hizo la pareja. Pendiente para Royer: guardar los cuidados por pareja, avisar a la
  * otra persona («Ana ya le dio de comer») y, si quieren, sumarlo a la racha o al nivel.
  */
 type Day = { feeds: string[]; played: boolean };
+type Pose =
+  | "contento"
+  | "con-hambre"
+  | "comiendo"
+  | "llenito"
+  | "jugando"
+  | "banandose"
+  | "quiero-banarme"
+  | "tengo-sueno"
+  | "durmiendo";
 
-const styles = `${PET_CSS}
+const styles = `
 .room{position:relative;height:184px;background:linear-gradient(#F7E3D7 0 66%,#E6C9B2 66% 100%);overflow:hidden}
 .room::before{content:"";position:absolute;inset:0 0 34% 0;background-image:radial-gradient(#F2D3C4 1.5px,transparent 1.6px);background-size:16px 16px}
 .room .win{position:absolute;left:18px;top:16px;width:64px;height:52px;border-radius:8px;background:linear-gradient(#BFE0F2,#E5F3FA);border:4px solid #FFFFFF;box-shadow:0 0 0 1px #E3D3CC}
 .room .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#FFFFFF}
 .room .bed{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:156px;height:34px;border-radius:50%;background:#F2C4CF;box-shadow:inset 0 -8px 0 #E3A9B8}
-.room .pt{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:140px;height:117px;mix-blend-mode:multiply;animation:pt-breathe 2.6s ease-in-out infinite}
+.room .pt{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:156px;height:156px;object-fit:contain;object-position:center bottom;animation:pt-breathe 2.6s ease-in-out infinite;transform-origin:center bottom}
 @keyframes pt-breathe{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04,0.97)}}
-.room .bubbles{position:absolute;left:50%;top:34px;transform:translateX(-50%);font-size:22px;text-align:center;line-height:1.1;animation:pt-float 1.6s ease-in-out infinite}
-@keyframes pt-float{50%{transform:translate(-50%,-8px)}}
-@media (prefers-reduced-motion: reduce){.room .pt,.room .bubbles,.room .say{animation:none}}
+@media (prefers-reduced-motion: reduce){.room .pt,.room .say{animation:none}}
 .room .say{position:absolute;right:14px;top:14px;max-width:150px;background:#FFFFFF;border:1px solid #E3D3CC;border-radius:16px 16px 4px 16px;padding:8px 10px;font-size:12px;font-weight:800;line-height:1.3;color:#3B2220;box-shadow:0 4px 12px rgba(59,34,32,.12);animation:pt-pop .3s ease-out}
 .room .say::after{content:"";position:absolute;right:18px;bottom:-7px;border:7px solid transparent;border-top-color:#FFFFFF;border-bottom:0}
 @keyframes pt-pop{from{transform:scale(.85);opacity:0}}
@@ -33,9 +40,11 @@ const styles = `${PET_CSS}
 `;
 
 const hour = () =>
-  new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", hour: "numeric", minute: "2-digit" }).format(
-    new Date(),
-  );
+  new Intl.DateTimeFormat("es-PE", {
+    timeZone: "America/Lima",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date());
 
 export function PetRoom({
   species,
@@ -43,12 +52,15 @@ export function PetRoom({
   level,
   streak,
   today,
+  hourNow,
 }: {
   species: "dog" | "cat";
   name: string;
   level: number;
   streak: number;
   today: string;
+  /** Hora de Lima (0 a 23), calculada en el servidor: de noche la mascota duerme. */
+  hourNow: number;
 }) {
   const [day, setDay] = useStored<Day>(`loveuu:mascota:${today}`, { feeds: [], played: false });
   const [bathOn, setBathOn] = useStored<string | null>("loveuu:mascota-bano", null);
@@ -58,21 +70,37 @@ export function PetRoom({
   const toy = species === "cat" ? "🧶" : "⚽";
   const fed = day.feeds.length;
   const bathDone = !!bathOn && daysSince(bathOn, today) < 7;
-  const pose =
-    last === "bath" ? "p3" : last === "play" ? "p5" : fed >= 2 ? "p3" : fed === 1 ? "p1" : "p2";
+  const night = hourNow >= 23 || hourNow < 6;
+  const sleepy = hourNow >= 21 && !night;
 
-  const msg =
+  // Qué pose y qué dice, según lo último que hicieron y cómo está hoy.
+  const [pose, msg]: [Pose, string] =
     last === "bath"
-      ? "¡Quedé limpiecito! ✨"
+      ? ["banandose", "¡Quedé limpiecito! ✨"]
       : last === "play"
-        ? `¡Otra vez, otra vez! ${toy}`
-        : last === "full"
-          ? "¡Ya comí mis 2 veces! 💕"
-          : fed === 0
-            ? "¡Tengo hambre! 🍖"
-            : fed === 1
-              ? "¡Ñam ñam! Me falta 1 comida 🍖"
-              : "¡Estoy llenito! 💕";
+        ? ["jugando", `¡Otra vez, otra vez! ${toy}`]
+        : last === "feed"
+          ? [
+              "comiendo",
+              fed >= 2 ? "¡Ñam! Ya comí mis 2 veces 💕" : "¡Ñam ñam! Me falta 1 comida 🍖",
+            ]
+          : last === "full"
+            ? ["llenito", "¡Ya comí mis 2 veces! 💕"]
+            : night
+              ? ["durmiendo", "Zzz… estoy durmiendo 💤"]
+              : sleepy
+                ? ["tengo-sueno", "Ya me está dando sueño… 😴"]
+                : fed === 0
+                  ? ["con-hambre", "¡Tengo hambre! 🍖"]
+                  : !bathDone
+                    ? ["quiero-banarme", "¡Me toca baño esta semana! 🫧"]
+                    : fed >= 2
+                      ? ["llenito", "¡Estoy llenito! 💕"]
+                      : ["contento", "¡Hola! Me falta 1 comida 🍖"];
+  // Con la tina o su cojín, la mascota trae su propia base: se oculta la camita del cuarto.
+  const ownBase = pose === "banandose" || pose === "durmiendo";
+  const folder = species === "cat" ? "gato" : "perro";
+
   // Felicidad: 1 corazón de base y 1 más por cada cuidado de hoy (máximo 5).
   const happy = Math.min(5, 1 + fed + (day.played ? 1 : 0) + (bathDone ? 1 : 0));
 
@@ -130,15 +158,9 @@ export function PetRoom({
       </div>
       <div className="room" role="img" aria-label={`${name} en su casita`}>
         <div className="win" />
-        <div className="bed" />
-        <div className={`pet pt ${pose}${species === "cat" ? " cat" : ""}`} />
-        {last === "bath" && (
-          <div className="bubbles" aria-hidden="true">
-            🫧 🫧
-            <br />
-            🫧
-          </div>
-        )}
+        {!ownBase && <div className="bed" />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="pt" src={`/mascotas/${folder}/${pose}.webp`} alt="" />
         <div className="say" role="status" key={msg}>
           {msg}
         </div>
@@ -155,10 +177,12 @@ export function PetRoom({
           <span aria-hidden="true">🍖</span>Comida<small>{fed} de 2 hoy</small>
         </button>
         <button type="button" className={`care${day.played ? " on" : ""}`} onClick={play}>
-          <span aria-hidden="true">{toy}</span>Jugar<small>{day.played ? "hecho hoy" : "1 vez al día"}</small>
+          <span aria-hidden="true">{toy}</span>Jugar
+          <small>{day.played ? "hecho hoy" : "1 vez al día"}</small>
         </button>
         <button type="button" className={`care${bathDone ? " on" : ""}`} onClick={bath}>
-          <span aria-hidden="true">🫧</span>Baño<small>{bathDone ? "hecho esta semana" : "toca esta semana"}</small>
+          <span aria-hidden="true">🫧</span>Baño
+          <small>{bathDone ? "hecho esta semana" : "toca esta semana"}</small>
         </button>
       </div>
     </div>
