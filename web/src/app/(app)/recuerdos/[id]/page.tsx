@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db";
-import { dayMonthEs } from "@/lib/dates";
+import { dayMonthEs, todayLima } from "@/lib/dates";
 import { getMemory } from "@/lib/memories";
 import { requireReady } from "@/lib/session";
 import { firstName } from "@/lib/ui";
@@ -59,7 +59,8 @@ export default async function Page({ params }: PageProps<"/recuerdos/[id]">) {
           {memory.title}
         </h1>
         <div style={{ fontSize: "13px", color: "#7A5A55", marginTop: "4px" }}>
-          {dayMonthEs(memory.occurredOn)} · lo subió {mine ? "tú" : firstName(memory.authorName)}
+          {dateEs(memory.occurredOn)} ·{" "}
+          {mine ? "lo subiste tú" : `lo subió ${firstName(memory.authorName)}`}
         </div>
       </div>
       {memory.note && <p style={{ margin: 0, fontSize: "15px", lineHeight: 1.5 }}>{memory.note}</p>}
@@ -70,11 +71,22 @@ export default async function Page({ params }: PageProps<"/recuerdos/[id]">) {
             key={pid}
             src={`/api/fotos/${pid}`}
             alt={`${memory.title}, foto ${i + 1}`}
-            style={{ width: "100%", borderRadius: "18px", background: "#E6DAD3", display: "block" }}
+            style={{
+              width: "100%",
+              borderRadius: "18px",
+              background: "#E6DAD3",
+              display: "block",
+            }}
           />
         ))}
       </div>
       {mine && <DeleteMemoryButton id={memory.id} />}
     </div>
   );
+}
+
+/** "27 nov" este año; "27 nov 2025" si es de otro año. */
+function dateEs(date: string): string {
+  const d = dayMonthEs(date);
+  return date.slice(0, 4) === todayLima().slice(0, 4) ? d : `${d} ${date.slice(0, 4)}`;
 }

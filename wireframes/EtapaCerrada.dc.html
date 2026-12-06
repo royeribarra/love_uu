@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Etapa cerrada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#24464F}a:hover{color:#4F8590}
+.row{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
+.row i{font-style:normal;flex-shrink:0;width:24px;text-align:center}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none;font-family:'Nunito',sans-serif;cursor:pointer;border:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; background: #EEF1F1; font-family: 'Nunito', sans-serif; color: #24464F; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+  <div style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px">
+    <div style="font-size: 56px" aria-hidden="true">🌱</div>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1">Cerraste esta etapa</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #5F6A6D">Tómate el tiempo que necesites. Modo yo sigue contigo hasta completar tus 30 días.</p>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 8px 12px; font-size: 13px; font-weight: 800">✨ Tus 245 días de Plus te esperan en tu próximo espacio</div>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; text-align: center">¿Quieres empezar un espacio nuevo?</div>
+    <a class="btn" href="Main.dc.html" style="background: #A03A69; color: #FFFFFF">Crear invitación</a>
+    <a class="btn" href="ModoYo.dc.html" style="background: transparent; color: #24464F; border: 1px solid #C9D3D5">Ahora no</a>
+  </div>
+  <div style="font-size: 12px; color: #5F6A6D; text-align: center">Puedes crear una invitación cuando quieras desde Modo yo.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

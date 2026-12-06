@@ -16,7 +16,7 @@ a{color:#A03A69}a:hover{color:#3B2220}
 `;
 
 const ERRORS: Record<string, string> = {
-  invalid: "Esta invitación ya no es válida.",
+  invalid: "No encontramos ese código. Revísalo con tu pareja.",
   expired: "Esta invitación venció. Pídele a tu pareja que la renueve.",
   busy: "Ya tienes un espacio con otra persona. Ciérralo antes de unirte a uno nuevo.",
   full: "Este espacio ya tiene a sus dos personas.",

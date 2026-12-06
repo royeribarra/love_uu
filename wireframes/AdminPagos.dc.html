@@ -28,7 +28,17 @@ a{color:#A03A69}a:hover{color:#3B2220}
       <div style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px; color: #A03A69">S/ 11.90</div>
       <div style="font-size: 13px">Operación: <b>12345678</b> · Yape a nombre de «Luis P.»</div>
       <div style="font-size: 12px; color: #7A5A55">Ana y Luis · paga Luis · 29 nov., 9:50 p. m.</div>
-      <button type="button" onClick="{{ approve }}" style="min-height: 48px; border-radius: 999px; border: none; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; cursor: pointer">Ya lo vi en mi Yape · Aprobar</button>
+      <sc-if value="{{ notConfirm }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ ask }}" style="min-height: 48px; border-radius: 999px; border: none; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; cursor: pointer">Ya lo vi en mi Yape · Aprobar</button></sc-if>
+      <sc-if value="{{ confirm }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #F7D5DC; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 14px; font-weight: 800">¿Aprobar S/ 11.90 de Luis? Operación 12345678.</div>
+          <div class="tiny" style="color: #3B2220">Se activa Plus para Ana y Luis. No se puede deshacer desde aquí.</div>
+          <div style="display: flex; gap: 8px">
+            <button type="button" onClick="{{ cancel }}" style="flex: 1 1 0; min-height: 44px; border-radius: 999px; border: 1px solid #E3D3CC; background: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer">Cancelar</button>
+            <button type="button" onClick="{{ approve }}" style="flex: 1 1 0; min-height: 44px; border-radius: 999px; border: none; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer">Sí, aprobar</button>
+          </div>
+        </div>
+      </sc-if>
       <label for="motivo" style="font-size: 12px; font-weight: 700; color: #7A5A55">Motivo del rechazo</label>
       <select id="motivo" style="height: 44px; border-radius: 12px; border: 1px solid #E3D3CC; background: #FFFFFF; padding: 0 10px; font-family: 'Nunito', sans-serif; font-size: 14px; color: #3B2220"><option>No encontramos el pago en Yape</option><option>El monto no coincide</option><option>El número de operación no es correcto</option></select>
       <button type="button" onClick="{{ reject }}" style="min-height: 44px; border-radius: 999px; border: 1px solid #E3D3CC; background: #FFFFFF; color: #A33A2E; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">Rechazar</button>
@@ -48,11 +58,14 @@ a{color:#A03A69}a:hover{color:#3B2220}
 class Component extends DCLogic {
 renderVals() {
 const r = this.state && this.state.r;
+const confirm = !!(this.state && this.state.confirm) && !r;
 return {
   pending: !r, empty: !!r, done: !!r, count: r ? 0 : 1,
   doneLabel: r === 'ok' ? 'Aprobado' : 'Rechazado',
   doneStyle: r === 'ok' ? 'background: #DCEBDD; color: #2E6B3A' : 'background: #F3D9D5; color: #A33A2E',
-  approve: () => this.setState({ r: 'ok' }), reject: () => this.setState({ r: 'no' })
+  confirm: confirm, notConfirm: !confirm,
+  ask: () => this.setState({ confirm: true }), cancel: () => this.setState({ confirm: false }),
+  approve: () => this.setState({ r: 'ok', confirm: false }), reject: () => this.setState({ r: 'no' })
 };
 }
 }

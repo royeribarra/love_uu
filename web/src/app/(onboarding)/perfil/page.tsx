@@ -49,7 +49,7 @@ export default async function Page({ searchParams }: PageProps<"/perfil">) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span />
           <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55" }}>
-            Pasos 2 a 4 de 7
+            Paso 2 de 7
           </div>
         </div>
         <div style={{ display: "flex", gap: "6px" }} aria-hidden="true">

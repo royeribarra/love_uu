@@ -4,6 +4,7 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { formatCode } from "@/lib/couple";
 import { hoursUntil } from "@/lib/dates";
 import { requireStep } from "@/lib/session";
+import { appUrl } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Esperando a tu pareja · Love uu" };
 
@@ -41,6 +42,9 @@ export default async function Page() {
   const partnerName = partner ? partner.name.split(" ")[0] : "tu pareja";
   const isCreator = couple.createdBy === state.user.id;
   const hoursLeft = hoursUntil(couple.inviteExpiresAt);
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(
+    `Te invito a nuestro espacio en Love uu 💞 Entra aquí: ${await appUrl()}/unirse/${couple.inviteCode}`,
+  )}`;
 
   return (
     <>
@@ -86,7 +90,14 @@ export default async function Page() {
           >
             Esperando a {partnerName}
           </h1>
-          <p style={{ margin: "0", fontSize: "14px", lineHeight: "1.45", color: "#7A5A55" }}>
+          <p
+            style={{
+              margin: "0",
+              fontSize: "14px",
+              lineHeight: "1.45",
+              color: "#7A5A55",
+            }}
+          >
             Esta pantalla se actualiza sola cuando acepte.
           </p>
         </div>
@@ -145,22 +156,42 @@ export default async function Page() {
           </div>
         )}
         {isCreator && !partner && (
-          <form action={renewInviteAction} style={{ marginTop: "auto", display: "flex" }}>
-            <button
-              type="submit"
-              className="btn"
-              style={{
-                flex: 1,
-                background: "#FFFFFF",
-                color: "#3B2220",
-                border: "1px solid #E3D3CC",
-                fontFamily: "inherit",
-                cursor: "pointer",
-              }}
-            >
-              Renovar invitación por 24 horas
-            </button>
-          </form>
+          <div
+            style={{
+              marginTop: "auto",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+            }}
+          >
+            {hoursLeft > 0 && (
+              <a
+                className="btn"
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ background: "#A03A69", color: "#FFFFFF" }}
+              >
+                Enviar de nuevo por WhatsApp
+              </a>
+            )}
+            <form action={renewInviteAction} style={{ display: "flex" }}>
+              <button
+                type="submit"
+                className="btn"
+                style={{
+                  flex: 1,
+                  background: "#FFFFFF",
+                  color: "#3B2220",
+                  border: "1px solid #E3D3CC",
+                  fontFamily: "inherit",
+                  cursor: "pointer",
+                }}
+              >
+                Renovar invitación por 24 horas
+              </button>
+            </form>
+          </div>
         )}
       </div>
     </>

@@ -206,7 +206,7 @@ export default function ZumbidoClient({
             <div className="tiny">
               {!receives
                 ? `${partner} tiene los zumbidos desactivados.`
-                : `Puedes enviar ${left} más seguidos.${quiet ? ` ${partner} no recibe zumbidos ${quiet}.` : ""}`}
+                : `Puedes enviar ${left} más seguidos.${quiet ? ` ${partner} no recibe zumbidos ${quiet.replace(/\.$/, "")}.` : ""}`}
             </div>
           </div>
         </div>
