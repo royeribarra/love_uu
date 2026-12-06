@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Avisame } from "@/components/Avisame";
 import { BottomNav } from "@/components/BottomNav";
 import { getDb } from "@/db";
 import { shortDateEs, todayLima } from "@/lib/dates";
@@ -304,6 +305,9 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
           <div className="empty">
             <div className="big">🎬 Muy pronto</div>
             <div className="tiny">Muy pronto podrán guardar videos de sus momentos.</div>
+            <div style={{ alignSelf: "center", marginTop: "6px" }}>
+              <Avisame id="videos" />
+            </div>
           </div>
         ) : photos.length === 0 ? (
           <div className="empty">
