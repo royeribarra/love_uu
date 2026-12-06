@@ -12,12 +12,12 @@
 <style>
 body{margin:0}
 a{color:#24464F}a:hover{color:#4F8590}
-.opt{background:#FFFFFF;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-align:left;font-family:'Nunito',sans-serif;color:#24464F;cursor:pointer}
+.opt{background:#FFFFFF;border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;text-align:left;font-family:'Nunito',sans-serif;color:#24464F;cursor:pointer}
 .opt b{font-size:15px}
 .opt span{font-size:13px;line-height:1.45;color:#5F6A6D}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; background: #EEF1F1; font-family: 'Nunito', sans-serif; color: #24464F; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 24px; background: #EEF1F1; font-family: 'Nunito', sans-serif; color: #24464F; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
   <a href="ModoYo.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Modo yo</a>
   <div style="background: #24464F; color: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
     <svg width="44" height="44" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="9" width="12" height="8" rx="2"></rect><path d="M7 9 V6.5 a3 3 0 0 1 6 0 V9"></path></svg>
@@ -33,6 +33,7 @@ a{color:#24464F}a:hover{color:#4F8590}
     <div class="opt" style="background: #A9C3C8"><b>Propuesta enviada</b><span style="color: #24464F">Luis no sabrá que la enviaste a menos que él también proponga volver.</span></div>
   </sc-if>
   <div class="opt"><b>Dejar que se archive</b><span>Al día 30 se archiva por 2 años. Solo recuperas lo que subiste tú, con una solicitud formal. No tienes que hacer nada.</span></div>
+  <a href="CerrarEtapa.dc.html" class="opt" style="text-decoration: none; border: 2px solid #24464F"><b>Cerrar esta etapa</b><span>Si ya decidiste no volver, sales de la cápsula ahora y puedes empezar de nuevo cuando quieras.</span></a>
   <a href="#" class="opt" data-toast="Antes de borrar te pediremos confirmarlo" style="text-decoration: none"><b style="color: #A33A2E">Borrar ahora lo que subí</b><span>Se elimina para siempre. Te pediremos confirmarlo.</span></a>
 </div>
 </x-dc>

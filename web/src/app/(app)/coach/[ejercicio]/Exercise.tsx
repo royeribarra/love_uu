@@ -132,7 +132,7 @@ function Breathing() {
             </div>
           </>
         ) : (
-          <div className="tiny">Siéntate cómodo y toca Empezar.</div>
+          <div className="tiny">Ponte en una posición cómoda y toca Empezar.</div>
         )}
       </div>
       {running ? (

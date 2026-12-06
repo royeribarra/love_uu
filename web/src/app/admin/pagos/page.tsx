@@ -2,6 +2,7 @@ import { approvePaymentAction, rejectPaymentAction } from "@/app/admin/acciones"
 import { getDb } from "@/db";
 import { listPaymentsForAdmin, type AdminPaymentRow } from "@/lib/payments";
 import { requireAdmin } from "@/lib/session";
+import { ConfirmApprove } from "./ConfirmApprove";
 import { PRODUCTS, REJECT_REASONS, soles } from "@/lib/shop";
 
 const STATUS = {
@@ -67,25 +68,19 @@ function Card({ p }: { p: AdminPaymentRow }) {
       </div>
       {p.rejectReason && <div style={{ fontSize: "12px" }}>Motivo: {p.rejectReason}</div>}
       {p.status === "pending" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "6px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+            marginTop: "6px",
+          }}
+        >
           <form action={approvePaymentAction}>
             <input type="hidden" name="id" value={p.id} />
-            <button
-              type="submit"
-              style={{
-                width: "100%",
-                minHeight: "48px",
-                borderRadius: "999px",
-                border: "none",
-                background: "#A03A69",
-                color: "#FFFFFF",
-                fontFamily: "inherit",
-                fontWeight: 800,
-                cursor: "pointer",
-              }}
-            >
-              Ya lo vi en mi Yape · Aprobar
-            </button>
+            <ConfirmApprove
+              summary={`¿Aprobar ${soles(p.amountCents)}? Operación ${p.operationCode}.`}
+            />
           </form>
           <form
             action={rejectPaymentAction}
@@ -155,8 +150,20 @@ export default async function Page() {
         gap: "12px",
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h1 style={{ margin: 0, fontFamily: "var(--font-fredoka), sans-serif", fontSize: "28px" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <h1
+          style={{
+            margin: 0,
+            fontFamily: "var(--font-fredoka), sans-serif",
+            fontSize: "28px",
+          }}
+        >
           Pagos
         </h1>
         <a

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes en Modo yo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#24464F}a:hover{color:#4F8590}
+.sec{font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#5F6A6D;margin-top:4px}
+.box{background:#FFFFFF;border-radius:18px;display:flex;flex-direction:column}
+.it{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 14px;border-bottom:1px solid #E3E8E9;font-size:15px;text-decoration:none;color:#24464F}
+.it:last-child{border-bottom:none}
+.it span.v{font-size:13px;color:#5F6A6D;font-weight:700}
+.it input{width:22px;height:22px;accent-color:#24464F;flex-shrink:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 28px 20px 20px; background: #EEF1F1; font-family: 'Nunito', sans-serif; color: #24464F; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+  <a href="ModoYo.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Modo yo</a>
+  <h1 style="margin: 0 0 4px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">Ajustes y privacidad</h1>
+  <div class="sec">Avisos</div>
+  <div class="box">
+    <div class="it"><label for="push">Avisos en este celular</label><input id="push" type="checkbox" checked></div>
+    <a class="it" href="#" data-toast="Menú del navegador › Instalar"><span>Instalar la app</span><span class="v">Menú del navegador ›</span></a>
+    <div class="it"><span>Recordatorio de Modo yo</span><span class="v">9:00 p. m.</span></div>
+  </div>
+  <div class="sec">Cuenta</div>
+  <div class="box">
+    <a class="it" href="Ciclo.dc.html"><span>Registro de ciclo</span><span class="v">Desactivado ›</span></a>
+    <a class="it" href="Registro.dc.html"><span>Cerrar sesión</span><span class="v">›</span></a>
+    <a class="it" href="#" data-toast="Se descarga un archivo con tus datos"><span>Descargar mis datos</span><span class="v">›</span></a>
+    <a class="it" href="BorrarCuenta.dc.html"><span style="color: #A33A2E; font-weight: 800">Borrar mi cuenta</span><span class="v">›</span></a>
+  </div>
+  <p style="margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: #5F6A6D">Ya no aparecen la pregunta del día, los zumbidos ni lo que ve tu pareja: en Modo yo no se usan.</p>
+  <div style="display: flex; gap: 8px; justify-content: center; font-size: 13px; font-weight: 700; margin-top: auto"><a href="Terminos.dc.html">Términos</a><span style="color: #5F6A6D">·</span><a href="Privacidad.dc.html">Privacidad</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

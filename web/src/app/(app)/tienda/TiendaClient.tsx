@@ -1,5 +1,7 @@
 "use client";
 
+import { BackLink } from "@/components/BackLink";
+import { Avisame, MuyPronto } from "@/components/Avisame";
 import Link from "next/link";
 import { useState } from "react";
 import { fullDateEs, todayLima } from "@/lib/dates";
@@ -53,19 +55,7 @@ export default function TiendaClient({ plusUntil, balance, pending, petName }: P
           gap: "16px",
         }}
       >
-        <Link
-          href="/recuerdos"
-          style={{
-            alignSelf: "flex-start",
-            minHeight: "44px",
-            display: "flex",
-            alignItems: "center",
-            fontWeight: 800,
-            textDecoration: "none",
-          }}
-        >
-          ‹ Recuerdos
-        </Link>
+        <BackLink fallback="/ajustes" />
 
         {pending > 0 && (
           <Link
@@ -156,7 +146,10 @@ export default function TiendaClient({ plusUntil, balance, pending, petName }: P
           </div>
           <div className="ben soon">
             <Heart />
-            Pronto: preguntas temáticas, accesorios de temporada y coach con IA
+            <span>
+              <b style={{ color: "#A03A69" }}>Muy pronto con Plus:</b> preguntas temáticas,
+              accesorios de temporada y coach con IA
+            </span>
           </div>
 
           <Link className="cta" href="/tienda/pagar?producto=plus_yearly">
@@ -226,21 +219,42 @@ export default function TiendaClient({ plusUntil, balance, pending, petName }: P
 
         <div
           style={{
-            background: "#E6DAD3",
+            background: "#FFFFFF",
             borderRadius: "16px",
-            padding: "12px 14px",
+            padding: "10px 14px",
             display: "flex",
             flexDirection: "column",
-            gap: "2px",
+            gap: "6px",
           }}
         >
-          <div style={{ fontWeight: 800, fontSize: "14px" }}>
-            Ejemplo: perro sin pelo · 150 créditos
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <MuyPronto />
+            <b style={{ fontSize: "14px" }}>En qué usar sus créditos</b>
           </div>
-          <div className="tiny" style={{ color: "#3B2220" }}>
-            Una raza nueva para {petName}. Se queda con ustedes aunque termine la membresía.{" "}
-            <b>El catálogo llega pronto.</b>
-          </div>
+          {[
+            [
+              "razas",
+              "🐶",
+              `Razas nuevas para ${petName}`,
+              "Se quedan con ustedes aunque termine Plus",
+            ],
+            ["accesorios", "🎀", "Accesorios y camitas", "Para su casita"],
+            ["zumbidos", "📳", "Zumbidos especiales", "Nuevos patrones para sorprender"],
+          ].map(([id, emoji, title, desc]) => (
+            <div
+              key={id}
+              style={{ display: "flex", alignItems: "center", gap: "10px", minHeight: "44px" }}
+            >
+              <span style={{ fontSize: "20px" }} aria-hidden="true">
+                {emoji}
+              </span>
+              <span style={{ flex: "1 1 auto", fontSize: "13px", lineHeight: 1.3 }}>
+                <b style={{ display: "block" }}>{title}</b>
+                <span className="tiny">{desc}</span>
+              </span>
+              <Avisame id={id} label="Avísame" />
+            </div>
+          ))}
         </div>
 
         <div className="tiny" style={{ marginTop: "auto", textAlign: "center" }}>
