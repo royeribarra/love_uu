@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/session";
 
@@ -11,5 +12,24 @@ export const metadata: Metadata = { title: "Administración · Love uu", robots:
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
-  return children;
+  return (
+    <>
+      <nav
+        aria-label="Administración"
+        style={{
+          display: "flex",
+          gap: "16px",
+          padding: "20px 20px 8px",
+          background: "#F5EEEA",
+          fontFamily: "var(--font-nunito), sans-serif",
+          fontWeight: 800,
+          fontSize: "14px",
+        }}
+      >
+        <Link href="/admin/pagos">Pagos</Link>
+        <Link href="/admin/usuarios">Usuarios</Link>
+      </nav>
+      {children}
+    </>
+  );
 }

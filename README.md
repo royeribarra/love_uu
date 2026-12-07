@@ -134,6 +134,8 @@ Estado: desplegado en `https://www.love-uu.me` (también `https://love-uu.amplif
 - Los pagos nuevos aparecen en `/admin/pagos`. Aprueba solo si ves el mismo número de operación y monto en tu app de Yape.
 - `/admin/pagos/export` descarga todos los pagos en Excel (CSV).
 - En desarrollo con el login de prueba, entra con el nombre `Admin` y usa `ADMIN_EMAILS=admin@fake.local`.
+- `/admin/usuarios` lista las cuentas (busca por nombre o correo) y permite borrarlas escribiendo `BORRAR`. Usa la misma lógica que "Borrar mi cuenta": borra lo personal, cierra el espacio, conserva los pagos, y la persona puede volver a registrarse.
+- Seguridad del panel: cada página y cada acción de `/admin` comprueba en el servidor que tu correo de Google (verificado) esté en `ADMIN_EMAILS`. Para cualquier otra persona `/admin` responde 404, como si no existiera. Activa la verificación en dos pasos en tu cuenta de Google: quien entre a ella entra al panel.
 
 ### Cierre del espacio y Modo yo
 - Cerrar el espacio deja los recuerdos en una cápsula 30 días y pasa a los dos a Modo yo. Si los dos proponen volver, se reabre todo; si no, al día 30 se archiva 2 años y luego se borra.

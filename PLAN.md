@@ -125,6 +125,7 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 - [ ] Probar en producción: login con Google, subir una foto, el cron y los avisos push
 - [ ] Publicar la app en Google Auth Platform (en modo Prueba solo entran los usuarios de prueba)
 - [ ] Cambiar la contraseña de Neon (`neondb_owner`): quedó expuesta en un log del build
+- [x] Panel `/admin/usuarios`: ver cuentas y borrarlas (misma lógica que "Borrar mi cuenta")
 - [ ] Alerta de costos en AWS Budgets
 - [ ] App en Play Store (APK/AAB): empaquetar la misma PWA como Trusted Web Activity con PWABuilder o Bubblewrap, sin reescribir la app. Necesita cuenta de Google Play (pago único de 25 USD), `/.well-known/assetlinks.json` en `www.love-uu.me` y firmar el paquete. En iPhone no hay APK: se instala la PWA desde Safari
 - [ ] Decidir qué hacer con `/widgets`: una PWA no tiene widgets de pantalla de inicio
