@@ -3,7 +3,7 @@
 Estado del lanzamiento en `web/` (Next.js 16). Se marca `[x]` cuando está hecho **y probado**.
 Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de los wireframes ("Ana", "Luis", "Pancho").
 
-Última actualización: 28 nov 2026 (secciones 2 a 7).
+Última actualización: 7 dic 2026 (secciones 2 a 7, registro sin bloqueo y despliegue en AWS Amplify).
 
 ## 0. Base del proyecto
 - [x] Proyecto Next.js 16 + TypeScript en `web/`, sin tocar el visor `app/`
@@ -19,6 +19,7 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 - [x] Vinculación: código, invitación por WhatsApp y aceptar las reglas
 - [x] Unirse por invitación (`/unirse/CÓDIGO`): código vencido, espacio lleno, ya tiene otro espacio
 - [x] Esperando a la pareja: se actualiza solo y permite renovar la invitación
+- [x] Registro sin bloqueo: tras aceptar las reglas se elige la mascota y se entra a la app. Inicio, Yo, Ajustes, Tienda (solo ver) y Ciclo funcionan sin pareja; lo de a dos (pregunta, chat, recuerdos, zumbidos, coincidencias, fechas, pagar) lleva a la invitación con un aviso. La pareja entra directo al inicio con la mascota ya elegida
 - [x] Elegir mascota (perro o gato) y su nombre
 - [x] Cerrar sesión (en Ajustes)
 
@@ -111,9 +112,21 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 - Límites conocidos: la descarga incluye datos de las fotos pero no los archivos; el diario de Modo yo se lee solo en la descarga.
 
 ## 8. Lanzamiento
-- [ ] Crear la base en Neon y aplicar las migraciones
-- [ ] Desplegar en Vercel (Root Directory = `web`)
-- [ ] Dominio
+- [x] Crear la base en Neon (`us-east-1`, rama `production`) y aplicar las migraciones
+- [x] Desplegar en AWS Amplify (`amplify.yml`, `appRoot: web`). Se eligió Amplify en vez de Vercel: permite uso comercial y el dominio ya está en Route 53
+- [x] Dominio `www.love-uu.me` conectado en Amplify
+- [x] Credenciales OAuth de Google creadas
+- [x] Seed de datos de ejemplo para probar en local (`npm run seed`)
+- [ ] Revisar `CYCLE_ENCRYPTION_KEY` en Amplify: `/animo` daba error en producción (sospecha: clave mal copiada). Ahora una clave inválida apaga el ciclo en vez de romper la página
+- [ ] `AUTH_URL` y `APP_URL` = `https://www.love-uu.me`, y la URI `https://www.love-uu.me/api/auth/callback/google` en Google
+- [ ] `love-uu.me` sin `www` debe redirigir a `https://www.love-uu.me`
+- [ ] Crear el bucket S3 privado, `S3_BUCKET`/`S3_REGION` y el rol IAM de Amplify (sin esto no se pueden subir fotos)
+- [ ] Cron en EventBridge Scheduler cada 15 min hacia `/api/cron/recordatorios` con `CRON_SECRET`
+- [ ] Probar en producción: login con Google, subir una foto, el cron y los avisos push
+- [ ] Publicar la app en Google Auth Platform (en modo Prueba solo entran los usuarios de prueba)
+- [ ] Cambiar la contraseña de Neon (`neondb_owner`): quedó expuesta en un log del build
+- [ ] Alerta de costos en AWS Budgets
+- [ ] App en Play Store (APK/AAB): empaquetar la misma PWA como Trusted Web Activity con PWABuilder o Bubblewrap, sin reescribir la app. Necesita cuenta de Google Play (pago único de 25 USD), `/.well-known/assetlinks.json` en `www.love-uu.me` y firmar el paquete. En iPhone no hay APK: se instala la PWA desde Safari
 - [ ] Decidir qué hacer con `/widgets`: una PWA no tiene widgets de pantalla de inicio
 - [ ] Registro de la marca en Indecopi
 
@@ -121,6 +134,8 @@ Las pantallas sin marcar ya existen con el diseño, pero muestran datos fijos de
 - **Web/PWA** en lugar de app nativa para el MVP.
 - **Login:** Google, con modo de prueba mientras no haya credenciales. El registro por SMS se quitó.
 - **Base de datos:** Neon Postgres (gratis) en producción y Postgres local en desarrollo.
+- **Hosting:** AWS Amplify (pago por uso, unos pocos dólares al mes con tráfico bajo). Fotos en S3 privado y cron con EventBridge. El código de Vercel (Blob, `vercel.json`) se mantiene como alternativa.
+- **Registro sin bloqueo:** quien espera a su pareja entra a la app. La mascota la elige quien llega primero y no se cambia. Comprar Plus o créditos espera a que estén los dos, para no pagar por un espacio vacío.
 - **Fotos:** Vercel Blob privado. El plan Hobby incluye 1 GB **en total**, por eso cada pareja gratis tiene 100 MB (unas 10 parejas llenan el cupo). Con más usuarios hay que pasar a Pro.
 - **Foto rechazada:** no hay botón de apelar, porque obligaría a guardar una foto que puede ser sexual o de un menor. En su lugar se muestra un correo de soporte (`SUPPORT_EMAIL`).
 - **Pagos:** QR de Yape con verificación manual: la persona avisa con el número de operación y tú lo compruebas en tu propia app de Yape. No hace falta captura. Sin cobros automáticos: cada pago compra un mes o un año. Para cobrar hay que pasar Vercel a Pro, porque Hobby no permite uso comercial.

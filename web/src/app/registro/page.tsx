@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { getFlowState } from "@/lib/couple";
 import { fakeAuthEnabled, googleAuthEnabled } from "@/lib/flags";
 import { safePath } from "@/lib/session";
+import { AnnounceSignOut } from "@/components/SessionWatch";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Registro · Love uu" };
@@ -17,7 +18,7 @@ a{color:#A03A69}a:hover{color:#3B2220}
 `;
 
 export default async function Page({ searchParams }: PageProps<"/registro">) {
-  const { callbackUrl: raw } = await searchParams;
+  const { callbackUrl: raw, salio } = await searchParams;
   const callbackUrl = safePath(typeof raw === "string" ? raw : null);
   const session = await auth();
   if (session?.user?.id && (await getFlowState(await getDb(), session.user.id)))
@@ -25,6 +26,7 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
 
   return (
     <>
+      {salio && <AnnounceSignOut />}
       <style>{styles}</style>
       <div
         style={{

@@ -44,7 +44,7 @@ export async function signInFake(fd: FormData) {
 }
 
 export async function signOutAction() {
-  await signOut({ redirectTo: "/registro" });
+  await signOut({ redirectTo: "/registro?salio=1" }); // avisa a las demás pestañas
 }
 
 /* ───────────── Perfil ───────────── */

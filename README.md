@@ -102,9 +102,22 @@ Amplify aloja todo (páginas y API). La base de datos sigue en Neon. Costo estim
 8. **Google:** en Google Cloud agrega `https://tu-dominio/api/auth/callback/google` como URI de redirección.
 9. **Costos:** crea una alerta en AWS Budgets (por ejemplo, 20 USD al mes).
 
-Todavía no se ha desplegado en AWS: tras el primer despliegue prueba el login, subir una foto y llamar a la ruta del cron.
+Estado: desplegado en `https://www.love-uu.me` (también `https://love-uu.amplify.app`). Falta el bucket S3, el cron y probar login, fotos y avisos en producción (ver `PLAN.md`, sección 8).
+
+**Problemas que ya pasaron:**
+- *El build falla con "Falta DATABASE_URL" al generar páginas:* las pantallas con sesión deben ser dinámicas (`export const dynamic = "force-dynamic"` en los layouts de `(app)`, `(onboarding)` y `admin`). Ya está hecho.
+- *`ERR_INVALID_URL` con la cadena de Neon:* el valor se pegó con comillas. En Amplify los valores van sin comillas.
+- *`/api/auth/error?error=Configuration`:* falta una variable de Auth.js en el entorno correcto (`production`), o no se volvió a desplegar tras agregarla.
+- *Google devuelve al dominio `amplify.app`:* `AUTH_URL` apunta al dominio viejo.
+- *`/animo` o `/ajustes` dan error:* revisa `CYCLE_ENCRYPTION_KEY` (32 bytes en base64, de `openssl rand -base64 32`).
+
+**Neon desde la CLI:** `neon init` y `neon deploy` escriben las cadenas en `web/.env.local`, que es la de desarrollo. Muévelas a `web/.env.neon` (ignorado por git) y migra con la cadena sin pooler: `DATABASE_URL="$DATABASE_URL_UNPOOLED" npm run db:migrate`.
 
 
+### Registro sin bloqueo
+- Tras aceptar las reglas, la persona elige la mascota y entra a la app aunque su pareja no se haya unido.
+- Sin pareja funcionan Inicio, Yo, Ajustes, Tienda (solo ver) y Ciclo. Lo de a dos lleva a `/esperando?bloqueado=1`, que muestra la invitación y un aviso.
+- Guardas en `web/src/lib/session.ts`: `requireReady` (espacio activo), `requireSpace` (activo o esperando) y `requireWaiting` (pantalla de invitación).
 ### PWA y avisos
 - La app se instala desde el navegador (Ajustes › Instalar la app). En iPhone hay que instalarla antes de poder activar los avisos.
 - Claves para los avisos: `npx web-push generate-vapid-keys` y pegar las dos en `NEXT_PUBLIC_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`.
