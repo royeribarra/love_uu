@@ -34,16 +34,12 @@ export default async function Page({ params, searchParams }: PageProps<"/unirse/
 
   const preview = await getInvitePreview(await getDb(), code);
   const inviter = preview?.inviterName.split(" ")[0];
-  const blocked = !preview || preview.expired || !!state?.couple;
+  // Si solo tiene su propio espacio vacío (nadie se unió), puede usar este código: se descarta.
+  const busy = !!state?.couple && !(state.couple.status === "pending" && !state.partner);
+  const blocked = !preview || preview.expired || busy;
   const message =
     (typeof sp.error === "string" ? ERRORS[sp.error] : undefined) ??
-    (!preview
-      ? ERRORS.invalid
-      : preview.expired
-        ? ERRORS.expired
-        : state?.couple
-          ? ERRORS.busy
-          : null);
+    (!preview ? ERRORS.invalid : preview.expired ? ERRORS.expired : busy ? ERRORS.busy : null);
 
   return (
     <>

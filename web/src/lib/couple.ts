@@ -235,15 +235,15 @@ export async function joinCouple(db: Db, userId: string, rawCode: string): Promi
     .from(coupleMembers)
     .where(and(eq(coupleMembers.userId, userId), isNull(coupleMembers.leftAt)))
     .limit(1);
-  if (existing) {
-    return existing.coupleId === couple.id
-      ? { ok: true, coupleId: couple.id }
-      : { ok: false, reason: "busy" };
-  }
-
+  if (existing?.coupleId === couple.id) return { ok: true, coupleId: couple.id };
   if (couple.status !== "pending") return { ok: false, reason: "invalid" };
   if (couple.inviteExpiresAt.getTime() < Date.now()) return { ok: false, reason: "expired" };
-
+  if (existing) {
+    // Quien creó su propio espacio y sigue sola o solo puede usar el código de su pareja:
+    // su espacio vacío se borra. Con otra persona dentro, o ya activo, no se toca.
+    if (!(await isEmptyPendingSpace(db, existing.coupleId))) return { ok: false, reason: "busy" };
+    await db.delete(couples).where(eq(couples.id, existing.coupleId));
+  }
   // Un solo INSERT ... SELECT: el límite de 2 personas se comprueba de forma atómica.
   try {
     const res = (await db.execute(sql`
@@ -260,6 +260,20 @@ export async function joinCouple(db: Db, userId: string, rawCode: string): Promi
 
   await activateIfReady(db, couple.id);
   return { ok: true, coupleId: couple.id };
+}
+
+/** Espacio pendiente con una sola persona dentro (se puede descartar para unirse a otro). */
+export async function isEmptyPendingSpace(db: Db, coupleId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ status: couples.status, n: sql<number>`count(${coupleMembers.userId})::int` })
+    .from(couples)
+    .leftJoin(
+      coupleMembers,
+      and(eq(coupleMembers.coupleId, couples.id), isNull(coupleMembers.leftAt)),
+    )
+    .where(eq(couples.id, coupleId))
+    .groupBy(couples.id);
+  return !!row && row.status === "pending" && row.n <= 1;
 }
 
 export async function acceptRules(db: Db, userId: string, coupleId: string): Promise<void> {

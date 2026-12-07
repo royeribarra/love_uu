@@ -94,6 +94,33 @@ assert.deepEqual(await joinCouple(db, c, code1), { ok: false, reason: "full" });
 const c2 = await createCouple(db, d, "2026-01-01");
 const code2 = (await flow(d)).couple!.inviteCode;
 assert.deepEqual(await joinCouple(db, b, code2), { ok: false, reason: "busy" });
+// E creó su propio espacio pero nadie se unió: puede usar el código de H y su espacio vacío se borra
+const h = await mk("H");
+const hSpace = await createCouple(db, h, "2026-01-01");
+const codeH = (await flow(h)).couple!.inviteCode;
+const e = await mk("E");
+const eSpace = await createCouple(db, e, "2026-01-01");
+await acceptRules(db, e, eSpace);
+await createPet(db, eSpace, "cat", "Michi");
+assert.deepEqual(await joinCouple(db, e, codeH), { ok: true, coupleId: hSpace });
+assert.equal(
+  (await db.select().from(schema.couples).where(eq(schema.couples.id, eSpace))).length,
+  0,
+  "el espacio vacío de E ya no existe",
+);
+assert.equal((await flow(e)).couple?.id, hSpace);
+assert.equal((await flow(h)).partner?.name, "E");
+// con un código inválido no se pierde el espacio propio
+const f = await mk("F");
+const fSpace = await createCouple(db, f, "2026-01-01");
+assert.deepEqual(await joinCouple(db, f, "ZZZZZZ"), { ok: false, reason: "invalid" });
+assert.equal((await flow(f)).couple?.id, fSpace, "sigue con su espacio");
+// H ya tiene pareja (E): su espacio no se puede descartar
+const g = await mk("G");
+const gSpace = await createCouple(db, g, "2026-01-01");
+const codeG = (await flow(g)).couple!.inviteCode;
+assert.deepEqual(await joinCouple(db, h, codeG), { ok: false, reason: "busy" });
+void gSpace;
 await db
   .update(schema.couples)
   .set({ inviteExpiresAt: new Date(Date.now() - 1000) })
