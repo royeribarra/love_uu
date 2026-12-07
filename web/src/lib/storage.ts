@@ -1,4 +1,10 @@
 import "server-only";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { del as blobDel, get as blobGet, put as blobPut } from "@vercel/blob";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -62,17 +68,42 @@ export function vercelBlobStorage(): Storage {
   };
 }
 
+/** S3 privado (AWS). Las credenciales vienen del rol de la app (Amplify/EC2), nunca del código. */
+export function s3Storage(bucket: string, region: string): Storage {
+  const client = new S3Client({ region });
+  return {
+    async put(key, bytes, contentType) {
+      await client.send(
+        new PutObjectCommand({ Bucket: bucket, Key: key, Body: bytes, ContentType: contentType }),
+      );
+    },
+    async get(key) {
+      try {
+        const res = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+        return res.Body ? res.Body.transformToWebStream() : null;
+      } catch (e) {
+        if ((e as { name?: string }).name === "NoSuchKey") return null;
+        throw e;
+      }
+    },
+    async del(key) {
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+    },
+  };
+}
 export const usesBlob = () =>
   Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 let cached: Storage | undefined;
 export function getStorage(): Storage {
   if (cached) return cached;
-  if (usesBlob()) cached = vercelBlobStorage();
+  if (process.env.S3_BUCKET) {
+    cached = s3Storage(process.env.S3_BUCKET, process.env.S3_REGION ?? "us-east-1");
+  } else if (usesBlob()) cached = vercelBlobStorage();
   else if (process.env.NODE_ENV !== "production") {
     cached = localStorage(path.join(process.cwd(), ".data", "uploads"));
   } else {
-    throw new Error("Falta el almacenamiento de fotos: conecta un Blob store privado en Vercel.");
+    throw new Error("Falta el almacenamiento de fotos: define S3_BUCKET (AWS) o conecta un Blob store privado (Vercel).");
   }
   return cached;
 }

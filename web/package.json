@@ -16,6 +16,9 @@
     "test": "tsx scripts/test-couple.mts && tsx scripts/test-dia.mts && tsx --conditions=react-server scripts/test-push.mts && tsx --conditions=react-server scripts/test-fotos.mts && tsx --conditions=react-server scripts/test-pagos.mts && tsx --conditions=react-server scripts/test-cierre.mts && tsx --conditions=react-server scripts/test-privacidad.mts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/blob": "^2.9.0",
     "drizzle-orm": "^0.45.4",

@@ -53,7 +53,12 @@ assert.deepEqual(await joinCouple(db, ana, "ZZZZZZ"), { ok: false, reason: "inva
 await acceptRules(db, luis, coupleId);
 s = await flow(luis);
 assert.equal(s.couple?.status, "pending");
-assert.equal(nextPath(s), "/esperando");
+assert.equal(nextPath(s), "/mascota", "no se queda esperando: elige la mascota");
+// con mascota entra al inicio aunque su pareja aún no se una
+await createPet(db, coupleId, "dog", "Pancho");
+s = await flow(luis);
+assert.equal(s.couple?.status, "pending");
+assert.equal(nextPath(s), "/inicio", "sin bloqueo mientras espera");
 
 // Ana se une: acepta reglas al unirse y el espacio se activa
 assert.deepEqual(await joinCouple(db, ana, formatCode(code)), { ok: true, coupleId });
@@ -61,15 +66,14 @@ assert.deepEqual(await joinCouple(db, ana, code), { ok: true, coupleId }, "repet
 s = await flow(luis);
 assert.equal(s.couple?.status, "active");
 assert.equal(s.partner?.name, "Ana");
-assert.equal(nextPath(s), "/mascota");
-
+assert.equal(nextPath(s), "/inicio", "la mascota elegida mientras esperaba se conserva");
 // un tercero no entra; el código ya no sirve
 const tercero = await mk("Tercero");
 assert.deepEqual(await joinCouple(db, tercero, code), { ok: false, reason: "invalid" });
 
 // mascota
-await createPet(db, coupleId, "dog", "Pancho");
 await createPet(db, coupleId, "cat", "Michi"); // segunda vez se ignora
+assert.equal((await flow(ana)).pet?.name, "Pancho");
 s = await flow(ana);
 assert.equal(nextPath(s), "/perfil", "sin cumpleaños falta el perfil");
 await updateProfile(db, ana, { name: "Ana", birthDate: "2004-01-02" });

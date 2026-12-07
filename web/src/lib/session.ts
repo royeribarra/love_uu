@@ -32,14 +32,28 @@ export async function requireStep(path: string): Promise<FlowState> {
   return state;
 }
 
-/** Para las pantallas de la pareja: exige un espacio ACTIVO (con mascota). */
+/** Para las pantallas de a dos: exige un espacio ACTIVO (con mascota). */
 export async function requireReady(): Promise<FlowState> {
   const state = await requireState();
   const want = nextPath(state);
   if (want !== "/inicio") redirect(want); // onboarding pendiente o espacio cerrado
+  // Aún sin pareja: esta pantalla se abre cuando se una.
+  if (state.couple?.status !== "active") redirect("/esperando?bloqueado=1");
   return state;
 }
-
+/** Inicio, ánimo y tienda: con el espacio activo o mientras se espera a la pareja. */
+export async function requireSpace(): Promise<FlowState> {
+  const state = await requireState();
+  const want = nextPath(state);
+  if (want !== "/inicio") redirect(want);
+  return state;
+}
+/** Pantalla de invitación: espacio pendiente y habiendo aceptado las reglas. */
+export async function requireWaiting(): Promise<FlowState> {
+  const state = await requireState();
+  if (state.couple?.status !== "pending" || !state.myRulesAcceptedAt) redirect(nextPath(state));
+  return state;
+}
 /** Para cuenta y ajustes: basta con haber terminado el onboarding, aunque el espacio esté cerrado. */
 export async function requireAccount(): Promise<FlowState> {
   const state = await requireState();

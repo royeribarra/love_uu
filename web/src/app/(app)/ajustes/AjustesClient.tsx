@@ -57,6 +57,7 @@ export default function AjustesClient({
   vapidKey,
   plan,
   closed,
+  waiting,
   cycleOn,
 }: {
   partner: string;
@@ -64,6 +65,8 @@ export default function AjustesClient({
   vapidKey: string;
   plan: string;
   closed: boolean;
+  /** Aún sin pareja: no hay espacio que cerrar. */
+  waiting: boolean;
   cycleOn: boolean;
 }) {
   const [v, setV] = useState(initial);
@@ -247,10 +250,17 @@ export default function AjustesClient({
                 <span>Membresía de pareja</span>
                 <span className="v">{plan} ›</span>
               </Link>
-              <Link className="it" href="/cerrar">
-                <span>Cerrar el espacio con {partner}</span>
-                <span className="v">›</span>
-              </Link>
+              {waiting ? (
+                <Link className="it" href="/esperando">
+                  <span>Invitar a tu pareja</span>
+                  <span className="v">›</span>
+                </Link>
+              ) : (
+                <Link className="it" href="/cerrar">
+                  <span>Cerrar el espacio con {partner}</span>
+                  <span className="v">›</span>
+                </Link>
+              )}
             </>
           )}
           <form action={signOutAction} style={{ display: "contents" }}>

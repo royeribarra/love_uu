@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "Ajustes y privacidad · Love uu" };
 
 export default async function Page() {
   const state = await requireAccount();
-  const closed = state.couple?.status !== "active";
+  const closed = state.couple?.status === "capsule"; // Modo yo
+  const waiting = state.couple?.status === "pending";
   const db = await getDb();
   const [s, plus, consent] = await Promise.all([
     getSettings(db, state.user.id),
@@ -26,6 +27,7 @@ export default async function Page() {
       partner={firstName(state.partner?.name)}
       vapidKey={vapidPublicKey}
       closed={closed}
+      waiting={waiting}
       cycleOn={!!consent}
       plan={
         plus.until ? `Plus hasta el ${fullDateEs(plus.until.toISOString().slice(0, 10))}` : "Gratis"

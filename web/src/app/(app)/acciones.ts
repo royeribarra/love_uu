@@ -19,7 +19,7 @@ import { getStorage } from "@/lib/storage";
 import { answerPlan, resetMyPlans } from "@/lib/plans";
 import { REACTIONS, answerQuestion, reactToPartner, type AnswerResult } from "@/lib/question";
 import { removeSubscription, saveSubscription, sendToPartner } from "@/lib/push";
-import { requireReady } from "@/lib/session";
+import { requireAccount, requireReady, requireSpace } from "@/lib/session";
 import { firstName } from "@/lib/ui";
 import { settingsPatch, updateSettings, type SettingsPatch } from "@/lib/settings";
 
@@ -101,7 +101,7 @@ const moodPatch = z
 export async function saveMoodAction(patch: z.infer<typeof moodPatch>): Promise<boolean> {
   const parsed = moodPatch.safeParse(patch);
   if (!parsed.success) return false;
-  const state = await requireReady();
+  const state = await requireSpace();
   await saveMood(await getDb(), { userId: state.user.id, day: todayLima(), ...parsed.data });
   return true;
 }
@@ -150,7 +150,7 @@ export async function sendMessageAction(body: string): Promise<ChatItem | null> 
 export async function updateSettingsAction(patch: SettingsPatch): Promise<boolean> {
   const parsed = settingsPatch.safeParse(patch);
   if (!parsed.success) return false;
-  const state = await requireReady();
+  const state = await requireAccount();
   await updateSettings(await getDb(), state.user.id, parsed.data);
   return true;
 }
@@ -165,7 +165,7 @@ const subscriptionSchema = z.object({
 export async function subscribePushAction(sub: unknown, userAgent?: string): Promise<boolean> {
   const parsed = subscriptionSchema.safeParse(sub);
   if (!parsed.success) return false;
-  const state = await requireReady();
+  const state = await requireAccount();
   await saveSubscription(await getDb(), state.user.id, {
     ...parsed.data,
     userAgent: typeof userAgent === "string" ? userAgent.slice(0, 200) : null,
@@ -175,7 +175,7 @@ export async function subscribePushAction(sub: unknown, userAgent?: string): Pro
 
 export async function unsubscribePushAction(endpoint: string): Promise<boolean> {
   if (typeof endpoint !== "string" || endpoint.length > 2048) return false;
-  const state = await requireReady();
+  const state = await requireAccount();
   await removeSubscription(await getDb(), state.user.id, endpoint);
   return true;
 }

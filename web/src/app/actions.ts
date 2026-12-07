@@ -136,7 +136,11 @@ const petSchema = z.object({
 
 export async function choosePet(fd: FormData) {
   const state = await requireState();
-  if (state.couple?.status !== "active") return redirectToNextStep();
+  // La elige quien llega primero: con el espacio activo o mientras espera a su pareja.
+  const canChoose =
+    state.couple?.status === "active" ||
+    (state.couple?.status === "pending" && !!state.myRulesAcceptedAt);
+  if (!state.couple || !canChoose) return redirectToNextStep();
   const parsed = petSchema.safeParse({ species: field(fd, "species"), name: field(fd, "name") });
   if (!parsed.success) redirect("/mascota?error=datos");
   await createPet(await getDb(), state.couple.id, parsed.data.species, parsed.data.name);

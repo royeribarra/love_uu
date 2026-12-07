@@ -254,3 +254,5 @@ export default async function Page({ params, searchParams }: PageProps<"/unirse/
     </>
   );
 }
+
+export const dynamic = "force-dynamic"; // depende de la sesión: no se genera al compilar

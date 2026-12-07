@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: PageProps<"/ciclo">) {
   const state = await requireAccount();
   const sp = await searchParams;
   const db = await getDb();
-  const closed = state.couple?.status !== "active";
+  const closed = state.couple?.status === "capsule"; // Modo yo
   const back = closed ? "/modo-yo" : "/animo";
   const partner = firstName(state.partner?.name);
   const enabled = cryptoEnabled();

@@ -224,3 +224,5 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
     </>
   );
 }
+
+export const dynamic = "force-dynamic"; // depende de la sesión: no se genera al compilar

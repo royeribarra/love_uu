@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { getDb } from "@/db";
 import { creditBalance, getPlus, grantMonthlyGift, latestPayments } from "@/lib/payments";
-import { requireReady } from "@/lib/session";
+import { requireSpace } from "@/lib/session";
 import TiendaClient from "./TiendaClient";
 
 export const metadata: Metadata = { title: "Membresía y créditos · Love uu" };
 
 export default async function Page() {
-  const state = await requireReady();
+  const state = await requireSpace(); // comprar se abre cuando estén los dos (/tienda/pagar)
   const db = await getDb();
   const coupleId = state.couple!.id;
   await grantMonthlyGift(db, coupleId); // si tienen Plus y este mes aún no se regaló

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/session";
 
+export const dynamic = "force-dynamic"; // depende de la sesión: no se genera al compilar
 export const metadata: Metadata = { title: "Administración · Love uu", robots: { index: false } };
 
 /**

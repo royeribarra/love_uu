@@ -46,3 +46,4 @@ next-env.d.ts
 !.env.development.example
 
 .DS_Store
+.neon

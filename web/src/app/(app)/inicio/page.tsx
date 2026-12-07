@@ -4,7 +4,8 @@ import { getDb } from "@/db";
 import { coupleCounter, todayLima } from "@/lib/dates";
 import { MOODS, getMyMood, getPartnerMood } from "@/lib/mood";
 import { currentStreak, getQuestionView } from "@/lib/question";
-import { requireReady } from "@/lib/session";
+import { requireSpace } from "@/lib/session";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { AvisosCard } from "@/components/AvisosCard";
 import { BottomNav } from "@/components/BottomNav";
 import { PetRoom } from "@/components/PetRoom";
@@ -23,7 +24,10 @@ a{color:#A03A69}a:hover{color:#3B2220}
 `;
 
 export default async function Page() {
-  const state = await requireReady();
+  const state = await requireSpace();
+  // Aún sin pareja: se ve el inicio, pero lo de a dos queda con candado hasta que se una.
+  const waiting = state.couple!.status === "pending";
+  const locked = "/esperando?bloqueado=1";
   const couple = state.couple!;
   const pet = state.pet!;
   const me = state.user.name.split(" ")[0];
@@ -35,7 +39,9 @@ export default async function Page() {
   const [myMood, partnerMood, question] = await Promise.all([
     getMyMood(db, state.user.id, today),
     partnerId ? getPartnerMood(db, partnerId, today) : null,
-    getQuestionView(db, { coupleId: couple.id, userId: state.user.id, partnerId, today }),
+    waiting
+      ? null
+      : getQuestionView(db, { coupleId: couple.id, userId: state.user.id, partnerId, today }),
   ]);
   const streak = currentStreak(pet, today);
   const myMoodLabel = myMood?.needsCare
@@ -47,8 +53,9 @@ export default async function Page() {
   const partnerLabel = partnerCare
     ? "Necesita cuidados"
     : (partnerMood?.mood ?? "Aún sin ánimo hoy");
-  const questionHint =
-    question.mine && question.partner
+  const questionHint = !question
+    ? "🔒 Se abre cuando estén los dos"
+    : question.mine && question.partner
       ? "Respondieron los dos · ver respuestas"
       : question.mine
         ? `Ya respondiste · esperando a ${partner}`
@@ -129,7 +136,7 @@ export default async function Page() {
           </Link>
         </div>
         <Link
-          href="/fechas"
+          href={waiting ? locked : "/fechas"}
           aria-label={`Juntos hace ${plural(counter.days, "día", "días")}. Ver nuestras fechas`}
           style={{
             background: "#E6DAD3",
@@ -223,20 +230,37 @@ export default async function Page() {
             <div className="tiny">Tú</div>
             <div style={{ fontWeight: "800", fontSize: "15px" }}>{myMoodLabel}</div>
           </Link>
-          <div
-            className="card"
-            style={{
-              flex: "1 1 0",
-              minWidth: "0",
-              background: partnerCare ? "#F7D5DC" : "#FFFFFF",
-            }}
-          >
-            <div className="tiny">{partner}</div>
-            <div style={{ fontWeight: "800", fontSize: "15px" }}>{partnerLabel}</div>
-          </div>
+          {waiting ? (
+            <Link
+              href="/esperando"
+              className="card"
+              style={{
+                flex: "1 1 0",
+                minWidth: "0",
+                textDecoration: "none",
+                color: "#3B2220",
+                background: "#F7D5DC",
+              }}
+            >
+              <div className="tiny">Tu pareja</div>
+              <div style={{ fontWeight: "800", fontSize: "15px" }}>Aún no se une · invitar ›</div>
+            </Link>
+          ) : (
+            <div
+              className="card"
+              style={{
+                flex: "1 1 0",
+                minWidth: "0",
+                background: partnerCare ? "#F7D5DC" : "#FFFFFF",
+              }}
+            >
+              <div className="tiny">{partner}</div>
+              <div style={{ fontWeight: "800", fontSize: "15px" }}>{partnerLabel}</div>
+            </div>
+          )}
         </div>
         <Link
-          href="/pregunta"
+          href={waiting ? locked : "/pregunta"}
           className="card"
           style={{
             display: "flex",
@@ -266,12 +290,12 @@ export default async function Page() {
               lineHeight: "1.2",
             }}
           >
-            {question.text}
+            {question?.text ?? "Una pregunta nueva cada día, para responder los dos"}
           </div>
           <div className="tiny">{questionHint}</div>
         </Link>
         <Link
-          href="/coincidencias"
+          href={waiting ? locked : "/coincidencias"}
           className="card"
           style={{
             display: "flex",
@@ -286,14 +310,18 @@ export default async function Page() {
           </span>
           <span style={{ flex: "1 1 auto" }}>
             <b style={{ display: "block", fontSize: "15px" }}>Coincidencias de la semana</b>
-            <span className="tiny">5 planes para decir sí o no, en privado</span>
+            <span className="tiny">
+              {waiting
+                ? "🔒 Se abre cuando estén los dos"
+                : "5 planes para decir sí o no, en privado"}
+            </span>
           </span>
           <span style={{ fontWeight: 800, color: "#A03A69" }} aria-hidden="true">
             ›
           </span>
         </Link>
         <Link
-          href="/zumbido"
+          href={waiting ? locked : "/zumbido"}
           style={{
             display: "flex",
             alignItems: "center",
@@ -328,9 +356,10 @@ export default async function Page() {
               }}
             ></i>
           </span>
-          Enviar zumbido
+          {waiting ? "🔒 Enviar zumbido" : "Enviar zumbido"}
         </Link>
         <AvisosCard publicKey={vapidPublicKey} />
+        {waiting && <AutoRefresh seconds={30} />}
         <BottomNav active={"/inicio"} style={{ marginTop: "auto" }} />
       </div>
     </>

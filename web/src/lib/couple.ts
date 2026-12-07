@@ -177,7 +177,12 @@ export async function getFlowState(db: Db, userId: string): Promise<FlowState | 
 export function nextPath(s: FlowState): string {
   if (!s.user.birthDate) return "/perfil";
   if (!s.couple) return "/perfil";
-  if (s.couple.status === "pending") return s.myRulesAcceptedAt ? "/esperando" : "/vinculacion";
+  // Quien ya aceptó las reglas no se queda esperando: elige la mascota y entra a la app.
+  // Lo que es de a dos (pregunta, chat, recuerdos...) se abre cuando llega su pareja.
+  if (s.couple.status === "pending") {
+    if (!s.myRulesAcceptedAt) return "/vinculacion";
+    return s.pet ? "/inicio" : "/mascota";
+  }
   if (s.couple.status === "active") return s.pet ? "/inicio" : "/mascota";
   // Espacio cerrado: quien no cerró primero ve un aviso cuidadoso y luego entra a Modo yo.
   if (s.couple.status === "capsule") {

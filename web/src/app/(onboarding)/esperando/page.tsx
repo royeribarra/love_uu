@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { renewInviteAction } from "@/app/actions";
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { formatCode } from "@/lib/couple";
+import Link from "next/link";
+import { formatCode, nextPath } from "@/lib/couple";
 import { hoursUntil } from "@/lib/dates";
-import { requireStep } from "@/lib/session";
+import { requireWaiting } from "@/lib/session";
 import { appUrl } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Esperando a tu pareja · Love uu" };
@@ -35,8 +36,9 @@ function Step({ n, done, children }: { n: number; done: boolean; children: React
   );
 }
 
-export default async function Page() {
-  const state = await requireStep("/esperando");
+export default async function Page({ searchParams }: PageProps<"/esperando">) {
+  const state = await requireWaiting();
+  const { bloqueado } = await searchParams;
   const couple = state.couple!;
   const partner = state.partner;
   const partnerName = partner ? partner.name.split(" ")[0] : "tu pareja";
@@ -101,6 +103,21 @@ export default async function Page() {
             Esta pantalla se actualiza sola cuando acepte.
           </p>
         </div>
+        {bloqueado && (
+          <div
+            role="status"
+            style={{
+              background: "#F7D5DC",
+              borderRadius: "18px",
+              padding: "12px 14px",
+              fontSize: "14px",
+              lineHeight: "1.45",
+            }}
+          >
+            Esa parte es de a dos: se abre cuando {partnerName} se una. Mientras tanto puedes
+            explorar el inicio, tu ánimo, la tienda y los ajustes.
+          </div>
+        )}
         <div
           style={{
             background: "#FFFFFF",
@@ -155,44 +172,59 @@ export default async function Page() {
             </div>
           </div>
         )}
-        {isCreator && !partner && (
-          <div
-            style={{
-              marginTop: "auto",
-              display: "flex",
-              flexDirection: "column",
-              gap: "10px",
-            }}
+        <div
+          style={{
+            marginTop: "auto",
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+          }}
+        >
+          {isCreator && !partner && (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+              }}
+            >
+              {hoursLeft > 0 && (
+                <a
+                  className="btn"
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ background: "#A03A69", color: "#FFFFFF" }}
+                >
+                  Enviar de nuevo por WhatsApp
+                </a>
+              )}
+              <form action={renewInviteAction} style={{ display: "flex" }}>
+                <button
+                  type="submit"
+                  className="btn"
+                  style={{
+                    flex: 1,
+                    background: "#FFFFFF",
+                    color: "#3B2220",
+                    border: "1px solid #E3D3CC",
+                    fontFamily: "inherit",
+                    cursor: "pointer",
+                  }}
+                >
+                  Renovar invitación por 24 horas
+                </button>
+              </form>
+            </div>
+          )}
+          <Link
+            className="btn"
+            href={nextPath(state)}
+            style={{ background: "transparent", color: "#A03A69", textDecoration: "underline" }}
           >
-            {hoursLeft > 0 && (
-              <a
-                className="btn"
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ background: "#A03A69", color: "#FFFFFF" }}
-              >
-                Enviar de nuevo por WhatsApp
-              </a>
-            )}
-            <form action={renewInviteAction} style={{ display: "flex" }}>
-              <button
-                type="submit"
-                className="btn"
-                style={{
-                  flex: 1,
-                  background: "#FFFFFF",
-                  color: "#3B2220",
-                  border: "1px solid #E3D3CC",
-                  fontFamily: "inherit",
-                  cursor: "pointer",
-                }}
-              >
-                Renovar invitación por 24 horas
-              </button>
-            </form>
-          </div>
-        )}
+            {state.pet ? "Seguir explorando Love uu" : "Explorar Love uu mientras tanto"}
+          </Link>
+        </div>
       </div>
     </>
   );

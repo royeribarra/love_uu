@@ -2,6 +2,9 @@ import { BuzzListener } from "@/components/BuzzListener";
 import { PwaRegister } from "@/components/PwaRegister";
 import { requireAccount } from "@/lib/session";
 
+/** Todo lo de la app depende de la sesión y de la base: nunca se genera al compilar. */
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const state = await requireAccount();
   return (

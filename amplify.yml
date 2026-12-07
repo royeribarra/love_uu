@@ -1,0 +1,31 @@
+version: 1
+applications:
+  - appRoot: web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 22 || true
+            - npm ci
+        build:
+          commands:
+            # Amplify no pasa las variables de la consola al servidor por sí solo: se escriben
+            # en .env.production durante el build y Next las lee en tiempo de ejecución.
+            - |
+              for v in AUTH_SECRET AUTH_URL AUTH_TRUST_HOST AUTH_GOOGLE_ID AUTH_GOOGLE_SECRET \
+                DATABASE_URL CRON_SECRET NEXT_PUBLIC_VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_CONTACT \
+                APP_URL S3_BUCKET S3_REGION OPENAI_API_KEY MODERATION_API_URL COACH_MODEL COACH_API_URL \
+                YAPE_NUMBER YAPE_HOLDER ADMIN_EMAILS CYCLE_ENCRYPTION_KEY \
+                LEGAL_NAME LEGAL_RUC LEGAL_ADDRESS SUPPORT_EMAIL LIBRO_RECLAMACIONES_URL; do
+                eval "val=\${$v:-}"
+                [ -n "$val" ] && printf '%s=%s\n' "$v" "$val" >> .env.production
+              done
+            - npm run build
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
+          - .next/cache/**/*

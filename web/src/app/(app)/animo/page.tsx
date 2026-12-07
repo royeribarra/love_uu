@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getDb } from "@/db";
 import { todayLima } from "@/lib/dates";
 import { getMyMood, type Mood } from "@/lib/mood";
-import { requireReady } from "@/lib/session";
+import { requireSpace } from "@/lib/session";
 import { cryptoEnabled } from "@/lib/crypto";
 import { getConsent, shouldSuggestCare } from "@/lib/cycle";
 import { getSettings } from "@/lib/settings";
@@ -12,7 +12,7 @@ import AnimoClient from "./AnimoClient";
 export const metadata: Metadata = { title: "Yo · Love uu" };
 
 export default async function Page() {
-  const state = await requireReady();
+  const state = await requireSpace();
   const db = await getDb();
   const today = todayLima();
   const cycleAvailable = cryptoEnabled();

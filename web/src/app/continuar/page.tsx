@@ -4,3 +4,5 @@ import { redirectToNextStep } from "@/lib/session";
 export default async function Continuar() {
   return redirectToNextStep();
 }
+
+export const dynamic = "force-dynamic"; // depende de la sesión: no se genera al compilar

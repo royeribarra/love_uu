@@ -38,7 +38,14 @@ function useVals() {
   };
 }
 
-export default function PetPicker({ error, partner }: { error?: boolean; partner: string }) {
+export default function PetPicker({
+  error,
+  partner,
+}: {
+  error?: boolean;
+  /** null: aún no se une, la elige quien creó el espacio. */
+  partner: string | null;
+}) {
   const v = useVals();
   return (
     <>
@@ -88,7 +95,10 @@ export default function PetPicker({ error, partner }: { error?: boolean; partner
               color: "#7A5A55",
             }}
           >
-            Crece con su racha y su pose les cuenta cómo va el día. {partner} y tú eligen juntos.
+            Crece con su racha y su pose les cuenta cómo va el día.{" "}
+            {partner
+              ? `${partner} y tú eligen juntos.`
+              : "La eliges tú; tu pareja la verá cuando se una."}
           </p>
         </div>
         <div style={{ display: "flex", gap: "12px" }} role="group" aria-label="Elige perro o gato">
