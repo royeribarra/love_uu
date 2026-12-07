@@ -22,7 +22,15 @@ function key(): Buffer | null {
 }
 
 /** Sin clave configurada, el registro de ciclo se apaga: nunca se guarda nada sin cifrar. */
-export const cryptoEnabled = () => key() !== null;
+export const cryptoEnabled = () => {
+  try {
+    return key() !== null;
+  } catch (e) {
+    // Una clave mal copiada no debe tumbar Yo ni Ajustes: se apaga el ciclo y queda en el log.
+    console.error("[ciclo] registro apagado:", (e as Error).message);
+    return false;
+  }
+};
 
 const b64 = (b: Buffer) => b.toString("base64url");
 
