@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useStored } from "@/lib/useStored";
+import { lenguajeKey } from "../lenguaje-amor/LenguajeClient";
 
 /**
  * "Conóceme": preguntas para conocerse mejor. VISTA PREVIA: las respuestas se guardan
- * solo en este navegador (localStorage). Pendiente para Royer: guardarlas en la cuenta,
+ * solo en este navegador (localStorage), por persona; «Conoce a…» (/pareja) las lee con el id de la pareja. Pendiente para Royer: guardarlas en la cuenta,
  * mostrarlas a la pareja y, con permiso, dárselas al coach con IA.
  */
-const KEY = "loveuu:conoceme";
+export const conocemeKey = (userId: string) => `loveuu:conoceme:${userId}`;
 
 export const PREGUNTAS = [
   { id: "comida", q: "¿Qué te gusta comer?", ph: "Tu comida favorita" },
@@ -20,10 +21,10 @@ export const PREGUNTAS = [
   { id: "domingo", q: "¿Cómo te gusta pasar un domingo?", ph: "Tu plan ideal" },
 ] as const;
 
-export function Conoceme({ partner }: { partner: string }) {
+export function Conoceme({ partner, userId }: { partner: string; userId: string }) {
   const [open, setOpen] = useState(false);
-  const [answers, setAnswers] = useStored<Record<string, string>>(KEY, {});
-  const [saved] = useStored<{ top?: string } | null>("loveuu:lenguaje-amor", null);
+  const [answers, setAnswers] = useStored<Record<string, string>>(conocemeKey(userId), {});
+  const [saved] = useStored<{ top?: string } | null>(lenguajeKey(userId), null);
   const test = saved?.top ?? null;
 
   function set(id: string, v: string) {
@@ -79,7 +80,12 @@ export function Conoceme({ partner }: { partner: string }) {
         {open && (
           <div
             id="conoceme"
-            style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "0 16px 16px" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+              padding: "0 16px 16px",
+            }}
           >
             {PREGUNTAS.map((p) => (
               <div key={p.id} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>

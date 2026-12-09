@@ -48,74 +48,21 @@ export default async function Page({ searchParams }: PageProps<"/perfil">) {
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span />
-          <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55" }}>
-            Paso 2 de 7
-          </div>
+          <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55" }}>Paso 2 de 4</div>
         </div>
         <div style={{ display: "flex", gap: "6px" }} aria-hidden="true">
-          <i
-            style={{
-              display: "block",
-              flex: "1 1 0",
-              height: "6px",
-              borderRadius: "3px",
-              background: "#A03A69",
-            }}
-          ></i>
-          <i
-            style={{
-              display: "block",
-              flex: "1 1 0",
-              height: "6px",
-              borderRadius: "3px",
-              background: "#A03A69",
-            }}
-          ></i>
-          <i
-            style={{
-              display: "block",
-              flex: "1 1 0",
-              height: "6px",
-              borderRadius: "3px",
-              background: "#A03A69",
-            }}
-          ></i>
-          <i
-            style={{
-              display: "block",
-              flex: "1 1 0",
-              height: "6px",
-              borderRadius: "3px",
-              background: "#A03A69",
-            }}
-          ></i>
-          <i
-            style={{
-              display: "block",
-              flex: "1 1 0",
-              height: "6px",
-              borderRadius: "3px",
-              background: "#E3D3CC",
-            }}
-          ></i>
-          <i
-            style={{
-              display: "block",
-              flex: "1 1 0",
-              height: "6px",
-              borderRadius: "3px",
-              background: "#E3D3CC",
-            }}
-          ></i>
-          <i
-            style={{
-              display: "block",
-              flex: "1 1 0",
-              height: "6px",
-              borderRadius: "3px",
-              background: "#E3D3CC",
-            }}
-          ></i>
+          {[0, 1, 2, 3].map((i) => (
+            <i
+              key={i}
+              style={{
+                display: "block",
+                flex: "1 1 0",
+                height: "6px",
+                borderRadius: "3px",
+                background: i < 2 ? "#A03A69" : "#E3D3CC",
+              }}
+            ></i>
+          ))}
         </div>
         <div>
           <h1

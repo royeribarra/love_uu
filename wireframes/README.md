@@ -1,6 +1,6 @@
 # Wireframes del MVP · versión 2
 
-44 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
+49 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
 
 https://claude.ai/artifact/FRfMqt5BXoubEeTzs85gzz
 
@@ -54,6 +54,11 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 42 | `UnirseEnCapsula.dc.html` | Invitación nueva estando en la cápsula |
 | 43 | `AjustesModoYo.dc.html` | Ajustes en Modo yo |
 | 44 | `MensajeDespedida.dc.html` | Leer el mensaje de despedida (Modo yo) |
+| 45 | `InicioSinPareja.dc.html` | Inicio sin pareja: lo de a dos con candado |
+| 46 | `AdminUsuarios.dc.html` | Admin: ver, buscar y borrar cuentas |
+| 47 | `InicioFecha.dc.html` | Inicio: al tocar «247 días», ver o proponer la fecha de inicio |
+| 48 | `InicioNombre.dc.html` | Inicio: al tocar ✏️, sugerir otro nombre para la mascota |
+| 49 | `PerfilPareja.dc.html` | Conoce a tu pareja: su lenguaje del amor y Conóceme |
 
 ## Verlas como app
 

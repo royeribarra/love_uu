@@ -95,6 +95,8 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
     storageUsage(db, state.couple!.id),
   ]);
   const almostFull = usage.percent >= 80;
+  // La historia arranca el día que empezaron (si lo pusieron).
+  const startedOn = state.couple!.startedOn;
 
   // Banco de fotos: todas las fotos de los recuerdos, de la más nueva a la más vieja.
   const photos = items.flatMap((it) =>
@@ -247,7 +249,7 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
           </Link>
           {items.map((it, i) => {
             const when = it.day === today ? "Hoy" : dateEs(it.day, today);
-            const cls = `ev${it.type === "milestone" ? " hito" : ""}${i === items.length - 1 ? " first" : ""}`;
+            const cls = `ev${it.type === "milestone" ? " hito" : ""}${i === items.length - 1 && !startedOn ? " first" : ""}`;
             if (it.type === "milestone") {
               return (
                 <div key={it.id} className={cls} role="listitem" title={it.title}>
@@ -293,6 +295,19 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
               </Link>
             );
           })}
+          {startedOn && (
+            <div className="ev hito first" role="listitem" title="El día que empezaron">
+              <span className="dot" />
+              <span className="when">{dateEs(startedOn, today)}</span>
+              <span className="blk">
+                <span className="em" aria-hidden="true">
+                  💞
+                </span>
+                <b>Empezaron</b>
+                Aquí comenzó todo
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="tabs" role="navigation" aria-label="Qué mostrar">

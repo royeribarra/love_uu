@@ -37,6 +37,12 @@ a {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid #e3d3cc;
   padding-top: 8px;
+  /* Siempre visible abajo, aunque la pantalla sea larga. */
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: #f5eeea;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .nav a {
   display: flex;

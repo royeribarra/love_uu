@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveMoodAction } from "@/app/(app)/acciones";
 import { BottomNav } from "@/components/BottomNav";
-import { MAX_NOTE, MOODS, MOOD_IDS, type Mood } from "@/lib/mood";
+import { MOODS, MOOD_IDS, type Mood } from "@/lib/mood";
 import { PET_CSS, petClass } from "@/lib/ui";
 import { SoloSiCiclo } from "@/components/Sexo";
 import { Conoceme } from "./Conoceme";
@@ -18,16 +18,18 @@ const styles = `${PET_CSS}
 
 type Props = {
   me: string;
+  userId: string;
   partner: string;
   species: "dog" | "cat";
   petName: string;
-  initial: { mood: Mood | null; note: string; needsCare: boolean };
+  initial: { mood: Mood | null; needsCare: boolean };
   shares: { mood: boolean; care: boolean };
   cycle: { available: boolean; on: boolean; suggest: boolean };
 };
 
 export default function AnimoClient({
   me,
+  userId,
   partner,
   species,
   petName,
@@ -37,8 +39,6 @@ export default function AnimoClient({
 }: Props) {
   const [mood, setMood] = useState(initial.mood);
   const [care, setCare] = useState(initial.needsCare);
-  const [note, setNote] = useState(initial.note);
-  const [savedNote, setSavedNote] = useState(initial.note);
   const [status, setStatus] = useState<string | null>(null);
   const [, start] = useTransition();
 
@@ -65,13 +65,6 @@ export default function AnimoClient({
     save({ needsCare: !prev }, () => setCare(prev));
   }
 
-  function saveNote() {
-    if (note === savedNote) return;
-    const prev = savedNote;
-    setSavedNote(note);
-    save({ note }, () => setSavedNote(prev));
-  }
-
   return (
     <>
       <style>{styles}</style>
@@ -90,7 +83,7 @@ export default function AnimoClient({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <PerfilFoto name={me} />
+          <PerfilFoto name={me} userId={userId} />
           <div style={{ minWidth: 0 }}>
             <h1
               style={{
@@ -135,33 +128,6 @@ export default function AnimoClient({
               </button>
             );
           })}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          <label htmlFor="nota" style={{ fontSize: "13px", fontWeight: 700 }}>
-            Nota para mí (privada)
-          </label>
-          <input
-            id="nota"
-            type="text"
-            placeholder="Hoy me siento…"
-            maxLength={MAX_NOTE}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            onBlur={saveNote}
-            onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
-            style={{
-              height: "48px",
-              borderRadius: "14px",
-              border: "1px solid #E3D3CC",
-              background: "#FFFFFF",
-              padding: "0 14px",
-              fontFamily: "var(--font-nunito), sans-serif",
-              fontSize: "15px",
-              color: "#3B2220",
-              boxSizing: "border-box",
-            }}
-          />
-          <div className="tiny">Nadie más la ve, tampoco {partner}.</div>
         </div>
         <div
           className="card"
@@ -215,7 +181,7 @@ export default function AnimoClient({
         <div role="status" className="tiny" style={{ minHeight: "16px", textAlign: "center" }}>
           {status}
         </div>
-        <Conoceme partner={partner} />
+        <Conoceme partner={partner} userId={userId} />
         {cycle.suggest && !care && (
           <div
             role="status"
@@ -251,26 +217,26 @@ export default function AnimoClient({
           </div>
         )}
         <SoloSiCiclo>
-        <Link
-          href="/ciclo"
-          className="card"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "4px",
-            textDecoration: "none",
-            color: "#3B2220",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
-            <span>Registro de ciclo · {cycle.on ? "activado" : "desactivado"}</span>
-            <span style={{ color: "#A03A69" }}>{cycle.on ? "Ver ›" : "Activar ›"}</span>
-          </div>
-          <div className="tiny">
-            Opcional. Requiere tu consentimiento. Nunca se comparte el detalle, solo el modo
-            cuidados si tú lo activas.
-          </div>
-        </Link>
+          <Link
+            href="/ciclo"
+            className="card"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+              textDecoration: "none",
+              color: "#3B2220",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
+              <span>Registro de ciclo · {cycle.on ? "activado" : "desactivado"}</span>
+              <span style={{ color: "#A03A69" }}>{cycle.on ? "Ver ›" : "Activar ›"}</span>
+            </div>
+            <div className="tiny">
+              Opcional. Requiere tu consentimiento. Nunca se comparte el detalle, solo el modo
+              cuidados si tú lo activas.
+            </div>
+          </Link>
         </SoloSiCiclo>
         <Link
           href="/ajustes"

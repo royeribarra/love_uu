@@ -25,12 +25,12 @@ export default async function Page() {
   return (
     <AnimoClient
       me={firstName(state.user.name, "Tú")}
+      userId={state.user.id}
       partner={firstName(state.partner?.name)}
       species={state.pet?.species ?? "dog"}
       petName={state.pet?.name ?? "Tu mascota"}
       initial={{
         mood: (mood?.mood ?? null) as Mood | null,
-        note: mood?.privateNote ?? "",
         needsCare: mood?.needsCare ?? false,
       }}
       shares={{ mood: settings.shareMood, care: settings.shareCareMode }}

@@ -5,12 +5,13 @@ import { useStored } from "@/lib/useStored";
 
 /**
  * Foto de perfil. VISTA PREVIA: por ahora se guarda solo en este navegador (localStorage).
+ * Se guarda por persona para poder probar «Conoce a…» entrando con los dos perfiles.
  * Pendiente para Royer: subirla al servidor y mostrarla también a la pareja.
  */
-const KEY = "loveuu:perfil-foto";
+export const perfilFotoKey = (userId: string) => `loveuu:perfil-foto:${userId}`;
 
-export function PerfilFoto({ name }: { name: string }) {
-  const [src, setSrc] = useStored<string | null>(KEY, null);
+export function PerfilFoto({ name, userId }: { name: string; userId: string }) {
+  const [src, setSrc] = useStored<string | null>(perfilFotoKey(userId), null);
   const input = useRef<HTMLInputElement>(null);
 
   function pick(file: File | undefined) {
@@ -61,7 +62,13 @@ export function PerfilFoto({ name }: { name: string }) {
           <img
             src={src}
             alt=""
-            style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover", display: "block" }}
+            style={{
+              width: "100%",
+              height: "100%",
+              borderRadius: "50%",
+              objectFit: "cover",
+              display: "block",
+            }}
           />
         ) : (
           (name.trim()[0] ?? "Y").toUpperCase()
