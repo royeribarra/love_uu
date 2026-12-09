@@ -79,7 +79,7 @@ export default function CoincidenciasClient({ view, partner, species }: Props) {
         }}
       >
         <Link
-          href="/pregunta"
+          href="/planes"
           style={{
             alignSelf: "flex-start",
             minHeight: "44px",
@@ -89,7 +89,7 @@ export default function CoincidenciasClient({ view, partner, species }: Props) {
             textDecoration: "none",
           }}
         >
-          ‹ Pregunta
+          ‹ Nuestros planes
         </Link>
         <div>
           <h1
@@ -101,7 +101,7 @@ export default function CoincidenciasClient({ view, partner, species }: Props) {
               lineHeight: 1.05,
             }}
           >
-            Coincidencias de la semana
+            Planes de esta semana
           </h1>
           <p style={{ margin: "6px 0 0", fontSize: "14px", lineHeight: 1.45, color: "#7A5A55" }}>
             Responde en privado. {partner} solo verá los planes en los que los dos dijeron sí.
@@ -248,7 +248,7 @@ export default function CoincidenciasClient({ view, partner, species }: Props) {
               Responder de nuevo
             </button>
             <Link
-              href="/inicio"
+              href="/planes"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -262,7 +262,7 @@ export default function CoincidenciasClient({ view, partner, species }: Props) {
                 textDecoration: "none",
               }}
             >
-              Volver al inicio
+              Ver Nuestros planes
             </Link>
           </>
         )}

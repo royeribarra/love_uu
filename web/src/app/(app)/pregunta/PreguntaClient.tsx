@@ -320,7 +320,7 @@ export default function PreguntaClient({ view, dateLabel, partner, pet, streak, 
                 fontSize: "17px",
               }}
             >
-              Coincidencias de la semana
+              Planes de esta semana
             </span>
             <span style={{ fontSize: "13px", fontWeight: 800, color: "#A03A69" }}>
               {plans.answered < plans.total ? "Responder ›" : "Ver ›"}

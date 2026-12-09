@@ -12,7 +12,8 @@ import { Sheet, sheetCard, sheetInput, sheetPrimary, sheetSecondary, sheetTitle 
  * entrando con los dos perfiles). Pendiente para Royer: guardar la propuesta en la base,
  * avisarle a la pareja y, si la acepta, cambiar couples.started_on.
  */
-const key = (userId: string) => `loveuu:fecha-propuesta:${userId}`;
+export const fechaKey = (userId: string) => `loveuu:fecha-propuesta:${userId}`;
+const key = fechaKey;
 
 export function FechaInicio({
   label,

@@ -1,6 +1,6 @@
 # Wireframes del MVP · versión 2
 
-49 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
+51 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
 
 https://claude.ai/artifact/FRfMqt5BXoubEeTzs85gzz
 
@@ -32,7 +32,7 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 20 | `FotoRechazada.dc.html` | Foto no permitida por la revisión |
 | 21 | `AvisoCierre.dc.html` | Aviso de cierre (vista de quien no cerró) |
 | 22 | `Capsula.dc.html` | Cápsula de recuerdos, propuesta de volver y "Cerrar esta etapa" |
-| 23 | `Coincidencias.dc.html` | Tarjetas de planes para responder sí o no |
+| 23 | `Coincidencias.dc.html` | Planes de esta semana: tarjetas para responder sí o no |
 | 24 | `Fases.dc.html` | Modo yo: las cuatro fases de 30 días |
 | 25 | `Coach.dc.html` | Modo yo: ejercicios guiados y coach con IA (Plus) |
 | 26 | `Diario.dc.html` | Modo yo: diario privado |
@@ -59,6 +59,8 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 47 | `InicioFecha.dc.html` | Inicio: al tocar «247 días», ver o proponer la fecha de inicio |
 | 48 | `InicioNombre.dc.html` | Inicio: al tocar ✏️, sugerir otro nombre para la mascota |
 | 49 | `PerfilPareja.dc.html` | Conoce a tu pareja: su lenguaje del amor y Conóceme |
+| 50 | `Notificaciones.dc.html` | Bandeja de notificaciones: se abre tocando el logo de Inicio, que muestra cuántas hay sin leer |
+| 51 | `Planes.dc.html` | Nuestros planes 💞: planes en común para agendar, álbum y ruleta (3 intentos al día) |
 
 ## Verlas como app
 
