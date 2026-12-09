@@ -1,0 +1,29 @@
+# Lo que todavía no se guarda en la cuenta
+
+Estas funciones ya se ven y se pueden usar en la app, pero lo que la persona elige o escribe **se guarda solo en el navegador** (localStorage). Por eso:
+
+- Si la persona cambia de celular, borra los datos del navegador o entra desde otro lugar, lo pierde.
+- La pareja **no lo ve** en su propio celular. Solo se puede probar entrando con los dos perfiles en el mismo navegador.
+
+Todas usan el mismo hook, `web/src/lib/useStored.ts`. Para conectarlas, hay que reemplazar ese hook por datos de la base en cada archivo de la tabla.
+
+| # | Función | Qué se guarda en el navegador | Archivo | Lo que falta (Royer) |
+|---|---|---|---|---|
+| 1 | **Fecha de inicio** (tocar «247 días») | La fecha que propone cada uno | `web/src/components/FechaInicio.tsx` | Guardar la propuesta, avisarle a la pareja y, si la acepta, cambiar `couples.started_on` |
+| 2 | **Nombre de la mascota** (lápiz ✏️) | El nombre que sugiere cada uno | `web/src/components/NombreMascota.tsx` | Guardar la sugerencia, avisarle a la pareja y, si la acepta, cambiar `pets.name` |
+| 3 | **Conóceme** (Yo) | Las 6 respuestas | `web/src/app/(app)/animo/Conoceme.tsx` | Guardarlas en la cuenta y mostrarlas en `/pareja` |
+| 4 | **Test del lenguaje del amor** | El resultado y si se comparte con la pareja | `web/src/app/(app)/lenguaje-amor/LenguajeClient.tsx` | Guardarlo; mostrarlo en `/pareja` solo si la persona activó «Mostrarle mi resultado» |
+| 5 | **Foto de perfil** (Yo) | La foto, reducida a 256 px | `web/src/app/(app)/animo/PerfilFoto.tsx` | Subirla (con las fotos privadas) y mostrarla a la pareja |
+| 6 | **Conoce a tu pareja** (`/pareja`) | Nada propio: lee lo de 3, 4 y 5 de la pareja | `web/src/app/(app)/pareja/ParejaClient.tsx` | Leer esos datos de la base |
+| 7 | **Cuidados de la mascota** (comida, jugar, baño) | Lo que se hizo hoy y el último baño | `web/src/components/PetRoom.tsx` | Guardarlos por pareja, para que «Ana ya le dio de comer» se vea en los dos celulares y, si quieren, sume a la racha o al nivel |
+| 8 | **Sexo** (Cuéntanos de ti, en el registro) | Mujer, hombre o prefiero no decirlo | `web/src/components/Sexo.tsx` | Guardarlo en `users`: decide si se muestra el ciclo |
+| 9 | **Recordatorios de fechas** (Nuestras fechas) | Avisar 5 días antes y 1 día antes (sí o no) | `web/src/app/(app)/fechas/Recordatorios.tsx` | Guardarlos por pareja y enviar el aviso push en esas fechas |
+| 10 | **«Avísame cuando salga»** (Muy pronto) | Qué funciones pidió cada persona | `web/src/components/Avisame.tsx` | Guardar quién pidió qué, avisarle cuando salga y contar los pedidos |
+
+## Avisos que todavía no existen
+
+- **«Necesita cuidados» fuera de la app:** cuando alguien lo activa, enviarle a la pareja una notificación al celular, como ya se hace con los zumbidos. En iPhone solo llega si la app está agregada a la pantalla de inicio.
+
+## Limpieza
+
+- **Nota privada:** ya no se muestra en Yo. La columna `moods.private_note` sigue en la base y la exportación de datos todavía la incluye. Se puede quitar cuando convenga.

@@ -79,19 +79,6 @@ export function FechaInicio({
         }}
       >
         {label}
-        {incoming && (
-          <span
-            aria-hidden="true"
-            style={{
-              width: "10px",
-              height: "10px",
-              borderRadius: "50%",
-              background: "#E8697D",
-              marginTop: "6px",
-              flexShrink: 0,
-            }}
-          />
-        )}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} label="Fecha de inicio">
         <h2 style={sheetTitle}>Empezaron el {fullDateEs(startedOn)}</h2>
