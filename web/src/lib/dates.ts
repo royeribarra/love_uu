@@ -27,7 +27,7 @@ export function addMonths(date: string, months: number): string {
   return out.toISOString().slice(0, 10);
 }
 
-/** Contador de pareja y próximo mesiversario. */
+/** Contador de pareja y próximo mesario. */
 export function coupleCounter(startedOn: string, today: string) {
   const days = Math.max(0, daysBetween(startedOn, today));
   let months = 0;
@@ -151,7 +151,7 @@ export function shortDateEs(date: string): string {
   return `${d} ${MONTHS_SHORT[m - 1]}`;
 }
 
-/** Mesiversarios ya cumplidos: todos los aniversarios y los 3 últimos meses. */
+/** Mesarios y aniversarios ya cumplidos: todos los aniversarios y, el primer año, los 3 últimos mesarios. */
 export function anniversaries(startedOn: string, today: string) {
   const out: { date: string; months: number }[] = [];
   for (let n = 1; ; n++) {
@@ -160,7 +160,7 @@ export function anniversaries(startedOn: string, today: string) {
     out.push({ date, months: n });
   }
   const recent = new Set(out.slice(-3).map((a) => a.months));
-  return out.filter((a) => a.months % 12 === 0 || recent.has(a.months));
+  return out.filter((a) => a.months % 12 === 0 || (a.months < 12 && recent.has(a.months)));
 }
 
 /** "8 meses", "1 año", "1 año y 3 meses" */
@@ -171,6 +171,45 @@ export function monthsLabel(months: number): string {
   const mons = m ? `${m} ${m === 1 ? "mes" : "meses"}` : "";
   return [years, mons].filter(Boolean).join(" y ");
 }
+
+const ORDINALES = [
+  "Primer",
+  "Segundo",
+  "Tercer",
+  "Cuarto",
+  "Quinto",
+  "Sexto",
+  "Séptimo",
+  "Octavo",
+  "Noveno",
+  "Décimo",
+  "Undécimo",
+];
+
+/**
+ * Cómo se dice en Perú: el primer año se celebra cada mes ("Quinto mesario") y después solo
+ * cada año ("Primer aniversario", "Segundo aniversario"…).
+ */
+export function mesarioEs(months: number): string {
+  if (months % 12 === 0) {
+    const years = months / 12;
+    return years <= ORDINALES.length
+      ? `${ORDINALES[years - 1]} aniversario`
+      : `Aniversario de ${years} años`;
+  }
+  if (months < 12) return `${ORDINALES[months - 1]} mesario`;
+  return `Aniversario de ${monthsLabel(months)}`; // no se celebra: solo por si acaso
+}
+
+/** Próxima fecha que se celebra: el siguiente mesario el primer año y luego el aniversario. */
+export function nextCelebration(startedOn: string, today: string) {
+  const { nextMonthIndex } = coupleCounter(startedOn, today);
+  const months = nextMonthIndex <= 12 ? nextMonthIndex : Math.ceil(nextMonthIndex / 12) * 12;
+  return { months, days: daysBetween(today, addMonths(startedOn, months)) };
+}
+
+/** "Quinto mesario" -> "quinto mesario", para usarlo dentro de una frase. */
+export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** "28 de noviembre de 2027" a partir de "YYYY-MM-DD". */
 export function fullDateEs(date: string): string {

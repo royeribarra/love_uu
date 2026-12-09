@@ -3,7 +3,7 @@ import type { Route } from "next";
 import type { Db } from "@/db/types";
 import { memories } from "@/db/schema";
 import { BUZZ_PATTERNS, buzzesSince } from "@/lib/buzz";
-import { coupleCounter, weekStart } from "@/lib/dates";
+import { lowerFirst, mesarioEs, nextCelebration, weekStart } from "@/lib/dates";
 import { getPartnerMood } from "@/lib/mood";
 import { getPlansView } from "@/lib/plans";
 import { getQuestionView } from "@/lib/question";
@@ -113,15 +113,15 @@ export async function getAvisos(
     });
   }
   if (input.startedOn) {
-    const c = coupleCounter(input.startedOn, today);
-    if (c.daysToNext <= 3) {
+    const c = nextCelebration(input.startedOn, today);
+    if (c.days <= 3) {
       out.push({
-        id: `mes-${c.nextMonthIndex}`,
+        id: `mes-${c.months}`,
         emoji: "📅",
         text:
-          c.daysToNext === 0
-            ? "¡Hoy es su mesiversario!"
-            : `Su mesiversario es en ${c.daysToNext} ${c.daysToNext === 1 ? "día" : "días"}`,
+          c.days === 0
+            ? `¡Hoy es su ${lowerFirst(mesarioEs(c.months))}!`
+            : `Su ${lowerFirst(mesarioEs(c.months))} es en ${c.days} ${c.days === 1 ? "día" : "días"}`,
         at: today,
         href: "/fechas",
       });

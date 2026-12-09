@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useStored } from "@/lib/useStored";
 import { NombreMascota } from "./NombreMascota";
+import { RachaInfo, type RachaHoy } from "./RachaInfo";
 
 /**
  * La mascota en su casita, con sus 13 poses (public/mascotas/<perro|gato>/<pose>.webp) y cuidados diarios: comida (2 al día), jugar (1 al día) y baño
@@ -50,16 +51,17 @@ const hour = () =>
 export function PetRoom({
   species,
   name,
-  level,
   streak,
+  racha,
   today,
   hourNow,
   rename,
 }: {
   species: "dog" | "cat";
   name: string;
-  level: number;
   streak: number;
+  /** Cómo van hoy con la pregunta del día (para explicar la racha). */
+  racha?: RachaHoy;
   today: string;
   /** Hora de Lima (0 a 23), calculada en el servidor: de noche la mascota duerme. */
   hourNow: number;
@@ -149,8 +151,7 @@ export function PetRoom({
             {rename && <NombreMascota name={name} {...rename} />}
           </div>
           <div style={{ fontSize: "12px", color: "#7A5A55" }}>
-            Nivel {level} · <span style={{ color: "#E8697D" }}>♥</span> Racha de {streak}{" "}
-            {streak === 1 ? "día" : "días"}
+            <RachaInfo streak={streak} hoy={racha} />
           </div>
         </div>
         <div style={{ textAlign: "right", flexShrink: 0 }}>
