@@ -1,24 +1,24 @@
 # Funciones para el futuro · Love uu
 
-Ideas aprobadas por Ross para después del MVP. Todavía no tienen diseño ni fecha; el orden no es de prioridad. Cada una pasa primero por el lienzo de wireframes antes de construirse.
+🔜 **Ninguna de estas funciones está en la app todavía.** Son ideas aprobadas por Ross para después del MVP, sin diseño ni fecha; el orden no es de prioridad. Cada una pasa primero por el lienzo de wireframes antes de construirse.
 
 ## Nuevas funciones
 
-### 1. Finanzas en pareja 💸
+### 🔜 1. Finanzas en pareja 💸
 Llevar juntos el dinero que comparten, sin peleas.
 - Gastos compartidos: quién pagó qué y cuánto le debe uno al otro ("Ana te debe S/ 35").
 - Metas de ahorro en común, con barra de avance ("Viaje a Cusco: S/ 800 de S/ 2,000").
 - Presupuesto del mes por categoría (citas, comida, casa).
 - Cuidado: no conectar cuentas de banco. Los montos los escribe la pareja.
 
-### 2. Nuestras metas y proyectos 🎯
+### 🔜 2. Nuestras metas y proyectos 🎯
 Sueños y planes grandes que quieren cumplir juntos.
 - Metas con pasos: "Mudarnos juntos", "Adoptar un perrito", "Aprender a bailar salsa".
 - Cada paso tiene responsable y fecha, y se marca cuando se cumple.
 - Al cumplir una meta se guarda como hito en la línea del tiempo de Recuerdos.
 - Se puede conectar con Finanzas cuando la meta necesita ahorro.
 
-### 3. Racha perdida: el "castigo" 😈
+### 🔜 3. Racha perdida: el "castigo" 😈
 Si uno no responde la pregunta del día y la racha se rompe, quien la rompió recibe un castigo divertido, nunca humillante.
 - La mascota se pone triste y dice quién la dejó sin racha.
 - La pareja elige el castigo de una lista o escribe uno: "me invitas un helado", "me cantas una canción", "me das un masaje".
@@ -26,25 +26,25 @@ Si uno no responde la pregunta del día y la racha se rompe, quien la rompió re
 - **Salvavidas de racha:** recuperar la racha el mismo día, con créditos.
 - Cuidado: se puede apagar en Ajustes, y no aplica en los días con "necesito cuidados".
 
-### 4. Chat con audios, videos y stickers personalizados 🎙️
+### 🔜 4. Chat con audios, videos y stickers personalizados 🎙️
 - **Audios:** mantener presionado para grabar (máximo 1 minuto).
 - **Videos cortos:** hasta 30 segundos; ocupan espacio de sus recuerdos.
 - **Stickers personalizados:** crear stickers con sus fotos (recortar la cara o la mascota) y con frases propias.
 - Packs de stickers de la mascota (perro y gato) con sus 13 poses.
 
-### 5. Banco de ideas para la ruleta 💡
+### 🔜 5. Banco de ideas para la ruleta 💡
 Para que la ruleta no dependa solo de los planes de la semana.
 - Un catálogo de ideas por tema: en casa, citas baratas, aventura, comida, de temporada (Navidad, verano, San Valentín).
 - La pareja puede agregar sus propias ideas.
 - Antes de girar se elige de dónde salen los planes: "los que coincidimos" o "un tema del banco".
 
-### 6. Lista de regalos 🎁
+### 🔜 6. Lista de regalos 🎁
 Cada uno arma la lista de lo que le gustaría recibir, por ocasión: cumpleaños, aniversario, Navidad, San Valentín, Día de la Madre o del Padre.
 - Cada regalo puede llevar foto, enlace, precio aproximado y talla o color.
 - La pareja ve la lista y marca "este lo tengo cubierto" **sin que el otro se entere**, para que siga siendo sorpresa.
 - Recordatorio unos días antes de cada fecha: "Faltan 7 días para el cumpleaños de Ana. Mira su lista 🎁".
 
-### 7. Match de outfit 👕👗
+### 🔜 7. Match de outfit 👕👗
 Vestirse combinados para una salida.
 - Elegir la ocasión (cita, matrimonio, playa, fiesta) y el estilo; la app sugiere paletas de colores y combinaciones que van bien juntas.
 - Cada uno sube su foto del outfit y la app dice qué tan bien combinan, con consejos ("prueba un toque de rosa como Ana").
