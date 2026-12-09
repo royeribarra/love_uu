@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nuestros planes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.tiny{font-size:12px;color:#7A5A55}
+@keyframes spinA{from{transform:rotate(0)}to{transform:rotate(var(--end))}}
+@keyframes spinB{from{transform:rotate(0)}to{transform:rotate(var(--end))}}
+</style>
+</helmet>
+<div style="width: 390px; height: 1720px; box-sizing: border-box; padding: 28px 20px 24px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+  <a href="Inicio.dc.html" style="align-self: flex-start; min-height: 40px; display: flex; align-items: center; font-weight: 800; text-decoration: none">‹ Inicio</a>
+  <h1 style="margin: -4px 0 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1">Nuestros planes 💞</h1>
+  <a href="Coincidencias.dc.html" style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #3B2220"><span style="font-size: 22px">🃏</span><span style="flex: 1 1 auto"><b style="display: block; font-size: 14px">Planes de esta semana</b><span class="tiny">Te faltan 3 de 5 · Ana ya respondió</span></span><span style="font-weight: 800; color: #A03A69">›</span></a>
+  <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; margin: 10px 0 -2px">Coincidieron en 3 planes 🎉</div>
+  <div class="tiny" style="margin-top: -6px">Los dos dijeron sí. Agéndenlos y aparecen en Nuestras fechas, con recordatorio.</div>
+  <div style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 26px">🎲</span><b style="flex: 1 1 auto; font-size: 15px">Noche de juegos de mesa</b>
+      <sc-if value="{{ p0.todo }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ p0.toggle }}" style="flex-shrink: 0; min-height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: #F7D5DC; color: #A03A69; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800; cursor: pointer">{{ p0.label }}</button></sc-if>
+      <sc-if value="{{ p0.done }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; font-size: 12px; font-weight: 800; color: #2E6B3A">📅 Sáb 13 dic</span></sc-if></div>
+      <sc-if value="{{ p0.open }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 8px"><input type="date" value="2026-12-13" aria-label="Fecha del plan" style="flex: 1 1 auto; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid #E3D3CC; background: #F5EEEA; padding: 0 10px; font-family: 'Nunito', sans-serif; font-size: 14px; color: #3B2220"><input type="time" value="19:00" aria-label="Hora" style="width: 96px; height: 42px; border-radius: 12px; border: 1px solid #E3D3CC; background: #F5EEEA; padding: 0 8px; font-family: 'Nunito', sans-serif; font-size: 14px; color: #3B2220"></div>
+        <div style="font-size: 12px; line-height: 1.4; color: #3B2220">🔔 Les recordamos a los dos <b>1 día antes</b> y <b>2 horas antes</b>.</div>
+        <button type="button" onClick="{{ p0.save }}" data-toast="Agendado: aparece en Nuestras fechas" style="min-height: 42px; border: none; border-radius: 999px; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">Agendar plan</button>
+      </sc-if>
+    </div>
+<div style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 26px">🍝</span><b style="flex: 1 1 auto; font-size: 15px">Cocinar algo nuevo juntos</b>
+      <sc-if value="{{ p1.todo }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ p1.toggle }}" style="flex-shrink: 0; min-height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: #F7D5DC; color: #A03A69; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800; cursor: pointer">{{ p1.label }}</button></sc-if>
+      <sc-if value="{{ p1.done }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; font-size: 12px; font-weight: 800; color: #2E6B3A">📅 Sáb 13 dic</span></sc-if></div>
+      <sc-if value="{{ p1.open }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 8px"><input type="date" value="2026-12-13" aria-label="Fecha del plan" style="flex: 1 1 auto; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid #E3D3CC; background: #F5EEEA; padding: 0 10px; font-family: 'Nunito', sans-serif; font-size: 14px; color: #3B2220"><input type="time" value="19:00" aria-label="Hora" style="width: 96px; height: 42px; border-radius: 12px; border: 1px solid #E3D3CC; background: #F5EEEA; padding: 0 8px; font-family: 'Nunito', sans-serif; font-size: 14px; color: #3B2220"></div>
+        <div style="font-size: 12px; line-height: 1.4; color: #3B2220">🔔 Les recordamos a los dos <b>1 día antes</b> y <b>2 horas antes</b>.</div>
+        <button type="button" onClick="{{ p1.save }}" data-toast="Agendado: aparece en Nuestras fechas" style="min-height: 42px; border: none; border-radius: 999px; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">Agendar plan</button>
+      </sc-if>
+    </div>
+<div style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 26px">🌅</span><b style="flex: 1 1 auto; font-size: 15px">Ver el atardecer en el malecón</b>
+      <sc-if value="{{ p2.todo }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ p2.toggle }}" style="flex-shrink: 0; min-height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: #F7D5DC; color: #A03A69; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800; cursor: pointer">{{ p2.label }}</button></sc-if>
+      <sc-if value="{{ p2.done }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; font-size: 12px; font-weight: 800; color: #2E6B3A">📅 Sáb 13 dic</span></sc-if></div>
+      <sc-if value="{{ p2.open }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 8px"><input type="date" value="2026-12-13" aria-label="Fecha del plan" style="flex: 1 1 auto; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid #E3D3CC; background: #F5EEEA; padding: 0 10px; font-family: 'Nunito', sans-serif; font-size: 14px; color: #3B2220"><input type="time" value="19:00" aria-label="Hora" style="width: 96px; height: 42px; border-radius: 12px; border: 1px solid #E3D3CC; background: #F5EEEA; padding: 0 8px; font-family: 'Nunito', sans-serif; font-size: 14px; color: #3B2220"></div>
+        <div style="font-size: 12px; line-height: 1.4; color: #3B2220">🔔 Les recordamos a los dos <b>1 día antes</b> y <b>2 horas antes</b>.</div>
+        <button type="button" onClick="{{ p2.save }}" data-toast="Agendado: aparece en Nuestras fechas" style="min-height: 42px; border: none; border-radius: 999px; background: #A03A69; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">Agendar plan</button>
+      </sc-if>
+    </div>
+
+  <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; margin: 10px 0 -2px">Su álbum de planes</div>
+  <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px"><b>2 de 6</b> planes cumplidos</span><span class="tiny">Este mes</span></div>
+  <div style="height: 10px; border-radius: 5px; background: #E3D3CC; overflow: hidden"><div style="width: 33%; height: 100%; background: #A03A69"></div></div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><div style="aspect-ratio: 1/1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; box-sizing: border-box; background: #FFFFFF; box-shadow: 0 4px 10px rgba(59,34,32,.08)"><span style="font-size: 30px; ">🎲</span><b style="font-size: 12px">Juegos de mesa</b><span style="font-size: 10px; font-weight: 800; color: #2E6B3A">✓ Lo hicimos</span></div><div style="aspect-ratio: 1/1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; box-sizing: border-box; background: #FFFFFF; box-shadow: 0 4px 10px rgba(59,34,32,.08)"><span style="font-size: 30px; ">🍝</span><b style="font-size: 12px">Cocinar juntos</b><span style="font-size: 10px; font-weight: 800; color: #2E6B3A">✓ Lo hicimos</span></div><div style="aspect-ratio: 1/1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; box-sizing: border-box; border: 2px dashed #E3D3CC"><span style="font-size: 30px; filter: grayscale(1); opacity: .5">🌅</span><b style="font-size: 12px">Atardecer</b><span style="font-size: 10px; font-weight: 800; color: #7A5A55">Pendiente</span></div><div style="aspect-ratio: 1/1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; box-sizing: border-box; border: 2px dashed #E3D3CC"><span style="font-size: 30px; filter: grayscale(1); opacity: .5">🎬</span><b style="font-size: 12px">Maratón de pelis</b><span style="font-size: 10px; font-weight: 800; color: #7A5A55">Pendiente</span></div><div style="aspect-ratio: 1/1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; box-sizing: border-box; border: 2px dashed #E3D3CC"><span style="font-size: 30px; filter: grayscale(1); opacity: .5">🚲</span><b style="font-size: 12px">Paseo en bici</b><span style="font-size: 10px; font-weight: 800; color: #7A5A55">Pendiente</span></div><div style="aspect-ratio: 1/1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 6px; box-sizing: border-box; border: 2px dashed #E3D3CC"><span style="font-size: 30px; filter: grayscale(1); opacity: .5">📸</span><b style="font-size: 12px">Sesión de fotos</b><span style="font-size: 10px; font-weight: 800; color: #7A5A55">Pendiente</span></div></div>
+  <a href="NuevoRecuerdo.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; text-decoration: none; cursor: pointer; background: #A03A69; color: #FFFFFF">📸 ¡Lo hicimos! Subir foto</a>
+  <div class="tiny" style="text-align: center; margin-top: -4px">La foto se guarda en sus recuerdos y el sello se pinta.</div>
+  <div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; margin: 10px 0 -2px">¿No saben qué plan? 🎯</div>
+  <div class="tiny" style="margin-top: -6px">Giren la ruleta: ¿qué hacemos este finde? Solo entran planes en los que los dos dijeron sí.</div>
+  <div style="align-self: center; position: relative; width: 210px; height: 210px; margin-top: 6px">
+    <div style="{{ wheel }}"></div>
+    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px">🎯</div>
+    <div style="position: absolute; left: 50%; top: -6px; transform: translateX(-50%); width: 0; height: 0; border: 12px solid transparent; border-top: 18px solid #3B2220"></div>
+  </div>
+  <div class="tiny" style="text-align: center; font-weight: 800">{{ triesTxt }}</div>
+  <sc-if value="{{ notPicked }}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{ spin }}" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; text-decoration: none; cursor: pointer; border: none; background: #A03A69; color: #FFFFFF">Girar la ruleta</button>
+  </sc-if>
+  <sc-if value="{{ picked }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; border-radius: 18px; padding: 12px; text-align: center"><div class="tiny" style="font-weight: 800">Este finde toca</div><div style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 21px">{{ plan }}</div></div>
+    <div style="display: flex; gap: 8px">
+      <a href="Calendario.dc.html" data-toast="Agendado: aparece en Nuestras fechas, con recordatorio" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; text-decoration: none; cursor: pointer; flex: 1 1 0; background: #A03A69; color: #FFFFFF">📅 Agendar</a>
+      <button type="button" onClick="{{ spin }}" style="{{ againStyle }}">{{ againLabel }}</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const plans = ['🎲 Noche de juegos de mesa', '🍝 Cocinar algo nuevo', '🌅 Atardecer en el malecón'];
+const i = st.i === undefined ? -1 : st.i;
+const n = st.n || 0;
+const left = 3 - n;
+const open = st.open === undefined ? -1 : st.open;
+const done = st.done || {};
+const p = (k) => ({ open: open === k, done: !!done[k], todo: !done[k], label: open === k ? 'Cerrar' : '📅 Agendar',
+  toggle: () => this.setState({ open: open === k ? -1 : k }),
+  save: () => { const d = Object.assign({}, done); d[k] = true; this.setState({ open: -1, done: d }); } });
+return {
+  p0: p(0), p1: p(1), p2: p(2),
+  picked: i >= 0, notPicked: i < 0, plan: i >= 0 ? plans[i] : '',
+  noMore: left <= 0,
+  triesTxt: left <= 0 ? 'Ya usaron sus 3 intentos de hoy. Mañana pueden girar de nuevo 🌙' : (n === 0 ? 'Tienen 3 intentos al día' : (left === 1 ? 'Les queda 1 intento hoy' : 'Les quedan ' + left + ' intentos hoy')),
+  againLabel: left <= 0 ? 'Mañana de nuevo' : 'Intentar otra vez',
+  againStyle: 'display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; font-family: Nunito, sans-serif; font-weight: 800; font-size: 15px; text-decoration: none; cursor: pointer; flex: 1 1 0; border: 1px solid ' + (left <= 0 ? '#E3D3CC; background: #EDE6E2; color: #9A8A86; cursor: not-allowed' : '#A03A69; background: #FFFFFF; color: #A03A69'),
+  wheel: 'width: 210px; height: 210px; border-radius: 50%; border: 6px solid #FFFFFF; box-sizing: border-box; box-shadow: 0 8px 20px -8px rgba(59,34,32,.4); background: conic-gradient(#F7D5DC 0 120deg, #A03A69 120deg 240deg, #E8697D 240deg 360deg);' + (i < 0 ? '' : ' --end: ' + (1440 - 60 - 120 * i) + 'deg; transform: rotate(var(--end)); animation: ' + (n % 2 ? 'spinA' : 'spinB') + ' 1.8s cubic-bezier(.17,.67,.2,1);'),
+  spin: () => { if (left <= 0) return; let k = Math.floor(Math.random() * plans.length); if (k === i) k = (k + 1) % plans.length; this.setState({ i: k, n: n + 1 }); }
+};
+}
+}
+</script>
+</body>
+</html>

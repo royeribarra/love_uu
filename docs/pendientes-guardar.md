@@ -19,6 +19,8 @@ Todas usan el mismo hook, `web/src/lib/useStored.ts`. Para conectarlas, hay que 
 | 8 | **Sexo** (Cuéntanos de ti, en el registro) | Mujer, hombre o prefiero no decirlo | `web/src/components/Sexo.tsx` | Guardarlo en `users`: decide si se muestra el ciclo |
 | 9 | **Recordatorios de fechas** (Nuestras fechas) | Avisar 5 días antes y 1 día antes (sí o no) | `web/src/app/(app)/fechas/Recordatorios.tsx` | Guardarlos por pareja y enviar el aviso push en esas fechas |
 | 10 | **«Avísame cuando salga»** (Muy pronto) | Qué funciones pidió cada persona | `web/src/components/Avisame.tsx` | Guardar quién pidió qué, avisarle cuando salga y contar los pedidos |
+| 11 | **Nuestros planes 💞** (`/planes`) | Los planes agendados (fecha y hora), los planes cumplidos y los intentos de la ruleta del día | `web/src/app/(app)/planes/PlanesClient.tsx` | Guardarlos por pareja; mostrar lo agendado en Nuestras fechas; enviar los recordatorios a los dos (1 día antes y 2 horas antes); contar los 3 intentos por pareja y por día |
+| 12 | **Notificaciones** (logo de Inicio) | Cuáles ya leí. La lista se arma leyendo zumbidos, recuerdos, pregunta, ánimo, planes y mesiversario | `web/src/lib/avisos.ts`, `web/src/components/useAvisos.ts` | Una tabla de notificaciones por persona, con «leída», que también dispare el push. Así entran la fecha propuesta y el nombre sugerido (hoy salen del navegador) |
 
 ## Avisos que todavía no existen
 

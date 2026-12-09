@@ -6,7 +6,7 @@ import { requireReady } from "@/lib/session";
 import { firstName } from "@/lib/ui";
 import CoincidenciasClient from "./CoincidenciasClient";
 
-export const metadata: Metadata = { title: "Coincidencias · Love uu" };
+export const metadata: Metadata = { title: "Planes de esta semana · Love uu" };
 
 export default async function Page() {
   const state = await requireReady();

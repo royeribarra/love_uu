@@ -10,7 +10,8 @@ import { Sheet, sheetCard, sheetInput, sheetPrimary, sheetSecondary, sheetTitle 
  * VISTA PREVIA: la sugerencia se guarda solo en este navegador (por persona). Pendiente para
  * Royer: guardarla en la base, avisarle a la pareja y cambiar pets.name si la acepta.
  */
-const key = (userId: string) => `loveuu:nombre-sugerido:${userId}`;
+export const nombreKey = (userId: string) => `loveuu:nombre-sugerido:${userId}`;
+const key = nombreKey;
 
 export function NombreMascota({
   name,

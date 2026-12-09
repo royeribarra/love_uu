@@ -7,6 +7,8 @@ import { currentStreak, getQuestionView } from "@/lib/question";
 import { requireSpace } from "@/lib/session";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AvisosCard } from "@/components/AvisosCard";
+import { AvisosLogo } from "@/components/AvisosLogo";
+import { getAvisos } from "@/lib/avisos";
 import { BottomNav } from "@/components/BottomNav";
 import { PetRoom } from "@/components/PetRoom";
 import { FechaInicio } from "@/components/FechaInicio";
@@ -44,6 +46,16 @@ export default async function Page() {
       ? null
       : getQuestionView(db, { coupleId: couple.id, userId: state.user.id, partnerId, today }),
   ]);
+  const avisos = partnerId
+    ? await getAvisos(db, {
+        coupleId: couple.id,
+        userId: state.user.id,
+        partnerId,
+        partner,
+        startedOn: couple.startedOn,
+        today,
+      })
+    : [];
   const streak = currentStreak(pet, today);
   const myMoodLabel = myMood?.needsCare
     ? "Necesitas cuidados"
@@ -95,46 +107,17 @@ export default async function Page() {
           >
             {partner} y {me}
           </div>
-          <Link
-            href="/ajustes"
-            aria-label="Ajustes"
-            style={{
-              width: "44px",
-              height: "44px",
-              borderRadius: "11px",
-              textDecoration: "none",
-              background: "#A03A69",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+          <AvisosLogo
+            avisos={avisos}
+            ctx={{
+              userId: state.user.id,
+              partnerId: partnerId ?? "nadie",
+              partner,
+              startedOn: couple.startedOn ?? today,
+              petName: pet.name,
+              today,
             }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                fontFamily: "var(--font-fredoka), sans-serif",
-                fontWeight: "700",
-                fontSize: "17px",
-                color: "#FFFFFF",
-              }}
-            >
-              u
-              <svg
-                width="6"
-                height="5"
-                viewBox="0 0 20 18"
-                aria-hidden="true"
-                style={{ margin: "0 1px" }}
-              >
-                <path
-                  d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z"
-                  fill="#E8697D"
-                ></path>
-              </svg>
-              u
-            </div>
-          </Link>
+          />
         </div>
         <div
           style={{
@@ -325,7 +308,7 @@ export default async function Page() {
           <div className="tiny">{questionHint}</div>
         </Link>
         <Link
-          href={waiting ? locked : "/coincidencias"}
+          href={waiting ? locked : "/planes"}
           className="card"
           style={{
             display: "flex",
@@ -339,11 +322,9 @@ export default async function Page() {
             💞
           </span>
           <span style={{ flex: "1 1 auto" }}>
-            <b style={{ display: "block", fontSize: "15px" }}>Coincidencias de la semana</b>
+            <b style={{ display: "block", fontSize: "15px" }}>Nuestros planes 💞</b>
             <span className="tiny">
-              {waiting
-                ? "🔒 Se abre cuando estén los dos"
-                : "5 planes para decir sí o no, en privado"}
+              {waiting ? "🔒 Se abre cuando estén los dos" : "Agenden sus planes o giren la ruleta"}
             </span>
           </span>
           <span style={{ fontWeight: 800, color: "#A03A69" }} aria-hidden="true">
