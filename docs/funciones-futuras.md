@@ -50,6 +50,14 @@ Vestirse combinados para una salida.
 - Cada uno sube su foto del outfit y la app dice qué tan bien combinan, con consejos ("prueba un toque de rosa como Ana").
 - Guardar los outfits que más les gustaron en un tablero.
 
+### 🔜 8. Ideas de regalo para mesarios y aniversarios 💝
+Para que ninguna fecha los agarre sin idea. Unos días antes, la app sugiere qué regalar según qué tan grande es la fecha.
+- **Mesarios (el primer año): detalles pequeños.** Una carta escrita a mano, su postre favorito, una flor, una playlist, una foto impresa de un recuerdo, un cupón de "te debo un masaje".
+- **Aniversarios: algo más elaborado.** Una cena especial, una escapada de fin de semana, un álbum con sus fotos del año, una experiencia (clase de cocina, concierto), una joya o algo personalizado.
+- Las ideas se arman con lo que la app ya sabe: la **lista de regalos** de la pareja, su **lenguaje del amor** (si es "tiempo de calidad", una salida; si es "regalos", algo para guardar) y los recuerdos del año.
+- Aviso a quien regala: "En 5 días es su primer aniversario. Aquí tienes 5 ideas para Ana 💝". La pareja no ve el aviso, para que siga siendo sorpresa.
+- Cada idea se puede guardar o pasar a la ruleta de planes.
+
 ## ¿Qué es gratis y qué es pagado?
 
 La regla del modelo de negocio sigue igual: **lo esencial es gratis, Plus es por pareja (uno paga, los dos lo disfrutan) y los créditos son para gustitos puntuales**. Plus cuesta S/ 11.90 al mes o S/ 99.90 al año; los créditos van desde S/ 4.90.
@@ -81,6 +89,7 @@ La regla del modelo de negocio sigue igual: **lo esencial es gratis, Plus es por
 | 5. Banco de ideas para la ruleta | Catálogo base y sus propias ideas | Todos los temas, también los de temporada | Packs de ideas temáticas |
 | 6. Lista de regalos | ✅ listas y "lo tengo cubierto" | Recordatorios con ideas antes de cada fecha | — |
 | 7. Match de outfit | Paletas y combinaciones por ocasión | Revisar sus fotos con IA y tablero de outfits | — |
+| 8. Ideas de regalo para mesarios y aniversarios | Ideas generales para cada fecha | Ideas a la medida (lista de regalos, lenguaje del amor y recuerdos) | — |
 
 ### Por qué así
 

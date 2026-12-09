@@ -13,10 +13,10 @@ Inventario de lo que hace la app, por sección.
 5. ✅ **Elegir la mascota:** perro o gato, con un nombre que eligen juntos (paso 4 de 4).
 
 ## Inicio
-6. ✅ **Contador de días juntos:** cuántos días llevan y cuánto falta para el próximo mesiversario.
+6. ✅ **Contador de días juntos:** cuántos días llevan y cuánto falta para lo próximo que celebran: el primer año cada mesario ("Quinto mesario en 3 días") y después cada aniversario ("Segundo aniversario en 106 días").
 7. ✅ **Fecha de inicio:** al tocar los días se ve la fecha. Cada uno puede proponer otra, y cambia solo si la pareja la acepta.
-8. ✅ **Nuestras fechas:** cumpleaños, mesiversarios y aniversarios, con recordatorios 5 días antes y 1 día antes.
-9. ✅ **La casita de la mascota:** se cuida entre los dos (comida 2 veces al día, jugar 1 vez al día, baño 1 vez por semana). Sube de nivel con la racha.
+8. ✅ **Nuestras fechas:** cumpleaños, mesarios (el primer año) y aniversarios, con recordatorios 5 días antes y 1 día antes.
+9. ✅ **La casita de la mascota:** se cuida entre los dos (comida 2 veces al día, jugar 1 vez al día, baño 1 vez por semana). El nivel no se muestra hasta tener las imágenes de su crecimiento.
 10. ✅ **Nombre de la mascota:** con el lápiz ✏️ uno sugiere otro nombre, y cambia solo si la pareja dice que sí.
 11. ✅ **¿Cómo están hoy?:** el ánimo de cada uno. Si la pareja "necesita cuidados", su tarjeta se resalta con un botón para enviarle un zumbido.
 12. ✅ **Notificaciones:** el logo muestra cuántas hay sin leer y abre la bandeja, agrupada por Hoy, Ayer y Esta semana, con la hora.
@@ -25,7 +25,7 @@ Inventario de lo que hace la app, por sección.
 ## Pregunta del día
 14. ✅ **Pregunta del día:** una nueva cada día, sin repetirse. La respuesta de la pareja se ve solo después de responder la propia.
 15. ✅ **Reacción y comentario:** reaccionar y comentar la respuesta de la pareja.
-16. ✅ **Racha:** suma un día cada vez que los dos responden.
+16. ✅ **Racha:** suma un día cada vez que los dos responden la pregunta del día, y vuelve a 0 si un día alguno no responde. Al tocarla, explica cómo se mantiene y cómo van hoy.
 
 ## Planes
 17. ✅ **Planes de esta semana:** 5 tarjetas por semana para decir sí o no en privado. Los "no" nunca se muestran.
@@ -39,7 +39,7 @@ Inventario de lo que hace la app, por sección.
 23. ✅ **Fotos en el chat:** enviar fotos y guardarlas en Recuerdos.
 
 ## Recuerdos
-24. ✅ **Línea del tiempo:** recuerdos, mesiversarios e hitos automáticos (racha de 7 días, nivel de la mascota). Empieza con "Empezaron".
+24. ✅ **Línea del tiempo:** recuerdos, mesarios, aniversarios e hitos automáticos (racha de 7 días). Empieza con "Empezaron".
 25. ✅ **Subir un recuerdo:** hasta 10 fotos con título y fecha. Solo quien lo subió puede borrarlo.
 26. ✅ **Revisión de fotos:** cada foto se revisa automáticamente; si se rechaza, no se guarda en ningún lado.
 27. ✅ **Privacidad de las fotos:** sin enlace público, sin ubicación y reducidas de tamaño.
@@ -90,3 +90,4 @@ Inventario de lo que hace la app, por sección.
 60. 🔜 **Banco de ideas para la ruleta 💡:** ideas por tema (en casa, citas baratas, aventura, de temporada), más las que agregue la pareja.
 61. 🔜 **Lista de regalos 🎁:** lo que cada uno quiere recibir por ocasión. La pareja marca "lo tengo cubierto" sin que el otro lo sepa, y llega un recordatorio antes de cada fecha.
 62. 🔜 **Match de outfit 👕👗:** colores y combinaciones según la ocasión, revisar qué tan bien combinan sus fotos y un tablero de outfits favoritos.
+63. 🔜 **Ideas de regalo para mesarios y aniversarios 💝:** unos días antes, la app sugiere detalles pequeños para cada mesario y regalos más elaborados para cada aniversario, tomando en cuenta la lista de regalos y el lenguaje del amor de la pareja.
