@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
         }}
       >
         <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55", textAlign: "right" }}>
-          Paso 1 de 7
+          Paso 1 de 4
         </div>
         <div
           style={{

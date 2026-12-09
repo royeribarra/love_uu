@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { renewInviteAction } from "@/app/actions";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import Link from "next/link";
-import { formatCode, nextPath } from "@/lib/couple";
+import { nextPath } from "@/lib/couple";
 import { hoursUntil } from "@/lib/dates";
 import { requireWaiting } from "@/lib/session";
 import { appUrl } from "@/lib/url";
@@ -162,7 +162,7 @@ export default async function Page({ searchParams }: PageProps<"/esperando">) {
                   color: "#A03A69",
                 }}
               >
-                {formatCode(couple.inviteCode)}
+                {couple.inviteCode}
               </div>
             </div>
             <div style={{ fontSize: "12px", color: "#3B2220", textAlign: "right" }}>

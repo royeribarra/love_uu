@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useStored } from "@/lib/useStored";
+import { NombreMascota } from "./NombreMascota";
 
 /**
  * La mascota en su casita, con sus 13 poses (public/mascotas/<perro|gato>/<pose>.webp) y cuidados diarios: comida (2 al día), jugar (1 al día) y baño
@@ -53,6 +54,7 @@ export function PetRoom({
   streak,
   today,
   hourNow,
+  rename,
 }: {
   species: "dog" | "cat";
   name: string;
@@ -61,6 +63,8 @@ export function PetRoom({
   today: string;
   /** Hora de Lima (0 a 23), calculada en el servidor: de noche la mascota duerme. */
   hourNow: number;
+  /** Para sugerir otro nombre a la pareja (solo cuando ya están los dos). */
+  rename?: { userId: string; partnerId: string; partner: string };
 }) {
   const [day, setDay] = useStored<Day>(`loveuu:mascota:${today}`, { feeds: [], played: false });
   const [bathOn, setBathOn] = useStored<string | null>("loveuu:mascota-bano", null);
@@ -137,9 +141,12 @@ export function PetRoom({
               fontWeight: 600,
               fontSize: "20px",
               lineHeight: 1.1,
+              display: "flex",
+              alignItems: "center",
             }}
           >
             {name}
+            {rename && <NombreMascota name={name} {...rename} />}
           </div>
           <div style={{ fontSize: "12px", color: "#7A5A55" }}>
             Nivel {level} · <span style={{ color: "#E8697D" }}>♥</span> Racha de {streak}{" "}

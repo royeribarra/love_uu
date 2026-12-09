@@ -9,6 +9,7 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { AvisosCard } from "@/components/AvisosCard";
 import { BottomNav } from "@/components/BottomNav";
 import { PetRoom } from "@/components/PetRoom";
+import { FechaInicio } from "@/components/FechaInicio";
 import { vapidPublicKey } from "@/lib/push";
 import { plural } from "@/lib/ui";
 
@@ -135,9 +136,7 @@ export default async function Page() {
             </div>
           </Link>
         </div>
-        <Link
-          href={waiting ? locked : "/fechas"}
-          aria-label={`Juntos hace ${plural(counter.days, "día", "días")}. Ver nuestras fechas`}
+        <div
           style={{
             background: "#E6DAD3",
             borderRadius: "24px",
@@ -145,7 +144,6 @@ export default async function Page() {
             display: "flex",
             flexDirection: "column",
             gap: "4px",
-            textDecoration: "none",
             color: "#3B2220",
           }}
         >
@@ -155,17 +153,14 @@ export default async function Page() {
           >
             Juntos hace
           </div>
-          <div
-            style={{
-              fontFamily: "var(--font-fredoka), sans-serif",
-              fontWeight: "700",
-              fontSize: "56px",
-              lineHeight: "1",
-              color: "#A03A69",
-            }}
-          >
-            {plural(counter.days, "día", "días")}
-          </div>
+          <FechaInicio
+            label={plural(counter.days, "día", "días")}
+            startedOn={couple.startedOn ?? today}
+            today={today}
+            userId={state.user.id}
+            partnerId={partnerId}
+            partner={partner}
+          />
           <div
             style={{
               display: "flex",
@@ -187,7 +182,8 @@ export default async function Page() {
             >
               {anniversary}
             </div>
-            <span
+            <Link
+              href={waiting ? locked : "/fechas"}
               style={{
                 background: "#A03A69",
                 color: "#FFFFFF",
@@ -196,12 +192,13 @@ export default async function Page() {
                 fontSize: "12px",
                 fontWeight: "800",
                 whiteSpace: "nowrap",
+                textDecoration: "none",
               }}
             >
               📅 Nuestras fechas
-            </span>
+            </Link>
           </div>
-        </Link>
+        </div>
         <PetRoom
           species={pet.species}
           name={pet.name}
@@ -209,6 +206,7 @@ export default async function Page() {
           streak={streak}
           today={today}
           hourNow={limaHour()}
+          rename={partnerId ? { userId: state.user.id, partnerId, partner } : undefined}
         />
         <div
           className="tiny"
@@ -252,10 +250,42 @@ export default async function Page() {
                 flex: "1 1 0",
                 minWidth: "0",
                 background: partnerCare ? "#F7D5DC" : "#FFFFFF",
+                border: partnerCare ? "2px solid #E8697D" : undefined,
+                padding: partnerCare ? "10px 12px" : undefined,
+                display: "flex",
+                flexDirection: "column",
+                gap: "6px",
               }}
             >
-              <div className="tiny">{partner}</div>
-              <div style={{ fontWeight: "800", fontSize: "15px" }}>{partnerLabel}</div>
+              <Link
+                href="/pareja"
+                aria-label={`${partner}: ${partnerLabel}. Ver su perfil`}
+                style={{ textDecoration: "none", color: "#3B2220" }}
+              >
+                <div className="tiny">{partner} ›</div>
+                <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                  {partnerCare ? `💗 ${partnerLabel}` : partnerLabel}
+                </div>
+              </Link>
+              {partnerCare && (
+                <Link
+                  href="/zumbido"
+                  style={{
+                    minHeight: "36px",
+                    borderRadius: "999px",
+                    background: "#A03A69",
+                    color: "#FFFFFF",
+                    fontSize: "12px",
+                    fontWeight: "800",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    textDecoration: "none",
+                  }}
+                >
+                  Enviar zumbido
+                </Link>
+              )}
             </div>
           )}
         </div>

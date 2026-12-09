@@ -73,7 +73,7 @@ export default function PetPicker({
             textAlign: "right",
           }}
         >
-          Paso 7 de 7
+          Paso 4 de 4
         </div>
         <div>
           <h1

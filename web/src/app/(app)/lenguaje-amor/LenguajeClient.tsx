@@ -9,9 +9,9 @@ import { useStored } from "@/lib/useStored";
  * VISTA PREVIA: el resultado se guarda solo en este navegador (localStorage).
  * Pendiente para Royer: guardarlo en la cuenta y mostrárselo a la pareja si la persona quiere.
  */
-type Lang = "palabras" | "tiempo" | "detalles" | "ayuda" | "contacto";
+export type Lang = "palabras" | "tiempo" | "detalles" | "ayuda" | "contacto";
 
-const LANGS: Record<Lang, { name: string; emoji: string; text: string }> = {
+export const LANGS: Record<Lang, { name: string; emoji: string; text: string }> = {
   palabras: {
     name: "Palabras de cariño",
     emoji: "💬",
@@ -40,20 +40,46 @@ const LANGS: Record<Lang, { name: string; emoji: string; text: string }> = {
 };
 
 const PAIRS: [Lang, string, Lang, string][] = [
-  ["palabras", "Que me digan lo mucho que me quieren", "contacto", "Un abrazo largo sin decir nada"],
-  ["tiempo", "Una tarde entera solo para los dos", "detalles", "Un detalle que me recuerde a la otra persona"],
-  ["ayuda", "Que me ayuden cuando estoy con mucho que hacer", "palabras", "Un mensaje lindo en medio del día"],
+  [
+    "palabras",
+    "Que me digan lo mucho que me quieren",
+    "contacto",
+    "Un abrazo largo sin decir nada",
+  ],
+  [
+    "tiempo",
+    "Una tarde entera solo para los dos",
+    "detalles",
+    "Un detalle que me recuerde a la otra persona",
+  ],
+  [
+    "ayuda",
+    "Que me ayuden cuando estoy con mucho que hacer",
+    "palabras",
+    "Un mensaje lindo en medio del día",
+  ],
   ["contacto", "Ir de la mano por la calle", "tiempo", "Una conversación larga y sin celular"],
   ["detalles", "Una sorpresa pequeña sin motivo", "ayuda", "Que me preparen algo rico"],
   ["palabras", "Que me digan qué admiran de mí", "tiempo", "Que planifiquen una salida conmigo"],
   ["contacto", "Un masaje después de un día pesado", "detalles", "Una carta escrita a mano"],
-  ["ayuda", "Que resuelvan algo que me preocupaba", "contacto", "Quedarnos abrazados viendo una peli"],
+  [
+    "ayuda",
+    "Que resuelvan algo que me preocupaba",
+    "contacto",
+    "Quedarnos abrazados viendo una peli",
+  ],
   ["tiempo", "Que me escuchen con toda su atención", "palabras", "Que me feliciten por mis logros"],
-  ["detalles", "Que se acuerden de algo que mencioné hace tiempo", "ayuda", "Que me acompañen a hacer un trámite"],
+  [
+    "detalles",
+    "Que se acuerden de algo que mencioné hace tiempo",
+    "ayuda",
+    "Que me acompañen a hacer un trámite",
+  ],
 ];
 
-const KEY = "loveuu:lenguaje-amor";
-type Saved = { picks: Lang[]; share: boolean; top: string };
+export const lenguajeKey = (userId: string) => `loveuu:lenguaje-amor:${userId}`;
+export type LenguajeSaved = { picks: Lang[]; share: boolean; top: string };
+type Saved = LenguajeSaved;
 const btn = {
   minHeight: "52px",
   borderRadius: "999px",
@@ -66,8 +92,8 @@ const btn = {
   cursor: "pointer",
 } as const;
 
-export default function LenguajeClient({ partner }: { partner: string }) {
-  const [saved, setSaved] = useStored<Saved | null>(KEY, null);
+export default function LenguajeClient({ partner, userId }: { partner: string; userId: string }) {
+  const [saved, setSaved] = useStored<Saved | null>(lenguajeKey(userId), null);
   const [step, setStep] = useState(-1);
   const [picks, setPicks] = useState<Lang[]>([]);
   const share = saved?.share ?? true;
@@ -133,9 +159,17 @@ export default function LenguajeClient({ partner }: { partner: string }) {
             💌
           </div>
           <h1 style={titleStyle}>¿Cuál es tu lenguaje del amor?</h1>
-          <p style={{ margin: 0, fontSize: "15px", lineHeight: 1.5, textAlign: "center", color: "#7A5A55" }}>
-            Hay cinco formas en que solemos dar y recibir cariño. Elige en cada pregunta la opción que
-            más te llega. Son {PAIRS.length} preguntas y no hay respuestas malas.
+          <p
+            style={{
+              margin: 0,
+              fontSize: "15px",
+              lineHeight: 1.5,
+              textAlign: "center",
+              color: "#7A5A55",
+            }}
+          >
+            Hay cinco formas en que solemos dar y recibir cariño. Elige en cada pregunta la opción
+            que más te llega. Son {PAIRS.length} preguntas y no hay respuestas malas.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", justifyContent: "center" }}>
             {(Object.keys(LANGS) as Lang[]).map((l) => (
@@ -169,16 +203,35 @@ export default function LenguajeClient({ partner }: { partner: string }) {
             aria-valuenow={view + 1}
             aria-valuemin={1}
             aria-valuemax={PAIRS.length}
-            style={{ height: "10px", borderRadius: "5px", background: "#E3D3CC", overflow: "hidden" }}
+            style={{
+              height: "10px",
+              borderRadius: "5px",
+              background: "#E3D3CC",
+              overflow: "hidden",
+            }}
           >
-            <div style={{ width: `${((view + 1) / PAIRS.length) * 100}%`, height: "100%", background: "#A03A69" }} />
+            <div
+              style={{
+                width: `${((view + 1) / PAIRS.length) * 100}%`,
+                height: "100%",
+                background: "#A03A69",
+              }}
+            />
           </div>
           <h1 style={{ ...titleStyle, fontSize: "24px", textAlign: "left", fontWeight: 600 }}>
             ¿Qué te hace sentir más querido o querida?
           </h1>
-          <Option emoji={LANGS[PAIRS[view][0]].emoji} text={PAIRS[view][1]} onClick={() => choose(PAIRS[view][0])} />
+          <Option
+            emoji={LANGS[PAIRS[view][0]].emoji}
+            text={PAIRS[view][1]}
+            onClick={() => choose(PAIRS[view][0])}
+          />
           <div style={{ textAlign: "center", fontWeight: 800, color: "#7A5A55" }}>o</div>
-          <Option emoji={LANGS[PAIRS[view][2]].emoji} text={PAIRS[view][3]} onClick={() => choose(PAIRS[view][2])} />
+          <Option
+            emoji={LANGS[PAIRS[view][2]].emoji}
+            text={PAIRS[view][3]}
+            onClick={() => choose(PAIRS[view][2])}
+          />
           {view > 0 && (
             <button
               type="button"
@@ -197,7 +250,9 @@ export default function LenguajeClient({ partner }: { partner: string }) {
               ‹ Pregunta anterior
             </button>
           )}
-          <div style={{ marginTop: "auto", textAlign: "center", fontSize: "12px", color: "#7A5A55" }}>
+          <div
+            style={{ marginTop: "auto", textAlign: "center", fontSize: "12px", color: "#7A5A55" }}
+          >
             Responde por instinto: lo primero que sientas.
           </div>
         </>
@@ -221,7 +276,9 @@ export default function LenguajeClient({ partner }: { partner: string }) {
             Tu lenguaje principal
           </div>
           <h1 style={{ ...titleStyle, color: "#A03A69", fontSize: "30px" }}>{LANGS[top].name}</h1>
-          <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.5, textAlign: "center" }}>{LANGS[top].text}</p>
+          <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.5, textAlign: "center" }}>
+            {LANGS[top].text}
+          </p>
           <div
             style={{
               background: "#FFFFFF",
@@ -236,13 +293,27 @@ export default function LenguajeClient({ partner }: { partner: string }) {
               const pct = Math.round((n / PAIRS.length) * 100);
               return (
                 <div key={l}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", fontWeight: 800 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      fontSize: "13px",
+                      fontWeight: 800,
+                    }}
+                  >
                     <span>
                       {LANGS[l].emoji} {LANGS[l].name}
                     </span>
                     <span>{pct} %</span>
                   </div>
-                  <div style={{ height: "10px", borderRadius: "5px", background: "#E3D3CC", overflow: "hidden" }}>
+                  <div
+                    style={{
+                      height: "10px",
+                      borderRadius: "5px",
+                      background: "#E3D3CC",
+                      overflow: "hidden",
+                    }}
+                  >
                     <div style={{ width: `${pct}%`, height: "100%", background: "#A03A69" }} />
                   </div>
                 </div>
@@ -274,7 +345,13 @@ export default function LenguajeClient({ partner }: { partner: string }) {
           <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "8px" }}>
             <Link
               href="/animo"
-              style={{ ...btn, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+              style={{
+                ...btn,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                textDecoration: "none",
+              }}
             >
               Listo
             </Link>
@@ -284,7 +361,12 @@ export default function LenguajeClient({ partner }: { partner: string }) {
                 setPicks([]);
                 setStep(0);
               }}
-              style={{ ...btn, background: "transparent", color: "#7A5A55", border: "1px solid #E3D3CC" }}
+              style={{
+                ...btn,
+                background: "transparent",
+                color: "#7A5A55",
+                border: "1px solid #E3D3CC",
+              }}
             >
               Hacer el test otra vez
             </button>

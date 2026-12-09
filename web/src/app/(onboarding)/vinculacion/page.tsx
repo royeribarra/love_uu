@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { acceptRulesAction, goToInvite } from "@/app/actions";
-import { formatCode } from "@/lib/couple";
 import { requireStep } from "@/lib/session";
 import { appUrl } from "@/lib/url";
 
@@ -69,7 +68,7 @@ export default async function Page({ searchParams }: PageProps<"/vinculacion">) 
             </svg>
             u
           </div>
-          <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55" }}>Paso 5 de 7</div>
+          <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55" }}>Paso 3 de 4</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <div style={{ flex: "1 1 0", minWidth: "0" }}>
@@ -127,7 +126,7 @@ export default async function Page({ searchParams }: PageProps<"/vinculacion">) 
               color: "#A03A69",
             }}
           >
-            {formatCode(code)}
+            {code}
           </div>
         </div>
         <a
