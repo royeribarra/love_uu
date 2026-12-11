@@ -63,7 +63,7 @@ function milestoneNote(title: string): string {
   if (/racha/i.test(title)) return "Respondieron juntos";
   if (/nivel/i.test(title)) return "Su mascota creció";
   if (/año/i.test(title) && !/mes/i.test(title)) return "Su aniversario";
-  if (/^Cumplieron/.test(title)) return "Su mesiversario";
+  if (/^Cumplieron/.test(title)) return "Su mesario";
   return "";
 }
 
@@ -85,7 +85,7 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
   const view = sp.ver === "fotos" || sp.ver === "videos" ? sp.ver : "todo";
   const db = await getDb();
   const today = todayLima();
-  const [items, usage] = await Promise.all([
+  const [timeline, usage] = await Promise.all([
     listTimeline(db, {
       coupleId: state.couple!.id,
       userId: state.user.id,
@@ -94,6 +94,8 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
     }),
     storageUsage(db, state.couple!.id),
   ]);
+  // Los niveles de la mascota no se muestran hasta tener las imágenes de su crecimiento.
+  const items = timeline.filter((it) => !(it.type === "milestone" && /nivel/i.test(it.title)));
   const almostFull = usage.percent >= 80;
   // La historia arranca el día que empezaron (si lo pusieron).
   const startedOn = state.couple!.startedOn;

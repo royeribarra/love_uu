@@ -8,6 +8,7 @@ import { MOODS, MOOD_IDS, type Mood } from "@/lib/mood";
 import { PET_CSS, petClass } from "@/lib/ui";
 import { SoloSiCiclo } from "@/components/Sexo";
 import { Conoceme } from "./Conoceme";
+import { Mejorar } from "./Mejorar";
 import { PerfilFoto } from "./PerfilFoto";
 
 const styles = `${PET_CSS}
@@ -238,6 +239,7 @@ export default function AnimoClient({
             </div>
           </Link>
         </SoloSiCiclo>
+        <Mejorar me={me} partner={partner} userId={userId} />
         <Link
           href="/ajustes"
           style={{

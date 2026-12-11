@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getDb } from "@/db";
-import { coupleCounter, todayLima } from "@/lib/dates";
+import { coupleCounter, lowerFirst, mesarioEs, nextCelebration, todayLima } from "@/lib/dates";
 import { MOODS, getMyMood, getPartnerMood } from "@/lib/mood";
 import { currentStreak, getQuestionView } from "@/lib/question";
 import { requireSpace } from "@/lib/session";
@@ -75,10 +75,11 @@ export default async function Page() {
         : question.partnerAnswered
           ? `${partner} ya respondió · tu turno`
           : `Cuéntale a ${partner} lo que piensas`;
+  const next = nextCelebration(couple.startedOn ?? today, today);
   const anniversary =
-    counter.daysToNext === 0
-      ? `¡Hoy cumplen ${plural(counter.nextMonthIndex, "mes", "meses")}!`
-      : `Mesiversario en ${plural(counter.daysToNext, "día", "días")} · ${plural(counter.nextMonthIndex, "mes", "meses")}`;
+    next.days === 0
+      ? `¡Hoy es su ${lowerFirst(mesarioEs(next.months))}!`
+      : `${mesarioEs(next.months)} en ${plural(next.days, "día", "días")}`;
 
   return (
     <>
@@ -185,8 +186,12 @@ export default async function Page() {
         <PetRoom
           species={pet.species}
           name={pet.name}
-          level={pet.level}
           streak={streak}
+          racha={
+            question
+              ? { mine: !!question.mine, partner: question.partnerAnswered, partnerName: partner }
+              : null
+          }
           today={today}
           hourNow={limaHour()}
           rename={partnerId ? { userId: state.user.id, partnerId, partner } : undefined}

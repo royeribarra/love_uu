@@ -4,6 +4,8 @@
  * Solo cálculos con fechas "YYYY-MM-DD"; no lee ni guarda nada.
  */
 
+import { mesarioEs } from "@/lib/dates";
+
 /** ours: de la pareja · together: para celebrar juntos · holiday: feriado (en gris, sin emoji). */
 export type FechaKind = "ours" | "together" | "holiday";
 export type Fecha = { date: string; title: string; emoji: string; kind: FechaKind };
@@ -91,6 +93,7 @@ export function coupleDates(
     for (let m = 1; m <= 12; m++) {
       const months = (y - sy) * 12 + (m - sm);
       if (months <= 0) continue;
+      if (months > 12 && months % 12 !== 0) continue; // después del año, solo aniversarios
       const d = Math.min(sd, lastDay(y, m));
       const years = months / 12;
       out.push(
@@ -103,7 +106,7 @@ export function coupleDates(
             }
           : {
               date: ymd(y, m, d),
-              title: `Mesiversario · ${months} ${months === 1 ? "mes" : "meses"}`,
+              title: mesarioEs(months),
               emoji: "💞",
               kind: "ours",
             },

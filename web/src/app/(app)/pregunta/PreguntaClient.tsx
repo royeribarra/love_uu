@@ -296,7 +296,7 @@ export default function PreguntaClient({ view, dateLabel, partner, pet, streak, 
               )}
             </div>
             <div style={{ textAlign: "center", fontWeight: 800, color: "#A03A69" }}>
-              Racha de {plural(streak, "día", "días")} · {pet.name} está en el nivel {pet.level}
+              🔥 Racha de {plural(streak, "día", "días")} · suma 1 cada día que responden los dos
             </div>
           </>
         )}

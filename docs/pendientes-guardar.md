@@ -20,7 +20,8 @@ Todas usan el mismo hook, `web/src/lib/useStored.ts`. Para conectarlas, hay que 
 | 9 | **Recordatorios de fechas** (Nuestras fechas) | Avisar 5 días antes y 1 día antes (sí o no) | `web/src/app/(app)/fechas/Recordatorios.tsx` | Guardarlos por pareja y enviar el aviso push en esas fechas |
 | 10 | **«Avísame cuando salga»** (Muy pronto) | Qué funciones pidió cada persona | `web/src/components/Avisame.tsx` | Guardar quién pidió qué, avisarle cuando salga y contar los pedidos |
 | 11 | **Nuestros planes 💞** (`/planes`) | Los planes agendados (fecha y hora), los planes cumplidos y los intentos de la ruleta del día | `web/src/app/(app)/planes/PlanesClient.tsx` | Guardarlos por pareja; mostrar lo agendado en Nuestras fechas; enviar los recordatorios a los dos (1 día antes y 2 horas antes); contar los 3 intentos por pareja y por día |
-| 12 | **Notificaciones** (logo de Inicio) | Cuáles ya leí. La lista se arma leyendo zumbidos, recuerdos, pregunta, ánimo, planes y mesiversario | `web/src/lib/avisos.ts`, `web/src/components/useAvisos.ts` | Una tabla de notificaciones por persona, con «leída», que también dispare el push. Así entran la fecha propuesta y el nombre sugerido (hoy salen del navegador) |
+| 12 | **Notificaciones** (logo de Inicio) | Cuáles ya leí. La lista se arma leyendo zumbidos, recuerdos, pregunta, ánimo, planes y mesario o aniversario | `web/src/lib/avisos.ts`, `web/src/components/useAvisos.ts` | Una tabla de notificaciones por persona, con «leída», que también dispare el push. Así entran la fecha propuesta y el nombre sugerido (hoy salen del navegador) |
+| 13 | **Ayúdanos a mejorar** (al final de Yo) | Los comentarios que escribe cada persona, con la fecha | `web/src/app/(app)/animo/Mejorar.tsx` | Guardarlos en la base (tabla de comentarios: usuario, texto, fecha). Solo los ve el equipo, nunca la pareja. Mostrarlos en la administración |
 
 ## Avisos que todavía no existen
 
@@ -29,3 +30,5 @@ Todas usan el mismo hook, `web/src/lib/useStored.ts`. Para conectarlas, hay que 
 ## Limpieza
 
 - **Nota privada:** ya no se muestra en Yo. La columna `moods.private_note` sigue en la base y la exportación de datos todavía la incluye. Se puede quitar cuando convenga.
+- **Niveles de la mascota:** ya no se muestran (no hay imágenes del crecimiento). La base sigue calculando `pets.level` y creando los hitos `level-N` («subió al nivel N»); Recuerdos los oculta. Cuando estén las imágenes se vuelven a mostrar; mientras tanto se puede dejar de crear esos hitos.
+- **Mesarios:** pasado el año la app solo muestra aniversarios. Si el backend crea hitos o avisos de mesario, debería hacer lo mismo.

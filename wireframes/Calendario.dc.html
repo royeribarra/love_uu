@@ -69,9 +69,9 @@ renderVals() {
 const st = this.state || {};
 const m = st.m || 0;
 const months = [
-  { name: 'Diciembre 2026', start: 1, len: 31, today: m === 0 ? 0 : 0, ev: { 2: ['ours', '💞', 'Mesiversario · 9 meses'], 8: ['gray', '', 'Inmaculada Concepción (feriado)'], 9: ['gray', '', 'Batalla de Ayacucho (feriado)'], 14: ['ours', '🎂', 'Cumpleaños de Ana'], 24: ['fer', '🎄', 'Nochebuena'], 25: ['fer', '🎄', 'Navidad'], 31: ['fer', '🎆', 'Fin de año'] } },
-  { name: 'Enero 2027', start: 4, len: 31, ev: { 1: ['fer', '🎆', 'Año Nuevo'], 2: ['ours', '💞', 'Mesiversario · 10 meses'], 18: ['gray', '', 'Aniversario de Lima'] } },
-  { name: 'Febrero 2027', start: 0, len: 28, ev: { 2: ['ours', '💞', 'Mesiversario · 11 meses'], 14: ['fer', '💘', 'San Valentín'] } },
+  { name: 'Diciembre 2026', start: 1, len: 31, today: m === 0 ? 0 : 0, ev: { 2: ['ours', '💞', 'Noveno mesario'], 8: ['gray', '', 'Inmaculada Concepción (feriado)'], 9: ['gray', '', 'Batalla de Ayacucho (feriado)'], 14: ['ours', '🎂', 'Cumpleaños de Ana'], 24: ['fer', '🎄', 'Nochebuena'], 25: ['fer', '🎄', 'Navidad'], 31: ['fer', '🎆', 'Fin de año'] } },
+  { name: 'Enero 2027', start: 4, len: 31, ev: { 1: ['fer', '🎆', 'Año Nuevo'], 2: ['ours', '💞', 'Décimo mesario'], 18: ['gray', '', 'Aniversario de Lima'] } },
+  { name: 'Febrero 2027', start: 0, len: 28, ev: { 2: ['ours', '💞', 'Undécimo mesario'], 14: ['fer', '💘', 'San Valentín'] } },
   { name: 'Marzo 2027', start: 0, len: 31, ev: { 2: ['ours', '🥂', '¡Primer aniversario!'], 21: ['ours', '🎂', 'Cumpleaños de Luis'] } }
 ];
 const mo = months[m];
@@ -87,7 +87,7 @@ for (let d = 1; d <= mo.len; d++) {
 }
 while (days.length % 7) days.push({ n: '', emoji: '', title: '', style: '' });
 const all = [
-  ['💞', 'Mesiversario · 9 meses', 'Miércoles 2 de diciembre', 'en 3 días', 'ours'],
+  ['💞', 'Noveno mesario', 'Miércoles 2 de diciembre', 'en 3 días', 'ours'],
   ['', 'Inmaculada Concepción', 'martes 8 dic', 'en 9 días', 'gray'],
   ['', 'Batalla de Ayacucho', 'miércoles 9 dic', 'en 10 días', 'gray'],
   ['🎂', 'Cumpleaños de Ana', 'Lunes 14 de diciembre', 'en 15 días', 'ours'],

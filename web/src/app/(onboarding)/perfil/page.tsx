@@ -160,7 +160,7 @@ export default async function Page({ searchParams }: PageProps<"/perfil">) {
               }}
             />
             <div className="hint" style={{ color: "#3B2220" }}>
-              Con esta fecha calculamos su contador y sus mesiversarios. Tu pareja puede corregirla.
+              Con esta fecha calculamos su contador y sus mesarios. Tu pareja puede corregirla.
             </div>
           </div>
         )}
