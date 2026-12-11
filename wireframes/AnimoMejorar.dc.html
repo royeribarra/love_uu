@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Yo completo · Yo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.pet{background-image:url(/_blob/4f9e07f5d38ee51c7e96eb0a36ef6caa);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF}
+.p4{background-position:0% 100%}
+.card{background:#FFFFFF;border-radius:20px;padding:14px 16px}
+.tiny{font-size:12px;color:#7A5A55}
+.mood{min-height:48px;border-radius:14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #E3D3CC;padding-top:8px}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:#7A5A55;text-decoration:none}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .on{color:#A03A69;font-weight:800}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; padding: 28px 20px 12px; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+  <div style="display: flex; align-items: center; gap: 14px">
+    <button type="button" data-toast="Elige una foto de tu galería" aria-label="Cambiar tu foto" style="position: relative; width: 68px; height: 68px; border-radius: 50%; border: 3px solid #FFFFFF; background: #E6DAD3; box-shadow: 0 0 0 2px #A03A69; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; color: #A03A69; cursor: pointer; flex-shrink: 0; padding: 0">L<span style="position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; background: #A03A69; color: #FFFFFF; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #F5EEEA">📷</span></button>
+    <div style="min-width: 0">
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">¡Hola, Luis!</h1>
+      <p style="margin: 4px 0 0; font-size: 15px; font-weight: 700">¿Cómo estás hoy?</p>
+      <p style="margin: 2px 0 0; font-size: 12px; color: #7A5A55">Solo tú decides qué ve Ana.</p>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" role="group" aria-label="Ánimo de hoy">
+    <sc-for list="{{ moods }}" as="m" hint-placeholder-count="5">
+      <button type="button" class="mood" onClick="{{ m.pick }}" style="{{ m.style }}" aria-pressed="{{ m.on }}">{{ m.name }}</button>
+    </sc-for>
+  </div>
+  <div class="card" style="background: #F7D5DC; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div class="pet p4" role="img" aria-label="Pancho panza arriba pidiendo mimos" style="width: 76px; height: 64px; border-radius: 12px; flex-shrink: 0"></div>
+      <div style="flex: 1 1 0; min-width: 0">
+        <label for="cuidados" style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; display: block">Necesito cuidados</label>
+        <div style="font-size: 13px">Hoy quiero mimos y paciencia.</div>
+      </div>
+      <input id="cuidados" type="checkbox" checked="{{ care }}" onChange="{{ toggle }}" style="width: 28px; height: 28px; accent-color: #A03A69; flex-shrink: 0">
+    </div>
+    <sc-if value="{{ care }}" hint-placeholder-val="{{ true }}">
+      <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px"><div class="tiny">Ana solo verá</div><div style="font-weight: 800">"Luis necesita cuidados hoy"</div><div class="tiny">Y una idea: mandarle algo rico o un zumbido.</div></div>
+    </sc-if>
+  </div>
+  <div class="card" style="display: flex; flex-direction: column; gap: 10px; padding: 0; overflow: hidden">
+    <button type="button" onClick="{{ toggleMe }}" aria-expanded="{{ open }}" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: none; background: transparent; font-family: 'Nunito', sans-serif; color: #3B2220; cursor: pointer; text-align: left; width: 100%">
+      <span style="font-size: 24px" aria-hidden="true">💬</span>
+      <span style="flex: 1 1 auto"><b style="font-size: 15px; display: block">Conóceme</b><span class="tiny">{{ answered }} de 6 respondidas · Ana puede verlas</span></span>
+      <span style="font-weight: 800; color: #A03A69">{{ arrow }}</span>
+    </button>
+    <sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 16px 14px">
+        <sc-for list="{{ qs }}" as="q" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; gap: 4px"><label style="font-size: 13px; font-weight: 800">{{ q.q }}</label><input type="text" value="{{ q.a }}" placeholder="{{ q.ph }}" style="height: 42px; border-radius: 12px; border: 1px solid #E3D3CC; background: #F5EEEA; padding: 0 12px; font-family: 'Nunito', sans-serif; font-size: 14px; color: #3B2220; box-sizing: border-box"></div>
+        </sc-for>
+        <div class="tiny">Con tu permiso, el coach con IA también podrá usarlas para entenderte mejor.</div>
+      </div>
+    </sc-if>
+  </div>
+  <a href="LenguajeAmor.dc.html" class="card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #3B2220; background: #FFFFFF">
+    <span style="font-size: 24px" aria-hidden="true">💌</span>
+    <span style="flex: 1 1 auto"><b style="font-size: 15px; display: block">Test del lenguaje del amor</b><span class="tiny">5 min · descubre cómo te gusta recibir cariño</span></span>
+    <span style="font-weight: 800; color: #A03A69">›</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 8px; background: #F5EEEA; border-top: 1px solid #E3D3CC; padding: 14px 0 4px; margin-top: 6px">
+    <div><b style="font-size: 15px; display: block">Ayúdanos a mejorar</b><span class="tiny">Love uu lo hacemos con ustedes</span></div>
+    <sc-if value="{{ writing }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="mejorar" style="font-size: 14px; font-weight: 700">¿Qué te gustaría que Love uu tuviera o hiciera mejor?</label>
+      <textarea id="mejorar" rows="3" placeholder="Cuéntanos lo que quieras: una idea, algo que no te gustó, algo que te encantó…" style="border-radius: 14px; border: 1px solid #E3D3CC; background: #FFFFFF; padding: 10px 12px; font-family: Nunito, sans-serif; font-size: 14px; color: #3B2220; resize: none; box-sizing: border-box"></textarea>
+      <button type="button" onClick="{{ send }}" style="min-height: 44px; border: 2px solid #A03A69; border-radius: 999px; background: transparent; color: #A03A69; font-family: Nunito, sans-serif; font-weight: 800; font-size: 15px; cursor: pointer">Enviar</button>
+      <div class="tiny">Solo lo lee el equipo de Love uu. Ana no lo ve.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="background: #FFFFFF; border-radius: 14px; padding: 12px; text-align: center"><div style="font-weight: 800">¡Gracias, Luis!</div><div style="font-size: 13px">Lo leemos todo y nos ayuda muchísimo.</div></div>
+      <button type="button" onClick="{{ again }}" style="min-height: 40px; border: none; background: transparent; color: #A03A69; font-family: Nunito, sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">Escribir otro comentario</button>
+      </div>
+    </sc-if>
+  </div>
+  <a href="Ajustes.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 14px; color: #7A5A55">Ajustes y privacidad ›</a>
+  <nav class="nav" style="margin-top: auto; position: sticky; bottom: -12px; background: #F5EEEA; padding-bottom: 4px" aria-label="Navegación principal">
+    <a href="Inicio.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 L10 3.5 L17 9.5 V17 H12.5 V12 H7.5 V17 H3 Z"></path></svg>Inicio</a>
+    <a href="Chat.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 H16 A1.5 1.5 0 0 1 17.5 6 V12.5 A1.5 1.5 0 0 1 16 14 H9 L5.5 17 V14 H4 A1.5 1.5 0 0 1 2.5 12.5 V6 A1.5 1.5 0 0 1 4 4.5 Z"></path></svg>Chat</a>
+    <a href="Pregunta.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"></circle><path d="M7.8 8 A2.3 2.3 0 1 1 10.8 10.2 C10.2 10.5 10 11 10 11.8"></path><path d="M10 14.3 L10 14.4"></path></svg>Pregunta</a>
+    <a href="Recuerdos.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"></rect><circle cx="7.5" cy="8.5" r="1.5"></circle><path d="M17.5 13 L13 9 L5 16"></path></svg>Recuerdos</a>
+    <a class="on" aria-current="page" href="Animo.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5"></circle><path d="M3.5 17.5 C4.5 13.5 7 12 10 12 C13 12 15.5 13.5 16.5 17.5"></path></svg>Yo</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const picked = st.mood || 'Bajón';
+const care = st.care === undefined ? true : st.care;
+const moods = ['Mal', 'Bajón', 'Normal', 'Bien', 'Feliz'].map((n) => {
+  const on = n === picked;
+  return {
+    name: n,
+    on: on,
+    style: on ? 'background: #A03A69; color: #FFFFFF; border: 2px solid #A03A69' : 'background: #FFFFFF; color: #3B2220; border: 2px solid #E3D3CC',
+    pick: () => this.setState({ mood: n })
+  };
+});
+const open = !!st.open;
+const qs = [
+  ['¿Qué te gusta comer?', 'Lomo saltado, sin dudarlo', 'Tu comida favorita'],
+  ['¿Cuál es tu lugar favorito?', 'La playa de Paracas', 'Un lugar que te haga feliz'],
+  ['¿Cuál es tu sueño?', '', 'Algo que quieras lograr'],
+  ['¿Qué canción te representa?', '', 'Una canción'],
+  ['¿Qué te hace reír siempre?', '', 'Algo que nunca falla'],
+  ['¿Cómo te gusta pasar un domingo?', '', 'Tu plan ideal']
+].map(a => ({ q: a[0], a: a[1], ph: a[2] }));
+return { moods: moods, care: care, toggle: () => this.setState({ care: !care }), open: open, arrow: open ? '⌃' : '⌄', toggleMe: () => this.setState({ open: !open }), qs: qs, answered: 2, sent: !!st.sent, writing: !st.sent, send: () => this.setState({ sent: true }), again: () => this.setState({ sent: false }) };
+}
+}
+</script>
+</body>
+</html>
