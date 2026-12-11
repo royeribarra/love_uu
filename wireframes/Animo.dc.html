@@ -70,6 +70,23 @@ a{color:#A03A69}a:hover{color:#3B2220}
     <span style="flex: 1 1 auto"><b style="font-size: 15px; display: block">Test del lenguaje del amor</b><span class="tiny">5 min · descubre cómo te gusta recibir cariño</span></span>
     <span style="font-weight: 800; color: #A03A69">›</span>
   </a>
+  <div style="display: flex; flex-direction: column; gap: 8px; background: #F5EEEA; border-top: 1px solid #E3D3CC; padding: 14px 0 4px; margin-top: 6px">
+    <div><b style="font-size: 15px; display: block">Ayúdanos a mejorar</b><span class="tiny">Love uu lo hacemos con ustedes</span></div>
+    <sc-if value="{{ writing }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="mejorar" style="font-size: 14px; font-weight: 700">¿Qué te gustaría que Love uu tuviera o hiciera mejor?</label>
+      <textarea id="mejorar" rows="3" placeholder="Cuéntanos lo que quieras: una idea, algo que no te gustó, algo que te encantó…" style="border-radius: 14px; border: 1px solid #E3D3CC; background: #FFFFFF; padding: 10px 12px; font-family: Nunito, sans-serif; font-size: 14px; color: #3B2220; resize: none; box-sizing: border-box"></textarea>
+      <button type="button" onClick="{{ send }}" style="min-height: 44px; border: 2px solid #A03A69; border-radius: 999px; background: transparent; color: #A03A69; font-family: Nunito, sans-serif; font-weight: 800; font-size: 15px; cursor: pointer">Enviar</button>
+      <div class="tiny">Solo lo lee el equipo de Love uu. Ana no lo ve.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="background: #FFFFFF; border-radius: 14px; padding: 12px; text-align: center"><div style="font-weight: 800">¡Gracias, Luis!</div><div style="font-size: 13px">Lo leemos todo y nos ayuda muchísimo.</div></div>
+      <button type="button" onClick="{{ again }}" style="min-height: 40px; border: none; background: transparent; color: #A03A69; font-family: Nunito, sans-serif; font-weight: 800; font-size: 14px; cursor: pointer">Escribir otro comentario</button>
+      </div>
+    </sc-if>
+  </div>
   <a href="Ajustes.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 800; font-size: 14px; color: #7A5A55">Ajustes y privacidad ›</a>
   <nav class="nav" style="margin-top: auto; position: sticky; bottom: -12px; background: #F5EEEA; padding-bottom: 4px" aria-label="Navegación principal">
     <a href="Inicio.dc.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 L10 3.5 L17 9.5 V17 H12.5 V12 H7.5 V17 H3 Z"></path></svg>Inicio</a>
@@ -104,7 +121,7 @@ const qs = [
   ['¿Qué te hace reír siempre?', '', 'Algo que nunca falla'],
   ['¿Cómo te gusta pasar un domingo?', '', 'Tu plan ideal']
 ].map(a => ({ q: a[0], a: a[1], ph: a[2] }));
-return { moods: moods, care: care, toggle: () => this.setState({ care: !care }), open: open, arrow: open ? '⌃' : '⌄', toggleMe: () => this.setState({ open: !open }), qs: qs, answered: 2 };
+return { moods: moods, care: care, toggle: () => this.setState({ care: !care }), open: open, arrow: open ? '⌃' : '⌄', toggleMe: () => this.setState({ open: !open }), qs: qs, answered: 2, sent: !!st.sent, writing: !st.sent, send: () => this.setState({ sent: true }), again: () => this.setState({ sent: false }) };
 }
 }
 </script>
