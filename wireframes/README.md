@@ -14,7 +14,7 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 2 | `Inicio.dc.html` | Inicio: contador con "Nuestras fechas", la mascota en su casita con cuidados diarios, "¿Cómo están hoy?", pregunta y zumbido |
 | 3 | `Pregunta.dc.html` | Pregunta del día con revelación mutua y coincidencias |
 | 4 | `Zumbido.dc.html` | Zumbido con cuatro patrones y límites |
-| 5 | `Animo.dc.html` | Yo: foto de perfil, ánimo, "necesito cuidados", Conóceme y test del lenguaje del amor |
+| 5 | `Animo.dc.html` | Yo: foto de perfil, ánimo, "necesito cuidados", Conóceme, test del lenguaje del amor y «Ayúdanos a mejorar» al final |
 | 6 | `Recuerdos.dc.html` | Espacio usado, línea del tiempo horizontal y banco de fotos |
 | 7 | `Widgets.dc.html` | Widgets en pareja y en Modo yo |
 | 8 | `Cerrar.dc.html` | Cerrar el espacio |
