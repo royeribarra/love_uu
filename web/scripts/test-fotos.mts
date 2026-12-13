@@ -255,7 +255,7 @@ const titles = tl.map((t) => t.title);
 assert.ok(titles.includes("Primera racha de 7 días"));
 assert.ok(titles.includes("Pancho subió al nivel 2"));
 assert.equal(titles.filter((t) => t.includes("racha")).length, 1);
-assert.ok(titles.includes("Cumplieron 1 año y 8 meses"), "mesiversario más reciente");
+assert.ok(!titles.includes("Cumplieron 1 año y 8 meses"), "pasado el año, solo aniversarios");
 assert.ok(titles.includes("Cumplieron 1 año"), "aniversario");
 assert.deepEqual(
   tl.map((t) => t.day),

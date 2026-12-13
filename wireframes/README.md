@@ -1,6 +1,6 @@
 # Wireframes del MVP · versión 2
 
-52 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
+53 pantallas de celular (390 × 844) con la marca Love uu aplicada. Se diseñaron en Claude Design como un prototipo navegable:
 
 https://claude.ai/artifact/FRfMqt5BXoubEeTzs85gzz
 
@@ -62,6 +62,7 @@ Esta carpeta guarda la fuente del lienzo: un archivo `.dc.html` por pantalla y `
 | 50 | `Notificaciones.dc.html` | Bandeja de notificaciones: se abre tocando el logo de Inicio, que muestra cuántas hay sin leer |
 | 51 | `Planes.dc.html` | Nuestros planes 💞: planes en común para agendar, álbum y ruleta (3 intentos al día) |
 | 52 | `AnimoMejorar.dc.html` | Yo completo: «Ayúdanos a mejorar» al final, una pregunta abierta que solo lee el equipo |
+| 53 | `Landing.dc.html` | Landing de venta: lo primero que se ve sin sesión. Funciones, por qué Love uu, privacidad, precio y preguntas, con menú fijo y botones para registrarse |
 
 ## Verlas como app
 
