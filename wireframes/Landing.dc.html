@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Love uu · Landing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A03A69}a:hover{color:#3B2220}
+.pet{background-image:url(/_blob/4f9e07f5d38ee51c7e96eb0a36ef6caa);background-size:300% 200%;background-repeat:no-repeat;background-color:#FFFFFF}
+.p1{background-position:0% 0%}
+.p4{background-position:0% 100%}
+.p6{background-position:100% 100%}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none;font-family:'Nunito',sans-serif}
+.h2{margin:0;font-family:'Fredoka',sans-serif;font-weight:700;font-size:24px;line-height:1.15}
+.kick{font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#A03A69}
+.feat{background:#FFFFFF;border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.feat .ico{width:40px;height:40px;border-radius:12px;background:#F7D5DC;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.feat b{display:block;font-size:15px}
+.feat span{font-size:13px;line-height:1.45;color:#7A5A55}
+.step{display:flex;gap:12px;align-items:center}
+.step .n{width:34px;height:34px;border-radius:50%;background:#A03A69;color:#FFFFFF;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cmp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);font-size:13px;line-height:1.35}
+.cmp > div{padding:10px 8px;border-top:1px solid #EFE4DF}
+.cmp .hd{border-top:none;font-weight:800;font-size:12px;text-align:center}
+.cmp .us{background:#FBEFF2;text-align:center;font-weight:800;color:#A03A69}
+.cmp .them{text-align:center;color:#7A5A55}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:10px 16px 12px;padding:4px;background:#FFFFFF;border-radius:999px;box-shadow:0 2px 8px rgba(59,34,32,0.08)}
+.menu a{display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:999px;font-size:13px;font-weight:800;color:#3B2220;text-decoration:none}
+.menu a:hover{background:#F7D5DC;color:#A03A69}
+.cta{padding:4px 20px 28px}
+.faq{background:#FFFFFF;border-radius:16px;padding:12px 14px}
+.faq b{display:block;font-size:14px}
+.faq span{font-size:13px;line-height:1.45;color:#7A5A55}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5EEEA; font-family: 'Nunito', sans-serif; color: #3B2220; display: flex; flex-direction: column; overflow-y: auto; scroll-behavior: smooth">
+
+  <!-- Barra con menú (queda fija arriba al bajar) -->
+  <div style="position: sticky; top: 0; z-index: 2; background: #F5EEEA; box-shadow: 0 6px 12px -8px rgba(59, 34, 32, 0.25)">
+  <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 0">
+    <div style="display: flex; align-items: baseline; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.03em; color: #A03A69">love u<svg width="9" height="8" viewBox="0 0 20 18" aria-hidden="true" style="margin: 0 2px"><path d="M10 17.5C10 17.5 0.5 11.5 0.5 5.6C0.5 2.6 2.9 0.5 5.6 0.5C7.5 0.5 9.1 1.6 10 3.2C10.9 1.6 12.5 0.5 14.4 0.5C17.1 0.5 19.5 2.6 19.5 5.6C19.5 11.5 10 17.5 10 17.5Z" fill="#E8697D"></path></svg>u</div>
+    <div style="display: flex; align-items: center; gap: 6px">
+      <a href="Registro.dc.html" style="font-weight: 800; font-size: 13px; color: #3B2220; text-decoration: none; min-height: 40px; padding: 0 8px; display: flex; align-items: center">Iniciar sesión</a>
+      <a href="Registro.dc.html" style="font-weight: 800; font-size: 13px; color: #FFFFFF; background: #A03A69; border-radius: 999px; text-decoration: none; min-height: 40px; padding: 0 16px; display: flex; align-items: center; box-shadow: 0 4px 12px rgba(160, 58, 105, 0.35)">Registrarse</a>
+    </div>
+  </div>
+  <nav class="menu" aria-label="Secciones">
+    <a href="#funciones">Funciones</a>
+    <a href="#por-que">Por qué</a>
+    <a href="#precio">Precio</a>
+    <a href="#preguntas">Preguntas</a>
+  </nav>
+  </div>
+
+  <!-- 1. Portada -->
+  <section style="padding: 26px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+    <div class="kick">La app para parejas, hecha en Perú</div>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.05">Cuiden su amor un poquito cada día</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #7A5A55">Una pregunta al día, una mascota que cuidan entre los dos y todos sus recuerdos en un solo lugar. Solo para ustedes dos.</p>
+    <div style="display: flex; gap: 10px; justify-content: center; padding: 6px 0">
+      <div class="pet p1" role="img" aria-label="Perrito saludando" style="width: 150px; height: 126px; border-radius: 24px"></div>
+    </div>
+    <a class="btn" href="Registro.dc.html" style="background: #A03A69; color: #FFFFFF">Crear nuestro espacio gratis</a>
+    <div style="text-align: center; font-size: 13px; color: #7A5A55">Gratis para siempre lo esencial · sin tarjeta</div>
+  </section>
+
+  <!-- 2. Cómo funciona -->
+  <section id="como" style="padding: 26px 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+    <div class="kick">Cómo funciona</div>
+    <h2 class="h2">Listos en 2 minutos</h2>
+    <div class="step"><div class="n">1</div><div><b>Crea tu cuenta</b><div style="font-size: 13px; color: #7A5A55">Con tu cuenta de Google, en un toque.</div></div></div>
+    <div class="step"><div class="n">2</div><div><b>Invita a tu pareja</b><div style="font-size: 13px; color: #7A5A55">Le llega tu invitación por WhatsApp.</div></div></div>
+    <div class="step"><div class="n">3</div><div><b>Adopten su mascota</b><div style="font-size: 13px; color: #7A5A55">Le ponen nombre y empiezan su racha.</div></div></div>
+  </section>
+
+  <!-- 3. Funcionalidades -->
+  <section id="funciones" style="scroll-margin-top: 110px; padding: 28px 20px; display: flex; flex-direction: column; gap: 10px">
+    <div class="kick">Lo que pueden hacer</div>
+    <h2 class="h2" style="margin-bottom: 4px">Todo lo que una relación necesita, en una app</h2>
+    <div class="feat"><div class="ico">💬</div><div><b>Pregunta del día</b><span>Cada día una pregunta nueva. Ven la respuesta del otro solo cuando los dos respondieron.</span></div></div>
+    <div class="feat"><div class="ico">🐶</div><div><b>Una mascota de los dos</b><span>La alimentan, juegan y la bañan entre los dos. Si responden juntos, su racha crece.</span></div></div>
+    <div class="feat"><div class="ico">📸</div><div><b>Sus recuerdos</b><span>Fotos y momentos en una línea del tiempo que empieza el día que se conocieron.</span></div></div>
+    <div class="feat"><div class="ico">📅</div><div><b>Nuestras fechas</b><span>Mesarios, aniversarios y cumpleaños, con aviso unos días antes. Nunca más un olvido.</span></div></div>
+    <div class="feat"><div class="ico">🎡</div><div><b>Nuestros planes</b><span>Eligen planes por separado y ven en cuáles coinciden. ¿Indecisos? La ruleta elige por ustedes.</span></div></div>
+    <div class="feat"><div class="ico">💗</div><div><b>Zumbidos y ánimo</b><span>Un «te pienso» con un toque, y avisar cuando necesitas mimos sin tener que explicarlo.</span></div></div>
+    <div class="feat"><div class="ico">💌</div><div><b>Conóceme y lenguaje del amor</b><span>Descubran cómo le gusta al otro recibir cariño, con un test de 5 minutos.</span></div></div>
+  </section>
+
+  <div class="cta"><a class="btn" href="Registro.dc.html" style="background: #A03A69; color: #FFFFFF">Crear nuestro espacio gratis</a></div>
+
+  <!-- 4. Diferenciales -->
+  <section id="por-que" style="scroll-margin-top: 110px; padding: 28px 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+    <div class="kick">Por qué Love uu</div>
+    <h2 class="h2">Hecha para parejas como ustedes</h2>
+    <div class="cmp" role="table" aria-label="Love uu comparada con otras apps de pareja">
+      <div class="hd" role="columnheader"></div>
+      <div class="hd us" role="columnheader" style="border-radius: 12px 12px 0 0">Love uu</div>
+      <div class="hd them" role="columnheader">Otras apps</div>
+
+      <div role="cell"><b>En español de verdad</b></div><div class="us" role="cell">✓ Hecha en Perú</div><div class="them" role="cell">Traducidas del inglés</div>
+      <div role="cell"><b>Fechas de aquí</b></div><div class="us" role="cell">✓ Feriados del Perú y mesarios</div><div class="them" role="cell">Fechas de otro país</div>
+      <div role="cell"><b>Cómo pagas</b></div><div class="us" role="cell">✓ Con Yape</div><div class="them" role="cell">Tarjeta internacional</div>
+      <div role="cell"><b>Una suscripción</b></div><div class="us" role="cell">✓ Uno paga, los dos disfrutan</div><div class="them" role="cell">Muchas veces, cada uno</div>
+      <div role="cell"><b>Cobros automáticos</b></div><div class="us" role="cell">✓ Nunca: pagas cuando quieres</div><div class="them" role="cell">Se renueva solo</div>
+      <div role="cell"><b>Mascota de los dos</b></div><div class="us" role="cell">✓ La cuidan juntos</div><div class="them" role="cell">—</div>
+      <div role="cell"><b>Si terminan</b></div><div class="us" role="cell" style="border-radius: 0 0 12px 12px">✓ Modo yo te acompaña</div><div class="them" role="cell">Se borra todo</div>
+    </div>
+    <div style="font-size: 12px; color: #7A5A55">Comparación con las apps de pareja más usadas en la región.</div>
+  </section>
+
+  <!-- 5. Privacidad -->
+  <section id="privacidad" style="scroll-margin-top: 110px; padding: 28px 20px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; gap: 14px; align-items: center">
+      <div style="flex: 1 1 0; min-width: 0">
+        <div class="kick">Privacidad</div>
+        <h2 class="h2" style="margin-top: 6px">Tú decides qué ve tu pareja</h2>
+      </div>
+      <div class="pet p6" role="img" aria-label="Perrito pensativo" style="width: 96px; height: 81px; border-radius: 18px; flex-shrink: 0"></div>
+    </div>
+    <div class="feat"><div class="ico">🔒</div><div><b>Sus fotos son solo de ustedes</b><span>Nadie más las ve. Ni otros usuarios, ni anuncios.</span></div></div>
+    <div class="feat"><div class="ico">🙈</div><div><b>Tu ánimo y tu ciclo, si tú quieres</b><span>Todo lo personal está apagado hasta que tú lo activas.</span></div></div>
+    <div class="feat"><div class="ico">📦</div><div><b>Tus datos, tuyos</b><span>Puedes descargarlos o borrar tu cuenta cuando quieras.</span></div></div>
+  </section>
+
+  <div class="cta"><a class="btn" href="Registro.dc.html" style="background: #A03A69; color: #FFFFFF">Crear nuestro espacio gratis</a></div>
+
+  <!-- 6. Precio -->
+  <section id="precio" style="scroll-margin-top: 110px; padding: 28px 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+    <div class="kick">Precio</div>
+    <h2 class="h2">Gratis para empezar. Plus si quieren más.</h2>
+    <div style="border: 2px solid #E3D3CC; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+      <div style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 20px">Gratis</div>
+      <div style="font-size: 14px; line-height: 1.5">Pregunta del día, mascota, chat, recuerdos, fechas, planes y zumbidos. Para siempre.</div>
+    </div>
+    <div style="border: 2px solid #A03A69; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px; background: #FBEFF2">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 20px; color: #A03A69">Plus</div><div style="font-weight: 800">S/ 11.90 al mes</div></div>
+      <div style="font-size: 14px; line-height: 1.5">50 GB para sus recuerdos y 50 créditos de regalo al mes. Uno paga, los dos disfrutan.</div>
+      <div style="font-size: 12px; color: #7A5A55">O S/ 99.90 al año. Pagan con Yape, sin cobros automáticos.</div>
+    </div>
+  </section>
+
+  <!-- 7. Preguntas -->
+  <section id="preguntas" style="scroll-margin-top: 110px; padding: 28px 20px; display: flex; flex-direction: column; gap: 10px">
+    <div class="kick">Preguntas frecuentes</div>
+    <div class="faq"><b>¿Mi pareja tiene que crear una cuenta?</b><span>Sí, cada uno tiene la suya. Le mandas una invitación y se unen a su espacio.</span></div>
+    <div class="faq"><b>¿Tengo que descargar algo?</b><span>No. Se abre en el navegador y la puedes agregar a la pantalla de inicio de tu celular.</span></div>
+    <div class="faq"><b>¿Qué pasa si terminamos?</b><span>Sus recuerdos se guardan en una cápsula cerrada y cada uno decide qué hacer. Mientras, el Modo yo te acompaña.</span></div>
+    <div class="faq"><b>¿Puedo usarla si aún no tengo pareja en la app?</b><span>Sí. Puedes explorar y armar tu perfil mientras tu pareja se une.</span></div>
+  </section>
+
+  <!-- 8. Cierre -->
+  <section style="padding: 32px 20px 40px; background: #A03A69; color: #FFFFFF; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; margin-top: auto">
+    <div class="pet p4" role="img" aria-label="Perrito panza arriba pidiendo mimos" style="width: 110px; height: 92px; border-radius: 20px"></div>
+    <h2 class="h2" style="color: #FFFFFF; font-size: 28px">Su espacio los está esperando</h2>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #F7D5DC">Créenlo hoy y mañana ya tienen su primera pregunta.</p>
+    <a class="btn" href="Registro.dc.html" style="background: #FFFFFF; color: #A03A69; width: 100%">Crear nuestro espacio gratis</a>
+    <a href="Registro.dc.html" style="color: #FFFFFF; font-weight: 800; font-size: 14px; min-height: 44px; display: flex; align-items: center">Ya tengo cuenta · Entrar</a>
+    <div style="font-size: 12px; color: #F7D5DC"><a href="Terminos.dc.html" style="color: #F7D5DC">Términos</a> · <a href="Privacidad.dc.html" style="color: #F7D5DC">Privacidad</a></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
