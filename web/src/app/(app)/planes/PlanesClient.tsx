@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { markPlanDoneAction, schedulePlanAction, spinPlansAction } from "@/app/(app)/acciones";
 import {
   Sheet,
   sheetCard,
@@ -13,18 +14,18 @@ import {
 } from "@/components/Sheet";
 import { longDateEs, shortDateEs } from "@/lib/dates";
 import type { PlansView } from "@/lib/plans";
-import { useStored } from "@/lib/useStored";
+import type { PlanState } from "@/lib/couple-plans";
 
 /**
  * «Nuestros planes 💞»: los planes en los que coincidieron (para agendar), su álbum de planes
  * cumplidos y la ruleta para sortear uno (3 intentos al día).
- * VISTA PREVIA: lo agendado, los planes cumplidos y los intentos de la ruleta se guardan solo en
- * este navegador. Pendiente para Royer: guardarlos por pareja, mostrar lo agendado en Nuestras
- * fechas y enviar los recordatorios (1 día antes y 2 horas antes) a los dos.
+ * Lo agendado, lo cumplido y la ruleta se guardan por pareja en la base (couple_plans y
+ * plan_spins): los dos ven lo mismo y los 3 intentos de la ruleta son de la pareja.
+ * Pendiente: mostrar lo agendado en Nuestras fechas y los recordatorios (1 día y 2 horas antes).
  */
 const MAX_SPINS = 3;
 type Agenda = Record<string, { date: string; time: string }>;
-type Ruleta = { day: string; n: number; pick: number | null };
+type Ruleta = { n: number; pick: number | null };
 
 const COLORS = ["#F7D5DC", "#A03A69", "#E8697D", "#F2B5C1"];
 
@@ -41,18 +42,36 @@ const styles = `
 type Props = {
   view: PlansView;
   partner: string;
-  coupleId: string;
+  planState: PlanState;
   today: string;
   suggested: string;
 };
 
-export default function PlanesClient({ view, partner, coupleId, today, suggested }: Props) {
+export default function PlanesClient({ view, partner, planState, today, suggested }: Props) {
   const router = useRouter();
   const plans = view.matches;
-  const [agenda, setAgenda] = useStored<Agenda>(`loveuu:planes-agenda:${coupleId}`, {});
-  const [hechos, setHechos] = useStored<string[]>(`loveuu:planes-hechos:${coupleId}`, []);
-  const [stored, setRuleta] = useStored<Ruleta | null>(`loveuu:ruleta:${coupleId}`, null);
-  const ruleta = stored && stored.day === today ? stored : { day: today, n: 0, pick: null };
+  // En pantalla se trabaja con el texto del plan; en el servidor, con su id.
+  const idOf = new Map(view.matchCards.map((c) => [c.text, c.id]));
+  const textOf = new Map(view.matchCards.map((c) => [c.id, c.text]));
+  const [agenda, setAgenda] = useState<Agenda>(() =>
+    Object.fromEntries(
+      Object.entries(planState.agenda)
+        .filter(([id]) => textOf.has(id))
+        .map(([id, a]) => [textOf.get(id)!, a]),
+    ),
+  );
+  const [hechos, setHechos] = useState<string[]>(() =>
+    planState.done.filter((id) => textOf.has(id)).map((id) => textOf.get(id)!),
+  );
+  const pickIndex = (id: string | null) => {
+    const k = id ? plans.indexOf(textOf.get(id) ?? "") : -1;
+    return k >= 0 ? k : null;
+  };
+  const [ruleta, setRuleta] = useState<Ruleta>(() => ({
+    n: planState.spins.n,
+    pick: pickIndex(planState.spins.pick),
+  }));
+  const [, startTransition] = useTransition();
 
   const [agendar, setAgendar] = useState<string | null>(null);
   const [date, setDate] = useState(suggested);
@@ -74,10 +93,19 @@ export default function PlanesClient({ view, partner, coupleId, today, suggested
   }
 
   function saveAgenda() {
-    if (!agendar || !date) return;
-    setAgenda({ ...agenda, [agendar]: { date, time } });
-    setStatus(`Agendado: «${agendar}» el ${longDateEs(date).toLowerCase()} a las ${time}.`);
+    const id = agendar ? idOf.get(agendar) : undefined;
+    if (!agendar || !id || !date) return;
+    const plan = agendar;
     setAgendar(null);
+    startTransition(async () => {
+      const res = await schedulePlanAction(id, date, time);
+      if (res?.ok) {
+        setAgenda((a) => ({ ...a, [plan]: { date, time } }));
+        setStatus(`Agendado: «${plan}» el ${longDateEs(date).toLowerCase()} a las ${time}.`);
+      } else {
+        setStatus("No se pudo agendar: elige una fecha desde hoy y dentro del próximo año.");
+      }
+    });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -88,10 +116,14 @@ export default function PlanesClient({ view, partner, coupleId, today, suggested
 
   function spin() {
     if (left <= 0 || !plans.length || spinning) return;
-    let k = Math.floor(Math.random() * plans.length);
-    if (plans.length > 1 && k === ruleta.pick) k = (k + 1) % plans.length;
-    setSpinning(true);
-    setRuleta({ day: today, n: ruleta.n + 1, pick: k });
+    // El servidor elige el plan y cuenta el intento (los 3 intentos son de la pareja).
+    startTransition(async () => {
+      const res = await spinPlansAction();
+      if (!res) return;
+      const k = pickIndex(res.pick);
+      if (res.ok && k !== null) setSpinning(true);
+      setRuleta({ n: res.n, pick: k });
+    });
   }
 
   const triesLine =
@@ -513,9 +545,14 @@ export default function PlanesClient({ view, partner, coupleId, today, suggested
             key={p}
             type="button"
             onClick={() => {
-              setHechos([...hechos, p]);
+              const id = idOf.get(p);
               setFotoOpen(false);
-              router.push("/nuevo-recuerdo");
+              if (!id) return;
+              setHechos((h) => [...h, p]);
+              startTransition(async () => {
+                await markPlanDoneAction(id);
+                router.push("/nuevo-recuerdo");
+              });
             }}
             style={sheetSecondary}
           >

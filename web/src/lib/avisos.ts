@@ -3,10 +3,11 @@ import type { Route } from "next";
 import type { Db } from "@/db/types";
 import { memories } from "@/db/schema";
 import { BUZZ_PATTERNS, buzzesSince } from "@/lib/buzz";
-import { lowerFirst, mesarioEs, nextCelebration, weekStart } from "@/lib/dates";
+import { dayMonthEs, lowerFirst, mesarioEs, nextCelebration, weekStart } from "@/lib/dates";
 import { getPartnerMood } from "@/lib/mood";
 import { getPlansView } from "@/lib/plans";
 import { getQuestionView } from "@/lib/question";
+import { getProposals } from "@/lib/proposals";
 
 /**
  * Bandeja de notificaciones (el logo de Inicio con el número encima).
@@ -41,7 +42,7 @@ export async function getAvisos(
 ): Promise<Aviso[]> {
   const { coupleId, userId, partnerId, partner, today } = input;
   const since = new Date(Date.now() - 7 * DAY_MS);
-  const [buzzes, mems, question, mood, plans] = await Promise.all([
+  const [buzzes, mems, question, mood, plans, proposals] = await Promise.all([
     buzzesSince(db, coupleId, userId, since),
     db
       .select({ id: memories.id, title: memories.title, at: memories.createdAt })
@@ -59,9 +60,32 @@ export async function getAvisos(
     getQuestionView(db, { coupleId, userId, partnerId, today }),
     getPartnerMood(db, partnerId, today),
     getPlansView(db, { coupleId, userId, partnerId, week: weekStart(today) }),
+    getProposals(db, coupleId, userId),
   ]);
 
   const out: Aviso[] = [];
+  const fecha = proposals.theirs.started_on;
+  if (fecha) {
+    out.push({
+      id: `fecha-${fecha.value}`,
+      emoji: "🗓",
+      who: partner,
+      text: `dice que empezaron el ${dayMonthEs(fecha.value)}. ¿Cuál es la correcta?`,
+      at: fecha.at,
+      href: "/inicio",
+    });
+  }
+  const nombre = proposals.theirs.pet_name;
+  if (nombre) {
+    out.push({
+      id: `nombre-${nombre.value}`,
+      emoji: "🐾",
+      who: partner,
+      text: `sugiere otro nombre para su mascota: «${nombre.value}»`,
+      at: nombre.at,
+      href: "/inicio",
+    });
+  }
   if (question.partnerAnswered && !question.mine) {
     out.push({
       id: `pregunta-${today}`,

@@ -78,6 +78,34 @@
       "when": 1795908531081,
       "tag": "0010_privacidad",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797202272870,
+      "tag": "0011_mascota_cuidados",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797203533117,
+      "tag": "0012_propuestas_pareja",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797204476558,
+      "tag": "0013_nuestros_planes",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797206324727,
+      "tag": "0014_recordatorios_planes",
+      "breakpoints": true
     }
   ]
 }

@@ -1,58 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { answerProposalAction, cancelProposalAction, proposeAction } from "@/app/(app)/acciones";
 import { fullDateEs } from "@/lib/dates";
-import { useStored } from "@/lib/useStored";
 import { Sheet, sheetCard, sheetInput, sheetPrimary, sheetSecondary, sheetTitle } from "./Sheet";
 
 /**
  * El contador "247 días": al tocarlo se ve la fecha de inicio y se puede proponer otra.
  * La fecha cambia para los dos solo cuando el otro la acepta.
- * VISTA PREVIA: la propuesta se guarda solo en este navegador (por persona, para poder probarlo
- * entrando con los dos perfiles). Pendiente para Royer: guardar la propuesta en la base,
- * avisarle a la pareja y, si la acepta, cambiar couples.started_on.
+ * La propuesta se guarda en la base (couple_proposals); al aceptarla cambia couples.started_on.
  */
-export const fechaKey = (userId: string) => `loveuu:fecha-propuesta:${userId}`;
-const key = fechaKey;
 
 export function FechaInicio({
   label,
   startedOn,
   today,
-  userId,
   partnerId,
   partner,
+  mine,
+  theirs,
 }: {
   label: string;
   startedOn: string;
   today: string;
-  userId: string;
   partnerId: string | null;
   partner: string;
+  /** Fecha que propuse yo y que mi pareja aún no responde. */
+  mine?: string;
+  /** Fecha que propuso mi pareja. */
+  theirs?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [mine, setMine] = useStored<string | null>(key(userId), null);
-  const [theirs, setTheirs] = useStored<string | null>(key(partnerId ?? "nadie"), null);
   const [date, setDate] = useState(startedOn);
   const [status, setStatus] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
   const incoming = partnerId && theirs && theirs !== startedOn ? theirs : null;
   const outgoing = mine && mine !== startedOn ? mine : null;
 
   function answer(keep: boolean) {
-    setTheirs(null);
-    setStatus(
-      keep
-        ? `Se mantiene el ${fullDateEs(startedOn)}. Le avisamos a ${partner}.`
-        : `Listo: ahora cuentan desde el ${fullDateEs(incoming!)}. (Vista previa: el cambio real lo conecta Royer).`,
-    );
+    if (!incoming) return;
+    const seen = incoming;
+    startTransition(async () => {
+      const res = await answerProposalAction("started_on", !keep, seen);
+      if (!res?.ok) {
+        setStatus(`${partner} cambió su propuesta. Revísala de nuevo.`);
+        return;
+      }
+      setStatus(
+        keep
+          ? `Se mantiene el ${fullDateEs(startedOn)}. Le avisamos a ${partner}.`
+          : `Listo: ahora cuentan desde el ${fullDateEs(seen)}.`,
+      );
+    });
   }
-
   function propose() {
     if (!date || date === startedOn || date > today) return;
-    setMine(date);
-    setStatus(`Le enviamos tu propuesta a ${partner}. La fecha cambia solo si la acepta.`);
+    startTransition(async () => {
+      const res = await proposeAction("started_on", date);
+      setStatus(
+        res?.ok
+          ? `Le enviamos tu propuesta a ${partner}. La fecha cambia solo si la acepta.`
+          : "Esa fecha no se puede usar.",
+      );
+    });
   }
-
+  function cancel() {
+    startTransition(async () => {
+      await cancelProposalAction("started_on");
+      setStatus(null);
+    });
+  }
   return (
     <>
       <button
@@ -95,6 +112,7 @@ export function FechaInicio({
               <button
                 type="button"
                 onClick={() => answer(false)}
+                disabled={pending}
                 style={{ ...sheetPrimary, flex: "1 1 0" }}
               >
                 {fullDateEs(incoming).replace(/ de \d{4}$/, "")}
@@ -102,6 +120,7 @@ export function FechaInicio({
               <button
                 type="button"
                 onClick={() => answer(true)}
+                disabled={pending}
                 style={{ ...sheetSecondary, flex: "1 1 0" }}
               >
                 {fullDateEs(startedOn).replace(/ de \d{4}$/, "")}
@@ -115,7 +134,7 @@ export function FechaInicio({
               <div>
                 Propusiste el <b>{fullDateEs(outgoing)}</b>. Esperando que {partner} lo confirme.
               </div>
-              <button type="button" onClick={() => setMine(null)} style={sheetSecondary}>
+              <button type="button" onClick={cancel} disabled={pending} style={sheetSecondary}>
                 Cancelar mi propuesta
               </button>
             </div>
@@ -138,7 +157,7 @@ export function FechaInicio({
                 <button
                   type="button"
                   onClick={propose}
-                  disabled={!date || date === startedOn || date > today}
+                  disabled={pending || !date || date === startedOn || date > today}
                   style={sheetSecondary}
                 >
                   Enviar a {partner}

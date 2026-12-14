@@ -16,9 +16,24 @@ import {
 import { MOOD_IDS, saveMood } from "@/lib/mood";
 import { MAX_PHOTOS_PER_MEMORY } from "@/lib/photos";
 import { getStorage } from "@/lib/storage";
-import { answerPlan, resetMyPlans } from "@/lib/plans";
+import { answerPlan, getPlansView, resetMyPlans } from "@/lib/plans";
+import {
+  markPlanDone,
+  schedulePlan,
+  spinPlans,
+  type ScheduleResult,
+  type SpinResult,
+} from "@/lib/couple-plans";
+import { doCare, type CareResult } from "@/lib/petcare";
 import { REACTIONS, answerQuestion, reactToPartner, type AnswerResult } from "@/lib/question";
-import { removeSubscription, saveSubscription, sendToPartner } from "@/lib/push";
+import { removeSubscription, saveSubscription, sendToPartner, sendToUser } from "@/lib/push";
+import {
+  answerProposal,
+  cancelProposal,
+  propose,
+  type AnswerProposalResult,
+  type ProposeResult,
+} from "@/lib/proposals";
 import { requireAccount, requireReady, requireSpace } from "@/lib/session";
 import { firstName } from "@/lib/ui";
 import { settingsPatch, updateSettings, type SettingsPatch } from "@/lib/settings";
@@ -248,4 +263,121 @@ export async function saveChatPhotoAction(messageId: string): Promise<string | n
   if (!res.ok) return null;
   revalidatePath("/recuerdos");
   return res.id;
+}
+
+/* ───────────── Cuidados de la mascota ───────────── */
+
+export async function petCareAction(kind: string): Promise<CareResult | null> {
+  const parsed = z.enum(["feed", "play", "bath"]).safeParse(kind);
+  if (!parsed.success) return null;
+  // También mientras se espera a la pareja: la mascota ya existe y es del espacio.
+  const state = await requireSpace();
+  if (!state.couple || !state.pet) return null;
+  return doCare(await getDb(), {
+    coupleId: state.couple.id,
+    userId: state.user.id,
+    kind: parsed.data,
+    today: todayLima(),
+  });
+}
+
+/* ───────────── Propuestas: fecha de inicio y nombre de la mascota ───────────── */
+
+const proposalKind = z.enum(["started_on", "pet_name"]);
+const PROPOSAL_TEXT = {
+  started_on: "propone otra fecha de inicio. ¿Cuál es la correcta?",
+  pet_name: "sugiere otro nombre para su mascota",
+} as const;
+
+export async function proposeAction(kind: string, value: string): Promise<ProposeResult | null> {
+  const k = proposalKind.safeParse(kind);
+  if (!k.success || typeof value !== "string" || value.length > 40) return null;
+  const c = await ctx();
+  const res = await propose(c.db, { ...c, kind: k.data, value });
+  if (res.ok) {
+    const me = await myName();
+    after(() =>
+      sendToPartner(c.db, c.coupleId, c.userId, {
+        title: me,
+        body: `${me} ${PROPOSAL_TEXT[k.data]}`,
+        url: "/inicio",
+        tag: `propuesta-${k.data}`,
+        quiet: true,
+      }),
+    );
+  }
+  revalidatePath("/inicio");
+  return res;
+}
+
+export async function cancelProposalAction(kind: string): Promise<boolean> {
+  const k = proposalKind.safeParse(kind);
+  if (!k.success) return false;
+  const c = await ctx();
+  await cancelProposal(c.db, { ...c, kind: k.data });
+  revalidatePath("/inicio");
+  return true;
+}
+
+export async function answerProposalAction(
+  kind: string,
+  accept: boolean,
+  seen: string,
+): Promise<AnswerProposalResult | null> {
+  const k = proposalKind.safeParse(kind);
+  if (!k.success || typeof accept !== "boolean" || typeof seen !== "string") return null;
+  const c = await ctx();
+  const res = await answerProposal(c.db, { ...c, kind: k.data, accept, seen });
+  if (res.ok) {
+    const me = await myName();
+    const what = k.data === "pet_name" ? `el nombre «${res.value}»` : "la fecha que propusiste";
+    after(() =>
+      sendToUser(c.db, res.proposerId, {
+        title: me,
+        body: res.accepted ? `${me} aceptó ${what} 💕` : `${me} prefirió mantener lo que estaba`,
+        url: "/inicio",
+        tag: `propuesta-${k.data}`,
+        quiet: true,
+      }),
+    );
+  }
+  revalidatePath("/inicio");
+  return res;
+}
+
+/* ───────────── Nuestros planes: agendar, cumplidos y ruleta ───────────── */
+
+/** Pareja activa y sus planes en común de esta semana (solo sobre esos se puede actuar). */
+async function planCtx() {
+  const c = await ctx();
+  const view = await getPlansView(c.db, { ...c, week: weekStart(c.today) });
+  return { ...c, matchIds: view.matchCards.map((m) => m.id) };
+}
+
+export async function schedulePlanAction(
+  planCardId: string,
+  date: string,
+  time: string,
+): Promise<ScheduleResult | null> {
+  if (!z.uuid().safeParse(planCardId).success) return null;
+  if (typeof date !== "string" || typeof time !== "string") return null;
+  const c = await planCtx();
+  const res = await schedulePlan(c.db, { ...c, planCardId, date, time });
+  revalidatePath("/planes");
+  return res;
+}
+
+export async function markPlanDoneAction(planCardId: string): Promise<boolean> {
+  if (!z.uuid().safeParse(planCardId).success) return false;
+  const c = await planCtx();
+  const ok = await markPlanDone(c.db, { ...c, planCardId });
+  revalidatePath("/planes");
+  return ok;
+}
+
+export async function spinPlansAction(): Promise<SpinResult | null> {
+  const c = await planCtx();
+  const res = await spinPlans(c.db, c);
+  revalidatePath("/planes");
+  return res;
 }

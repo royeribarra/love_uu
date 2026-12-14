@@ -14,7 +14,9 @@ import {
   journalEntries,
   memories,
   messages,
+  coupleProposals,
   moods,
+  petCare,
   payments,
   photos,
   planAnswers,
@@ -117,6 +119,20 @@ export async function buildUserExport(db: Db, userId: string) {
       .from(moods)
       .where(eq(moods.userId, userId))
       .orderBy(asc(moods.day))
+      .limit(LIMIT),
+    propuestasAbiertas: await db
+      .select({
+        tipo: coupleProposals.kind,
+        valor: coupleProposals.value,
+        propuestaEl: coupleProposals.createdAt,
+      })
+      .from(coupleProposals)
+      .where(eq(coupleProposals.userId, userId)),
+    cuidadosDeLaMascota: await db
+      .select({ dia: petCare.day, cuidado: petCare.kind, hechoEl: petCare.createdAt })
+      .from(petCare)
+      .where(eq(petCare.userId, userId))
+      .orderBy(asc(petCare.createdAt))
       .limit(LIMIT),
     mensajesQueEnviaste: await db
       .select({

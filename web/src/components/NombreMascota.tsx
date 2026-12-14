@@ -1,53 +1,65 @@
 "use client";
 
-import { useState } from "react";
-import { useStored } from "@/lib/useStored";
+import { useState, useTransition } from "react";
+import { answerProposalAction, cancelProposalAction, proposeAction } from "@/app/(app)/acciones";
 import { Sheet, sheetCard, sheetInput, sheetPrimary, sheetSecondary, sheetTitle } from "./Sheet";
 
 /**
  * Lápiz junto al nombre de la mascota. La mascota es de los dos, así que el nombre nuevo se
  * sugiere y cambia solo si la pareja dice que sí («Ana sugiere llamarlo Toby. ¿Te gusta?»).
- * VISTA PREVIA: la sugerencia se guarda solo en este navegador (por persona). Pendiente para
- * Royer: guardarla en la base, avisarle a la pareja y cambiar pets.name si la acepta.
+ * La sugerencia se guarda en la base (couple_proposals); al aceptarla cambia pets.name.
  */
-export const nombreKey = (userId: string) => `loveuu:nombre-sugerido:${userId}`;
-const key = nombreKey;
 
 export function NombreMascota({
   name,
-  userId,
-  partnerId,
   partner,
+  mine,
+  theirs,
 }: {
   name: string;
-  userId: string;
-  partnerId: string;
   partner: string;
+  /** Nombre que sugerí yo y que mi pareja aún no responde. */
+  mine?: string;
+  /** Nombre que sugirió mi pareja. */
+  theirs?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [mine, setMine] = useStored<string | null>(key(userId), null);
-  const [theirs, setTheirs] = useStored<string | null>(key(partnerId), null);
+  const [pending, startTransition] = useTransition();
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const incoming = theirs && theirs !== name ? theirs : null;
   const clean = draft.trim().slice(0, 20);
 
   function answer(accept: boolean) {
-    setTheirs(null);
-    setStatus(
-      accept
-        ? `¡Ahora se llama ${incoming}! (Vista previa: el cambio real lo conecta Royer).`
-        : `Sigue llamándose ${name}. Le avisamos a ${partner}.`,
-    );
+    if (!incoming) return;
+    const seen = incoming;
+    startTransition(async () => {
+      const res = await answerProposalAction("pet_name", accept, seen);
+      if (!res?.ok) {
+        setStatus(`${partner} cambió su sugerencia. Revísala de nuevo.`);
+        return;
+      }
+      setStatus(
+        accept ? `¡Ahora se llama ${seen}!` : `Sigue llamándose ${name}. Le avisamos a ${partner}.`,
+      );
+    });
   }
-
   function suggest() {
     if (!clean || clean === name) return;
-    setMine(clean);
-    setDraft("");
-    setStatus(`Le enviamos tu sugerencia a ${partner}.`);
+    startTransition(async () => {
+      const res = await proposeAction("pet_name", clean);
+      if (res?.ok) {
+        setDraft("");
+        setStatus(`Le enviamos tu sugerencia a ${partner}.`);
+      } else setStatus("Ese nombre no se puede usar.");
+    });
   }
-
+  function cancel() {
+    startTransition(async () => {
+      await cancelProposalAction("pet_name");
+      setStatus(null);
+    });
+  }
   return (
     <>
       <button
@@ -98,6 +110,7 @@ export function NombreMascota({
               <button
                 type="button"
                 onClick={() => answer(true)}
+                disabled={pending}
                 style={{ ...sheetPrimary, flex: "1 1 0" }}
               >
                 Sí, {incoming}
@@ -105,6 +118,7 @@ export function NombreMascota({
               <button
                 type="button"
                 onClick={() => answer(false)}
+                disabled={pending}
                 style={{ ...sheetSecondary, flex: "1 1 0" }}
               >
                 Mantener {name}
@@ -117,7 +131,7 @@ export function NombreMascota({
             <div>
               Sugeriste <b>«{mine}»</b>. Esperando que {partner} responda.
             </div>
-            <button type="button" onClick={() => setMine(null)} style={sheetSecondary}>
+            <button type="button" onClick={cancel} disabled={pending} style={sheetSecondary}>
               Cancelar mi sugerencia
             </button>
           </div>
@@ -140,7 +154,7 @@ export function NombreMascota({
               <button
                 type="button"
                 onClick={suggest}
-                disabled={!clean || clean === name}
+                disabled={pending || !clean || clean === name}
                 style={sheetSecondary}
               >
                 Sugerir a {partner}

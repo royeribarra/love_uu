@@ -4,6 +4,7 @@ import { archiveExpiredCapsules, purgeExpiredArchives } from "@/lib/closing";
 import { cleanupOrphanPhotos } from "@/lib/photos";
 import { runCycleReminders } from "@/lib/cycle";
 import { runQuestionReminders } from "@/lib/reminders";
+import { runPlanReminders } from "@/lib/couple-plans";
 import { cryptoEnabled } from "@/lib/crypto";
 import { getStorage } from "@/lib/storage";
 import { sendToUser } from "@/lib/push";
@@ -37,5 +38,8 @@ export async function GET(req: Request) {
   const cycle = cryptoEnabled()
     ? await runCycleReminders(db, (userId, payload) => sendToUser(db, userId, payload))
     : { checked: 0, sent: 0 };
-  return Response.json({ ...result, orphans, archived, purged, cycle });
+  // Planes agendados: 1 día antes y 2 horas antes, a los dos. Para el de 2 horas el cron tiene
+  // que correr cada 15 minutos (EventBridge en AWS); con una sola llamada al día puede no llegar.
+  const plans = await runPlanReminders(db, (userId, payload) => sendToUser(db, userId, payload));
+  return Response.json({ ...result, orphans, archived, purged, cycle, plans });
 }

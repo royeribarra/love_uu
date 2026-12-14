@@ -1,17 +1,16 @@
 "use client";
-
-import { useState } from "react";
-import { useStored } from "@/lib/useStored";
+import { useState, useTransition } from "react";
+import { petCareAction } from "@/app/(app)/acciones";
+import { timeLima } from "@/lib/dates";
+import type { CareEntry, CareKind, CareView } from "@/lib/petcare";
 import { NombreMascota } from "./NombreMascota";
 import { RachaInfo, type RachaHoy } from "./RachaInfo";
 
 /**
  * La mascota en su casita, con sus 13 poses (public/mascotas/<perro|gato>/<pose>.webp) y cuidados diarios: comida (2 al día), jugar (1 al día) y baño
- * (1 por semana). VISTA PREVIA: se guarda solo en este navegador, así que todavía no se ve
- * lo que hizo la pareja. Pendiente para Royer: guardar los cuidados por pareja, avisar a la
- * otra persona («Ana ya le dio de comer») y, si quieren, sumarlo a la racha o al nivel.
+ * (1 por semana). Se guardan por pareja en la base: los dos ven lo que hizo el otro.
  */
-type Day = { feeds: string[]; played: boolean };
+
 type Pose =
   | "contento"
   | "con-hambre"
@@ -41,12 +40,23 @@ const styles = `
 .care small{font-size:10px;font-weight:700;color:#7A5A55}
 `;
 
-const hour = () =>
-  new Intl.DateTimeFormat("es-PE", {
-    timeZone: "America/Lima",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date());
+// Mismo texto en el servidor y en el navegador (Intl cambia los espacios entre motores).
+const hour = (iso: string) => timeLima(iso);
+
+/** Lo último que hizo cualquiera de los dos hoy («Ana le dio de comer a las 9:10»). */
+function lastToday(view: CareView, today: string): (CareEntry & { kind: CareKind }) | null {
+  const all: (CareEntry & { kind: CareKind })[] = [
+    ...view.feeds.map((e) => ({ ...e, kind: "feed" as const })),
+    ...(view.play ? [{ ...view.play, kind: "play" as const }] : []),
+    ...(view.bath ? [{ ...view.bath, kind: "bath" as const }] : []),
+  ];
+  return (
+    all
+      .filter((e) => e.day === today)
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .pop() ?? null
+  );
+}
 
 export function PetRoom({
   species,
@@ -56,6 +66,8 @@ export function PetRoom({
   today,
   hourNow,
   rename,
+  care,
+  meId,
 }: {
   species: "dog" | "cat";
   name: string;
@@ -66,16 +78,19 @@ export function PetRoom({
   /** Hora de Lima (0 a 23), calculada en el servidor: de noche la mascota duerme. */
   hourNow: number;
   /** Para sugerir otro nombre a la pareja (solo cuando ya están los dos). */
-  rename?: { userId: string; partnerId: string; partner: string };
+  rename?: { partner: string; mine?: string; theirs?: string };
+  /** Cuidados guardados en la base (de los dos). */
+  care: CareView;
+  meId: string;
 }) {
-  const [day, setDay] = useStored<Day>(`loveuu:mascota:${today}`, { feeds: [], played: false });
-  const [bathOn, setBathOn] = useStored<string | null>("loveuu:mascota-bano", null);
+  const [view, setView] = useState<CareView>(care);
   const [last, setLast] = useState<"feed" | "play" | "bath" | "full" | null>(null);
-
+  const [pending, startTransition] = useTransition();
   // El juguete coincide con la ilustración: pelota para el perro, ovillo para el gato.
   const toy = species === "cat" ? "🧶" : "⚽";
-  const fed = day.feeds.length;
-  const bathDone = !!bathOn && daysSince(bathOn, today) < 7;
+  const fed = view.feeds.length;
+  const played = !!view.play;
+  const bathDone = !!view.bath && daysSince(view.bath.day, today) < 7;
   const night = hourNow >= 23 || hourNow < 6;
   const sleepy = hourNow >= 21 && !night;
 
@@ -108,20 +123,22 @@ export function PetRoom({
   const folder = species === "cat" ? "gato" : "perro";
 
   // Felicidad: 1 corazón de base y 1 más por cada cuidado de hoy (máximo 5).
-  const happy = Math.min(5, 1 + fed + (day.played ? 1 : 0) + (bathDone ? 1 : 0));
+  const happy = Math.min(5, 1 + fed + (played ? 1 : 0) + (bathDone ? 1 : 0));
+  const lastDone = lastToday(view, today);
 
-  function feed() {
-    if (fed >= 2) return setLast("full");
-    setDay({ ...day, feeds: [...day.feeds, hour()] });
-    setLast("feed");
-  }
-  function play() {
-    setDay({ ...day, played: true });
-    setLast("play");
-  }
-  function bath() {
-    setBathOn(today);
-    setLast("bath");
+  function act(kind: CareKind) {
+    if (pending) return;
+    if (kind === "feed" && fed >= 2) return setLast("full");
+    if ((kind === "play" && played) || (kind === "bath" && bathDone)) return setLast(kind);
+    // La mascota reacciona al instante y lo guardado llega del servidor (incluye lo de la pareja).
+    setView((v) => optimistic(v, kind, meId, today));
+    setLast(kind);
+    startTransition(async () => {
+      const res = await petCareAction(kind);
+      if (res) setView(res.view);
+      else setView(care); // sin sesión o sin mascota: se deshace
+      if (res && !res.ok && kind === "feed") setLast("full");
+    });
   }
 
   return (
@@ -181,20 +198,56 @@ export function PetRoom({
           padding: "10px",
         }}
       >
-        <button type="button" className={`care${fed >= 2 ? " on" : ""}`} onClick={feed}>
+        <button
+          type="button"
+          className={`care${fed >= 2 ? " on" : ""}`}
+          onClick={() => act("feed")}
+        >
           <span aria-hidden="true">🍖</span>Comida<small>{fed} de 2 hoy</small>
         </button>
-        <button type="button" className={`care${day.played ? " on" : ""}`} onClick={play}>
+        <button type="button" className={`care${played ? " on" : ""}`} onClick={() => act("play")}>
           <span aria-hidden="true">{toy}</span>Jugar
-          <small>{day.played ? "hecho hoy" : "1 vez al día"}</small>
+          <small>{played ? "hecho hoy" : "1 vez al día"}</small>
         </button>
-        <button type="button" className={`care${bathDone ? " on" : ""}`} onClick={bath}>
+        <button
+          type="button"
+          className={`care${bathDone ? " on" : ""}`}
+          onClick={() => act("bath")}
+        >
           <span aria-hidden="true">🫧</span>Baño
           <small>{bathDone ? "hecho esta semana" : "toca esta semana"}</small>
         </button>
       </div>
+      {lastDone && (
+        <div style={{ padding: "0 14px 12px", fontSize: "12px", color: "#7A5A55" }}>
+          {careLine(lastDone, lastDone.userId === meId, name)} a las {hour(lastDone.at)}
+        </div>
+      )}
     </div>
   );
+}
+
+function careLine(e: CareEntry & { kind: CareKind }, mine: boolean, pet: string): string {
+  if (mine) {
+    return e.kind === "feed"
+      ? `Le diste de comer a ${pet}`
+      : e.kind === "play"
+        ? `Jugaste con ${pet}`
+        : `Bañaste a ${pet}`;
+  }
+  return e.kind === "feed"
+    ? `${e.name} le dio de comer a ${pet}`
+    : e.kind === "play"
+      ? `${e.name} jugó con ${pet}`
+      : `${e.name} bañó a ${pet}`;
+}
+
+/** Lo que se ve mientras el servidor confirma. */
+function optimistic(v: CareView, kind: CareKind, meId: string, today: string): CareView {
+  const e: CareEntry = { userId: meId, name: "Tú", at: new Date().toISOString(), day: today };
+  if (kind === "feed") return { ...v, feeds: [...v.feeds, e] };
+  if (kind === "play") return { ...v, play: e };
+  return { ...v, bath: e };
 }
 
 function daysSince(from: string, to: string): number {

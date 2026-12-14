@@ -6,6 +6,7 @@ import { users } from "@/db/schema";
 import { daysBetween, longDateEs, todayLima } from "@/lib/dates";
 import { MONTHS_ES, datesOfYear, monthGrid, type Fecha } from "@/lib/fechas";
 import { requireReady } from "@/lib/session";
+import { listScheduledPlans } from "@/lib/couple-plans";
 import { firstName, plural } from "@/lib/ui";
 import { Recordatorios } from "./Recordatorios";
 
@@ -40,13 +41,13 @@ export default async function Page({ searchParams }: PageProps<"/fechas">) {
 
   const db = await getDb();
   const partnerBirth = state.partner
-    ? (
+    ? ((
         await db
           .select({ birthDate: users.birthDate })
           .from(users)
           .where(eq(users.id, state.partner.id))
           .limit(1)
-      )[0]?.birthDate ?? null
+      )[0]?.birthDate ?? null)
     : null;
   const input = {
     startedOn: state.couple!.startedOn,
@@ -56,7 +57,14 @@ export default async function Page({ searchParams }: PageProps<"/fechas">) {
     ],
   };
 
-  const year = [...datesOfYear(y, input)];
+  // Planes agendados en «Nuestros planes» (desde hoy, sin cumplir).
+  const plans: Fecha[] = (await listScheduledPlans(db, state.couple!.id, today)).map((p) => ({
+    date: p.date,
+    title: `${p.text} · ${p.time}`,
+    emoji: "💞",
+    kind: "together",
+  }));
+  const year = [...datesOfYear(y, input), ...plans.filter((p) => p.date.startsWith(`${y}-`))];
   const byDay = new Map<number, Fecha>();
   for (const f of year) {
     const [fy, fm, fd] = f.date.split("-").map(Number);
@@ -64,8 +72,9 @@ export default async function Page({ searchParams }: PageProps<"/fechas">) {
   }
   const monthsOfThis = year.filter((f) => f.date.startsWith(`${y}-${String(m).padStart(2, "0")}`));
 
-  const upcoming = [...datesOfYear(ty, input), ...datesOfYear(ty + 1, input)]
+  const upcoming = [...datesOfYear(ty, input), ...datesOfYear(ty + 1, input), ...plans]
     .filter((f) => f.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 5);
 
   const prev = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
@@ -133,15 +142,29 @@ export default async function Page({ searchParams }: PageProps<"/fechas">) {
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Link className="nb" href={`/fechas?mes=${prev}`} aria-label="Mes anterior" scroll={false}>
+            <Link
+              className="nb"
+              href={`/fechas?mes=${prev}`}
+              aria-label="Mes anterior"
+              scroll={false}
+            >
               ‹
             </Link>
             <div
-              style={{ fontFamily: "var(--font-fredoka), sans-serif", fontWeight: 600, fontSize: "19px" }}
+              style={{
+                fontFamily: "var(--font-fredoka), sans-serif",
+                fontWeight: 600,
+                fontSize: "19px",
+              }}
             >
               {MONTHS_ES[m - 1]} {y}
             </div>
-            <Link className="nb" href={`/fechas?mes=${next}`} aria-label="Mes siguiente" scroll={false}>
+            <Link
+              className="nb"
+              href={`/fechas?mes=${next}`}
+              aria-label="Mes siguiente"
+              scroll={false}
+            >
               ›
             </Link>
           </div>
@@ -192,7 +215,13 @@ export default async function Page({ searchParams }: PageProps<"/fechas">) {
 
         {!isThisMonth && monthsOfThis.length > 0 && (
           <>
-            <div style={{ fontFamily: "var(--font-fredoka), sans-serif", fontWeight: 600, fontSize: "18px" }}>
+            <div
+              style={{
+                fontFamily: "var(--font-fredoka), sans-serif",
+                fontWeight: 600,
+                fontSize: "18px",
+              }}
+            >
               En {MONTHS_ES[m - 1].toLowerCase()}
             </div>
             {monthsOfThis.map((f) => (
@@ -201,7 +230,13 @@ export default async function Page({ searchParams }: PageProps<"/fechas">) {
           </>
         )}
 
-        <div style={{ fontFamily: "var(--font-fredoka), sans-serif", fontWeight: 600, fontSize: "18px" }}>
+        <div
+          style={{
+            fontFamily: "var(--font-fredoka), sans-serif",
+            fontWeight: 600,
+            fontSize: "18px",
+          }}
+        >
           Próximas fechas
         </div>
         {upcoming.map((f) => (
@@ -235,7 +270,13 @@ function EventRow({ f, today }: { f: Fecha; today: string }) {
   }
   return (
     <div className="ev">
-      <div className="e" style={{ background: f.kind === "ours" ? "#A03A69" : f.kind === "together" ? "#F7D5DC" : "#EDE6E2" }} aria-hidden="true">
+      <div
+        className="e"
+        style={{
+          background: f.kind === "ours" ? "#A03A69" : f.kind === "together" ? "#F7D5DC" : "#EDE6E2",
+        }}
+        aria-hidden="true"
+      >
         {f.emoji}
       </div>
       <div style={{ flex: "1 1 auto", minWidth: 0 }}>

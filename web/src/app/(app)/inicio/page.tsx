@@ -4,6 +4,8 @@ import { getDb } from "@/db";
 import { coupleCounter, lowerFirst, mesarioEs, nextCelebration, todayLima } from "@/lib/dates";
 import { MOODS, getMyMood, getPartnerMood } from "@/lib/mood";
 import { currentStreak, getQuestionView } from "@/lib/question";
+import { getCareView } from "@/lib/petcare";
+import { getProposals } from "@/lib/proposals";
 import { requireSpace } from "@/lib/session";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AvisosCard } from "@/components/AvisosCard";
@@ -39,12 +41,14 @@ export default async function Page() {
   const counter = coupleCounter(couple.startedOn ?? today, today);
   const db = await getDb();
   const partnerId = state.partner?.id ?? null;
-  const [myMood, partnerMood, question] = await Promise.all([
+  const [myMood, partnerMood, question, care, proposals] = await Promise.all([
     getMyMood(db, state.user.id, today),
     partnerId ? getPartnerMood(db, partnerId, today) : null,
     waiting
       ? null
       : getQuestionView(db, { coupleId: couple.id, userId: state.user.id, partnerId, today }),
+    getCareView(db, couple.id, today),
+    waiting ? null : getProposals(db, couple.id, state.user.id),
   ]);
   const avisos = partnerId
     ? await getAvisos(db, {
@@ -141,9 +145,10 @@ export default async function Page() {
             label={plural(counter.days, "día", "días")}
             startedOn={couple.startedOn ?? today}
             today={today}
-            userId={state.user.id}
-            partnerId={partnerId}
+            partnerId={waiting ? null : partnerId}
             partner={partner}
+            mine={proposals?.mine.started_on}
+            theirs={proposals?.theirs.started_on?.value}
           />
           <div
             style={{
@@ -194,7 +199,17 @@ export default async function Page() {
           }
           today={today}
           hourNow={limaHour()}
-          rename={partnerId ? { userId: state.user.id, partnerId, partner } : undefined}
+          rename={
+            proposals
+              ? {
+                  partner,
+                  mine: proposals.mine.pet_name,
+                  theirs: proposals.theirs.pet_name?.value,
+                }
+              : undefined
+          }
+          care={care}
+          meId={state.user.id}
         />
         <div
           className="tiny"

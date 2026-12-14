@@ -21,6 +21,8 @@ export type PlansView = {
   partnerDone: boolean;
   /** Planes en los que los dos dijeron sí. Los "no" de la pareja nunca salen de aquí. */
   matches: string[];
+  /** Los mismos planes en común, con su id (para agendarlos, marcarlos o sortearlos). */
+  matchCards: { id: string; text: string }[];
 };
 
 export async function getPlansView(
@@ -46,11 +48,13 @@ export async function getPlansView(
       if (r.yes) partnerYes.add(r.planCardId);
     }
   }
+  const matchCards = cards.filter((c) => mine[c.id] === true && partnerYes.has(c.id));
   return {
     cards,
     mine,
     partnerDone: partnerCount >= cards.length,
-    matches: cards.filter((c) => mine[c.id] === true && partnerYes.has(c.id)).map((c) => c.text),
+    matches: matchCards.map((c) => c.text),
+    matchCards,
   };
 }
 

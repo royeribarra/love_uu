@@ -1,6 +1,6 @@
 /** Pruebas de la sección 2 (pregunta, racha, ánimo, coincidencias, chat, ajustes). Uso: npm test */
 import assert from "node:assert/strict";
-import { eq } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 import * as schema from "../src/db/schema";
 import {
   acceptRules,
@@ -291,3 +291,437 @@ assert.equal(timeLima("2026-11-28T05:05:00Z"), "12:05 a. m.");
 assert.equal(dayMonthEs("2026-11-27"), "27 de noviembre");
 assert.equal(fullDateEs("2027-11-28"), "28 de noviembre de 2027");
 console.log("OK: formato de horas");
+
+/* ───────────── Cuidados de la mascota (compartidos) ───────────── */
+{
+  const { doCare, getCareView } = await import("../src/lib/petcare");
+  const c = await makeCouple("Tomas", "Lucia");
+  const d = "2026-12-08";
+  let r = await doCare(db, { coupleId: c.coupleId, userId: c.x, kind: "feed", today: d });
+  assert.equal(r.ok, true);
+  r = await doCare(db, { coupleId: c.coupleId, userId: c.y, kind: "feed", today: d });
+  assert.equal(r.ok, true, "la pareja da la segunda comida");
+  r = await doCare(db, { coupleId: c.coupleId, userId: c.x, kind: "feed", today: d });
+  assert.equal(r.ok, false, "solo 2 comidas al día por pareja");
+  const v = await getCareView(db, c.coupleId, d);
+  assert.deepEqual(
+    v.feeds.map((f) => f.name),
+    ["Tomas", "Lucia"],
+    "los dos ven quién dio cada comida",
+  );
+  assert.equal(
+    (await doCare(db, { coupleId: c.coupleId, userId: c.y, kind: "play", today: d })).ok,
+    true,
+  );
+  assert.equal(
+    (await doCare(db, { coupleId: c.coupleId, userId: c.x, kind: "play", today: d })).ok,
+    false,
+  );
+  assert.equal((await getCareView(db, c.coupleId, d)).play?.name, "Lucia");
+  // al día siguiente se vuelve a comer y jugar
+  const d2 = addDays(d, 1);
+  assert.equal((await getCareView(db, c.coupleId, d2)).feeds.length, 0);
+  assert.equal(
+    (await doCare(db, { coupleId: c.coupleId, userId: c.x, kind: "play", today: d2 })).ok,
+    true,
+  );
+  // baño: 1 cada 7 días
+  assert.equal(
+    (await doCare(db, { coupleId: c.coupleId, userId: c.x, kind: "bath", today: d })).ok,
+    true,
+  );
+  assert.equal(
+    (await doCare(db, { coupleId: c.coupleId, userId: c.y, kind: "bath", today: addDays(d, 6) }))
+      .ok,
+    false,
+  );
+  assert.equal(
+    (await getCareView(db, c.coupleId, addDays(d, 6))).bath?.day,
+    d,
+    "el baño vale 7 días",
+  );
+  assert.equal((await getCareView(db, c.coupleId, addDays(d, 7))).bath, null);
+  assert.equal(
+    (await doCare(db, { coupleId: c.coupleId, userId: c.y, kind: "bath", today: addDays(d, 7) }))
+      .ok,
+    true,
+  );
+  // otra pareja no ve estos cuidados
+  assert.equal((await getCareView(db, otra.coupleId, d)).feeds.length, 0);
+  console.log("OK: cuidados de la mascota");
+}
+
+/* ───────────── Propuestas: fecha de inicio y nombre de la mascota ───────────── */
+{
+  const { answerProposal, cancelProposal, getProposals, propose } =
+    await import("../src/lib/proposals");
+  const c = await makeCouple("Nico", "Vale");
+  const today = "2026-12-08";
+  const startedOn = async () =>
+    (await db.select().from(schema.couples).where(eq(schema.couples.id, c.coupleId)))[0].startedOn;
+  const petName = async () =>
+    (await db.select().from(schema.pets).where(eq(schema.pets.coupleId, c.coupleId)))[0].name;
+  const before = await startedOn();
+
+  // validaciones
+  const p = (userId: string, kind: "started_on" | "pet_name", value: string) =>
+    propose(db, { coupleId: c.coupleId, userId, kind, value, today });
+  assert.deepEqual(
+    await p(c.x, "started_on", "2027-01-01"),
+    { ok: false, reason: "invalid" },
+    "no en el futuro",
+  );
+  assert.deepEqual(
+    await p(c.x, "started_on", "1990-01-01"),
+    { ok: false, reason: "invalid" },
+    "no antes de nacer",
+  );
+  assert.deepEqual(await p(c.x, "started_on", "hola"), { ok: false, reason: "invalid" });
+  assert.deepEqual(await p(c.x, "started_on", before!), { ok: false, reason: "same" });
+  assert.deepEqual(await p(c.x, "pet_name", "   "), { ok: false, reason: "invalid" });
+
+  // Nico propone; Vale lo ve; proponer otra vez reemplaza
+  assert.equal((await p(c.x, "started_on", "2025-03-20")).ok, true);
+  assert.equal((await p(c.x, "started_on", "2025-03-21")).ok, true);
+  let vale = await getProposals(db, c.coupleId, c.y);
+  assert.equal(vale.theirs.started_on?.value, "2025-03-21", "la pareja ve la última propuesta");
+  assert.equal((await getProposals(db, c.coupleId, c.x)).mine.started_on, "2025-03-21");
+  // No se puede aceptar la propia propuesta
+  assert.deepEqual(
+    await answerProposal(db, {
+      coupleId: c.coupleId,
+      userId: c.x,
+      kind: "started_on",
+      accept: true,
+      seen: "2025-03-21",
+    }),
+    { ok: false, reason: "none" },
+  );
+  // Vale vio otra fecha (Nico cambió): no se aplica
+  assert.deepEqual(
+    await answerProposal(db, {
+      coupleId: c.coupleId,
+      userId: c.y,
+      kind: "started_on",
+      accept: true,
+      seen: "2025-03-20",
+    }),
+    { ok: false, reason: "changed" },
+  );
+  assert.equal(await startedOn(), before);
+  // Vale acepta lo que ve: cambia para los dos y se cierran las propuestas de ese tipo
+  await p(c.y, "started_on", "2025-03-22"); // Vale también tenía una
+  const ok = await answerProposal(db, {
+    coupleId: c.coupleId,
+    userId: c.y,
+    kind: "started_on",
+    accept: true,
+    seen: "2025-03-21",
+  });
+  assert.equal(ok.ok && ok.accepted && ok.proposerId === c.x, true);
+  assert.equal(await startedOn(), "2025-03-21");
+  vale = await getProposals(db, c.coupleId, c.y);
+  assert.equal(vale.mine.started_on, undefined, "la de Vale también se cerró");
+  assert.equal(vale.theirs.started_on, undefined);
+
+  // Nombre: Vale sugiere, Nico rechaza (no cambia); luego sugiere otro y Nico acepta
+  assert.equal((await p(c.y, "pet_name", "  Rocky  ")).ok, true);
+  assert.equal(
+    (await getProposals(db, c.coupleId, c.x)).theirs.pet_name?.value,
+    "Rocky",
+    "se limpia",
+  );
+  await answerProposal(db, {
+    coupleId: c.coupleId,
+    userId: c.x,
+    kind: "pet_name",
+    accept: false,
+    seen: "Rocky",
+  });
+  assert.equal(await petName(), "Pancho");
+  assert.equal((await getProposals(db, c.coupleId, c.x)).theirs.pet_name, undefined);
+  await p(c.y, "pet_name", "Toby");
+  await answerProposal(db, {
+    coupleId: c.coupleId,
+    userId: c.x,
+    kind: "pet_name",
+    accept: true,
+    seen: "Toby",
+  });
+  assert.equal(await petName(), "Toby");
+  // cancelar la propia
+  await p(c.x, "pet_name", "Max");
+  await cancelProposal(db, { coupleId: c.coupleId, userId: c.x, kind: "pet_name" });
+  assert.equal((await getProposals(db, c.coupleId, c.y)).theirs.pet_name, undefined);
+  // otra pareja no ve nada
+  await p(c.x, "pet_name", "Max");
+  assert.deepEqual(await getProposals(db, otra.coupleId, otra.x), { mine: {}, theirs: {} });
+  console.log("OK: propuestas de fecha y nombre");
+}
+
+/* ───────────── Nuestros planes: agendar, cumplidos y ruleta ───────────── */
+{
+  const { MAX_SPINS, getPlanState, markPlanDone, schedulePlan, spinPlans } =
+    await import("../src/lib/couple-plans");
+  const c = await makeCouple("Iker", "Mara");
+  const today = "2026-12-08";
+  const week = weekStart(today);
+  const cards = await weekCards(db, c.coupleId, week);
+  // Coinciden en los 2 primeros; en el tercero solo Iker dijo sí
+  for (const [i, card] of cards.entries()) {
+    await answerPlan(db, {
+      coupleId: c.coupleId,
+      userId: c.x,
+      week,
+      planCardId: card.id,
+      yes: i < 3,
+    });
+    await answerPlan(db, {
+      coupleId: c.coupleId,
+      userId: c.y,
+      week,
+      planCardId: card.id,
+      yes: i < 2,
+    });
+  }
+  const view = await getPlansView(db, { coupleId: c.coupleId, userId: c.x, partnerId: c.y, week });
+  const matchIds = view.matchCards.map((m) => m.id);
+  assert.deepEqual(matchIds, [cards[0].id, cards[1].id]);
+  assert.deepEqual(view.matches, [cards[0].text, cards[1].text]);
+  const base = { coupleId: c.coupleId, matchIds, today };
+
+  // Agendar
+  assert.deepEqual(
+    await schedulePlan(db, {
+      ...base,
+      userId: c.x,
+      planCardId: cards[2].id,
+      date: "2026-12-12",
+      time: "19:00",
+    }),
+    { ok: false, reason: "plan" },
+    "solo planes en común",
+  );
+  for (const [date, time] of [
+    ["2026-12-07", "19:00"], // ayer
+    ["2028-01-01", "19:00"], // más de un año
+    ["2026-12-12", "25:00"],
+    ["12/12/2026", "19:00"],
+  ]) {
+    assert.deepEqual(
+      await schedulePlan(db, { ...base, userId: c.x, planCardId: cards[0].id, date, time }),
+      { ok: false, reason: "date" },
+      `${date} ${time} no vale`,
+    );
+  }
+  assert.deepEqual(
+    await schedulePlan(db, {
+      ...base,
+      userId: c.x,
+      planCardId: cards[0].id,
+      date: "2026-12-12",
+      time: "19:30",
+    }),
+    { ok: true },
+  );
+  let st = await getPlanState(db, c.coupleId, today);
+  assert.deepEqual(st.agenda[cards[0].id], { date: "2026-12-12", time: "19:30" }, "hora de Lima");
+  const [row] = await db
+    .select()
+    .from(schema.couplePlans)
+    .where(eq(schema.couplePlans.coupleId, c.coupleId));
+  assert.equal(
+    row.scheduledAt?.toISOString(),
+    "2026-12-13T00:30:00.000Z",
+    "19:30 de Lima = 00:30 UTC",
+  );
+  // Mara lo cambia: lo ven los dos
+  await schedulePlan(db, {
+    ...base,
+    userId: c.y,
+    planCardId: cards[0].id,
+    date: "2026-12-13",
+    time: "10:00",
+  });
+  assert.deepEqual((await getPlanState(db, c.coupleId, today)).agenda[cards[0].id], {
+    date: "2026-12-13",
+    time: "10:00",
+  });
+
+  // Cumplidos
+  assert.equal(await markPlanDone(db, { ...base, userId: c.y, planCardId: cards[2].id }), false);
+  assert.equal(await markPlanDone(db, { ...base, userId: c.y, planCardId: cards[1].id }), true);
+  assert.equal(
+    await markPlanDone(db, { ...base, userId: c.x, planCardId: cards[1].id }),
+    true,
+    "repetir no falla",
+  );
+  st = await getPlanState(db, c.coupleId, today);
+  assert.deepEqual(st.done, [cards[1].id]);
+  const [done] = await db
+    .select()
+    .from(schema.couplePlans)
+    .where(eq(schema.couplePlans.planCardId, cards[1].id));
+  assert.equal(done.doneBy, c.y, "se queda quien lo marcó primero");
+  assert.ok(st.agenda[cards[0].id], "marcar otro plan no borra lo agendado");
+
+  // Ruleta: 3 intentos por pareja y día (no por persona), nunca repite el anterior si hay más de uno
+  const picks: string[] = [];
+  for (let i = 0; i < MAX_SPINS; i++) {
+    const r = await spinPlans(db, { ...base, random: () => 0 });
+    assert.equal(r.ok, true);
+    if (r.ok) {
+      assert.equal(r.n, i + 1);
+      assert.ok(matchIds.includes(r.pick));
+      if (picks.length) assert.notEqual(r.pick, picks[picks.length - 1], "no repite el anterior");
+      picks.push(r.pick);
+    }
+  }
+  const over = await spinPlans(db, base);
+  assert.equal(over.ok, false);
+  assert.equal(!over.ok && over.reason, "no-spins");
+  assert.equal(over.n, MAX_SPINS);
+  assert.equal(over.pick, picks[picks.length - 1], "se mantiene el último plan que salió");
+  st = await getPlanState(db, c.coupleId, today);
+  assert.deepEqual(st.spins, { n: 3, pick: picks[2] });
+  // al día siguiente hay 3 intentos nuevos
+  assert.deepEqual((await getPlanState(db, c.coupleId, addDays(today, 1))).spins, {
+    n: 0,
+    pick: null,
+  });
+  assert.equal((await spinPlans(db, { ...base, today: addDays(today, 1) })).ok, true);
+  // sin planes en común no gira
+  const r0 = await spinPlans(db, { ...base, matchIds: [] });
+  assert.equal(!r0.ok && r0.reason, "no-plans");
+  // otra pareja no ve nada de esto
+  const other = await getPlanState(db, otra.coupleId, today);
+  assert.deepEqual(other, { agenda: {}, done: [], spins: { n: 0, pick: null } });
+  console.log("OK: nuestros planes (agendar, cumplidos y ruleta)");
+}
+
+/* ───────────── Recordatorios de planes y agenda en Nuestras fechas ───────────── */
+{
+  const { listScheduledPlans, markPlanDone, runPlanReminders, schedulePlan } =
+    await import("../src/lib/couple-plans");
+  const c = await makeCouple("Gael", "Sami");
+  const today = "2026-12-08";
+  const week = weekStart(today);
+  const cards = await weekCards(db, c.coupleId, week);
+  for (const card of cards) {
+    await answerPlan(db, {
+      coupleId: c.coupleId,
+      userId: c.x,
+      week,
+      planCardId: card.id,
+      yes: true,
+    });
+    await answerPlan(db, {
+      coupleId: c.coupleId,
+      userId: c.y,
+      week,
+      planCardId: card.id,
+      yes: true,
+    });
+  }
+  const matchIds = cards.map((k) => k.id);
+  const sched = (i: number, date: string, time: string) =>
+    schedulePlan(db, {
+      coupleId: c.coupleId,
+      userId: c.x,
+      planCardId: cards[i].id,
+      matchIds,
+      date,
+      time,
+      today,
+    });
+  type Sent = { userId: string; body: string; url: string; tag: string };
+  let sent: Sent[] = [];
+  const send = async (userId: string, p: { body: string; url: string; tag: string }) => {
+    sent.push({ userId, ...p });
+    return 1;
+  };
+  const run = async (iso: string) => {
+    sent = [];
+    return runPlanReminders(db, send, new Date(iso));
+  };
+
+  // Los planes de las parejas de otras pruebas no deben entrar en las cuentas de esta.
+  await db
+    .update(schema.couplePlans)
+    .set({ doneAt: new Date() })
+    .where(ne(schema.couplePlans.coupleId, c.coupleId));
+  // Plan 0: jueves 10 a las 20:00 de Lima (= 11 a la 01:00 UTC)
+  await sched(0, "2026-12-10", "20:00");
+  assert.deepEqual(
+    await run("2026-12-09T12:00:00Z"),
+    { day: 0, hours: 0, sent: 0 },
+    "37 h antes: nada",
+  );
+  let r = await run("2026-12-10T02:00:00Z"); // 23 h antes (Lima 9 de dic, 21:00)
+  assert.equal(r.day, 1);
+  assert.deepEqual(sent.map((s) => s.userId).sort(), [c.x, c.y].sort(), "a los dos");
+  assert.equal(sent[0].body, `Mañana tienen «${cards[0].text}» a las 20:00 💞`);
+  assert.equal(sent[0].url, "/planes");
+  assert.deepEqual(
+    await run("2026-12-10T03:00:00Z"),
+    { day: 0, hours: 0, sent: 0 },
+    "no se repite",
+  );
+  r = await run("2026-12-10T23:30:00Z"); // 1 h 30 antes
+  assert.deepEqual(r, { day: 0, hours: 1, sent: 2 });
+  assert.equal(sent[0].body, `En 2 horas: «${cards[0].text}» a las 20:00 💞`);
+  assert.deepEqual(await run("2026-12-10T23:45:00Z"), { day: 0, hours: 0, sent: 0 });
+  assert.deepEqual(await run("2026-12-11T02:00:00Z"), { day: 0, hours: 0, sent: 0 }, "ya pasó");
+
+  // Reagendar vuelve a activar los recordatorios
+  await sched(0, "2026-12-12", "20:00");
+  r = await run("2026-12-12T15:00:00Z"); // Lima 12 de dic, 10:00: el plan es hoy en la noche
+  assert.equal(r.day, 1);
+  assert.equal(
+    sent[0].body,
+    `Hoy tienen «${cards[0].text}» a las 20:00 💞`,
+    "dice Hoy si es el mismo día",
+  );
+
+  // Agendado a menos de 2 horas: solo llega el de 2 horas, no el de "mañana"
+  await sched(1, "2026-12-14", "20:00");
+  r = await run("2026-12-15T00:00:00Z"); // 1 h antes
+  assert.deepEqual(r, { day: 0, hours: 1, sent: 2 });
+  assert.deepEqual(
+    await run("2026-12-15T00:10:00Z"),
+    { day: 0, hours: 0, sent: 0 },
+    "y el de mañana ya no",
+  );
+
+  // Un plan cumplido no se recuerda
+  await sched(2, "2026-12-20", "12:00");
+  await markPlanDone(db, { coupleId: c.coupleId, userId: c.y, planCardId: cards[2].id, matchIds });
+  assert.equal((await run("2026-12-19T18:00:00Z")).day, 0);
+
+  // Agenda para Nuestras fechas: desde hoy, sin cumplidos, ordenada, con la hora de Lima
+  await sched(3, "2026-12-09", "09:05");
+  const list = await listScheduledPlans(db, c.coupleId, "2026-12-09");
+  assert.deepEqual(
+    list.map((p) => [p.text, p.date, p.time]),
+    [
+      [cards[3].text, "2026-12-09", "09:05"],
+      [cards[0].text, "2026-12-12", "20:00"],
+      [cards[1].text, "2026-12-14", "20:00"],
+    ],
+  );
+  assert.equal(
+    (await listScheduledPlans(db, c.coupleId, "2026-12-13")).length,
+    1,
+    "lo pasado no sale",
+  );
+  assert.equal((await listScheduledPlans(db, otra.coupleId, "2026-12-09")).length, 0);
+
+  // Espacio cerrado: no hay recordatorios
+  await sched(4, "2026-12-25", "20:00");
+  await db
+    .update(schema.couples)
+    .set({ status: "capsule" })
+    .where(eq(schema.couples.id, c.coupleId));
+  assert.equal((await run("2026-12-25T10:00:00Z")).day, 0);
+  console.log("OK: recordatorios de planes y agenda en fechas");
+}

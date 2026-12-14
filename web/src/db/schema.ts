@@ -49,6 +49,8 @@ export const creditReason = pgEnum("credit_reason", [
 ]);
 export const itemKind = pgEnum("item_kind", ["breed", "accessory", "bed", "buzz"]);
 export const coachRole = pgEnum("coach_role", ["user", "assistant"]);
+export const petCareKind = pgEnum("pet_care_kind", ["feed", "play", "bath"]);
+export const proposalKind = pgEnum("proposal_kind", ["started_on", "pet_name"]);
 
 /* ───────────── Usuarios y pareja ───────────── */
 
@@ -160,6 +162,49 @@ export const pets = pgTable("pets", {
   lastStreakOn: date("last_streak_on"),
   totalDays: integer("total_days").notNull().default(0), // días que respondieron los dos
 });
+
+/**
+ * Cuidados de la mascota, compartidos por la pareja: comida (2 al día), jugar (1 al día) y baño
+ * (1 por semana). `day` es la fecha de Lima en que se hizo. Los límites se comprueban al insertar.
+ */
+export const petCare = pgTable(
+  "pet_care",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: petCareKind("kind").notNull(),
+    day: date("day").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("pet_care_couple_day_idx").on(t.coupleId, t.day)],
+);
+
+/**
+ * Cambios que una persona propone y que solo valen si la otra los acepta: la fecha de inicio
+ * (`started_on`, valor "YYYY-MM-DD") y el nombre de la mascota (`pet_name`). Una propuesta
+ * abierta por persona y por tipo; proponer de nuevo la reemplaza.
+ */
+export const coupleProposals = pgTable(
+  "couple_proposals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: proposalKind("kind").notNull(),
+    value: text("value").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("couple_proposals_one_open").on(t.coupleId, t.userId, t.kind)],
+);
 
 export const items = pgTable("items", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -311,6 +356,49 @@ export const planCards = pgTable("plan_cards", {
   text: text("text").notNull(), // "Cocinar juntos"
   active: boolean("active").notNull().default(true),
 });
+
+/**
+ * «Nuestros planes»: lo que la pareja hace con un plan en el que coincidió. Se agenda con fecha
+ * y hora (`scheduledAt`) y se marca como cumplido (`doneAt`). Una fila por pareja y plan.
+ */
+export const couplePlans = pgTable(
+  "couple_plans",
+  {
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    planCardId: uuid("plan_card_id")
+      .notNull()
+      .references(() => planCards.id),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+    scheduledBy: uuid("scheduled_by").references(() => users.id, { onDelete: "set null" }),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    doneBy: uuid("done_by").references(() => users.id, { onDelete: "set null" }),
+    /** Cuándo se mandó el recordatorio de 1 día antes y el de 2 horas antes (se borran al reagendar). */
+    remindedDayAt: timestamp("reminded_day_at", { withTimezone: true }),
+    remindedHoursAt: timestamp("reminded_hours_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.coupleId, t.planCardId] }),
+    index("couple_plans_scheduled_idx").on(t.scheduledAt),
+  ],
+);
+
+/** Ruleta de planes: 3 intentos por pareja y por día (fecha de Lima), con el último plan que salió. */
+export const planSpins = pgTable(
+  "plan_spins",
+  {
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    count: smallint("count").notNull().default(0),
+    pickCardId: uuid("pick_card_id").references(() => planCards.id),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.coupleId, t.day] })],
+);
 
 /** Un "no" nunca se muestra a la pareja. Coincidencia = ambos con yes = true. */
 export const planAnswers = pgTable(

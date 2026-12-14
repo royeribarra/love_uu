@@ -2,7 +2,6 @@
  * Datos de ejemplo para ver todas las pantallas. Uso: npm run seed  (con `npm run dev:local` corriendo)
  * `npm run seed -- --reset` borra todo antes. Entra con el nombre en "Modo de prueba".
  */
-import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "../src/db/schema";

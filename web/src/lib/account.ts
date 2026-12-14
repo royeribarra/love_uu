@@ -7,6 +7,7 @@ import {
   buzzes,
   coachMessages,
   coupleMembers,
+  coupleProposals,
   couples,
   cycleConsents,
   cycleEntries,
@@ -14,6 +15,7 @@ import {
   messages,
   moods,
   payments,
+  petCare,
   photos,
   planAnswers,
   pushSubscriptions,
@@ -96,6 +98,8 @@ export async function deleteAccount(
   await db.delete(planAnswers).where(eq(planAnswers.userId, userId));
   await db.delete(buzzes).where(eq(buzzes.senderId, userId));
   await db.delete(moods).where(eq(moods.userId, userId));
+  await db.delete(petCare).where(eq(petCare.userId, userId));
+  await db.delete(coupleProposals).where(eq(coupleProposals.userId, userId));
   await db.delete(messages).where(eq(messages.senderId, userId));
   await db.delete(journalEntries).where(eq(journalEntries.userId, userId));
   await db.delete(breakupCheckins).where(eq(breakupCheckins.userId, userId));

@@ -71,6 +71,7 @@ npm run dev:local     # base Postgres local (puerto 54329) + web en http://local
 npm run seed          # en otra terminal: carga datos de ejemplo
 ```
 - Usa siempre `npm run dev:local`. `npm run dev` no levanta la base y el login falla.
+- **Cuidado con `web/.env.neon`:** cárgalo solo dentro de un subshell, por ejemplo `(set -a; . ./.env.neon; set +a; DATABASE_URL="$DATABASE_URL_UNPOOLED" npm run db:migrate)`. Si exportas `DATABASE_URL` en tu terminal, `npm run dev:local` usa esa variable antes que `.env.local` y la app local escribe en la base de producción.
 - Los datos quedan en `web/.data/`. Para empezar de cero: `npm run seed -- --reset`. El seed solo corre contra la base local y se niega a correr contra Neon.
 - En la pantalla de registro elige "Modo de prueba" y escribe uno de estos nombres:
 
@@ -98,7 +99,7 @@ Amplify aloja todo (páginas y API). La base de datos sigue en Neon. Costo estim
 4. **Variables** (Amplify › Hosting › Environment variables): las de `web/.env.example` más `S3_BUCKET`, `S3_REGION`, `AUTH_URL=https://tu-dominio`, `AUTH_TRUST_HOST=true` y `APP_URL=https://tu-dominio`. **No definas `AUTH_FAKE`.** Si cambias una variable hay que volver a desplegar, porque `amplify.yml` las copia a `.env.production` durante el build.
 5. **Rol IAM de la app** (Amplify › App settings › IAM roles › Compute role): permisos `s3:GetObject`, `s3:PutObject` y `s3:DeleteObject` solo sobre `arn:aws:s3:::TU-BUCKET/*`. Sin claves de acceso en variables.
 6. **Dominio:** Amplify › Custom domains › agrega el dominio de Route 53. Crea el certificado y los registros solo.
-7. **Cron:** EventBridge Scheduler › Create schedule › `rate(15 minutes)` › target *API destination* con método GET a `https://tu-dominio/api/cron/recordatorios` y el encabezado `Authorization: Bearer <CRON_SECRET>`. Esto reemplaza a `vercel.json`, que AWS ignora.
+7. **Cron:** EventBridge Scheduler › Create schedule › `rate(15 minutes)` › target *API destination* con método GET a `https://tu-dominio/api/cron/recordatorios` y el encabezado `Authorization: Bearer <CRON_SECRET>`. Esto reemplaza a `vercel.json`, que AWS ignora. Cada 15 minutos hace falta para el recordatorio de los planes agendados (2 horas antes) y para respetar la hora de la pregunta que elige cada persona.
 8. **Google:** en Google Cloud agrega `https://tu-dominio/api/auth/callback/google` como URI de redirección.
 9. **Costos:** crea una alerta en AWS Budgets (por ejemplo, 20 USD al mes).
 
