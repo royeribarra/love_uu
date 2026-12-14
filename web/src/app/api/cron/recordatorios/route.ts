@@ -6,6 +6,7 @@ import { runCycleReminders } from "@/lib/cycle";
 import { runQuestionReminders } from "@/lib/reminders";
 import { runPlanReminders } from "@/lib/couple-plans";
 import { runDateReminders } from "@/lib/date-reminders";
+import { purgeOldAvisoReads } from "@/lib/avisos";
 import { cryptoEnabled } from "@/lib/crypto";
 import { getStorage } from "@/lib/storage";
 import { sendToUser } from "@/lib/push";
@@ -44,5 +45,6 @@ export async function GET(req: Request) {
   const plans = await runPlanReminders(db, (userId, payload) => sendToUser(db, userId, payload));
   // Nuestras fechas: 5 días y 1 día antes (solo entre las 9:00 y las 22:00 de Lima).
   const dates = await runDateReminders(db, (userId, payload) => sendToUser(db, userId, payload));
-  return Response.json({ ...result, orphans, archived, purged, cycle, plans, dates });
+  const avisosLeidos = await purgeOldAvisoReads(db); // lo leído hace más de 30 días
+  return Response.json({ ...result, orphans, archived, purged, cycle, plans, dates, avisosLeidos });
 }

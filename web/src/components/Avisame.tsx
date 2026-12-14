@@ -1,28 +1,39 @@
 "use client";
 
-import { useStored } from "@/lib/useStored";
+import { useState, useTransition } from "react";
+import { requestFeatureAction } from "@/app/(app)/acciones";
+import type { FeatureId } from "@/lib/proximamente-data";
 
 /**
  * "Avísame cuando salga" para funciones que todavía no existen ("Muy pronto").
- * VISTA PREVIA: se guarda solo en este navegador.
- * Pendiente para Royer: guardar quién pidió cada función y avisarle cuando salga
- * (y contar los pedidos para saber qué quiere más la gente).
+ * Se guarda en la cuenta (feature_requests). El equipo ve cuántos lo pidieron en
+ * /admin/pedidos y, cuando la función sale, desde ahí se les avisa a todos con un push.
  */
 export function Avisame({
   id,
   label = "Avísame cuando salga",
   tone = "pareja",
+  requested,
 }: {
-  id: string;
+  id: FeatureId;
   label?: string;
   tone?: "pareja" | "modoyo";
+  /** Si ya lo pidió (viene de la base). */
+  requested: boolean;
 }) {
-  const [on, setOn] = useStored<boolean>(`loveuu:avisame:${id}`, false);
+  const [on, setLocal] = useState(requested);
+  const [, startTransition] = useTransition();
+  function setOn() {
+    setLocal(true);
+    startTransition(async () => {
+      if (!(await requestFeatureAction(id))) setLocal(false);
+    });
+  }
   const main = tone === "pareja" ? "#A03A69" : "#24464F";
   return (
     <button
       type="button"
-      onClick={() => setOn(true)}
+      onClick={() => !on && setOn()}
       aria-pressed={on}
       style={{
         flexShrink: 0,

@@ -8,6 +8,7 @@ import { MOODS, MOOD_IDS, type Mood } from "@/lib/mood";
 import { PET_CSS, petClass } from "@/lib/ui";
 import { SoloSiCiclo, type Sexo } from "@/components/Sexo";
 import { Conoceme } from "./Conoceme";
+import type { Lang } from "@/lib/lenguaje-data";
 import { Mejorar } from "./Mejorar";
 import { PerfilFoto } from "./PerfilFoto";
 
@@ -29,6 +30,9 @@ type Props = {
   /** Para mostrar el registro de ciclo (no se muestra si eligió "Hombre"). */
   sex: Sexo | null;
   aboutMe: Record<string, string>;
+  lenguaje: Lang | null;
+  /** Versión de mi foto de perfil (null = sin foto). */
+  avatar: string | null;
 };
 
 export default function AnimoClient({
@@ -42,6 +46,8 @@ export default function AnimoClient({
   cycle,
   sex,
   aboutMe,
+  lenguaje,
+  avatar,
 }: Props) {
   const [mood, setMood] = useState(initial.mood);
   const [care, setCare] = useState(initial.needsCare);
@@ -89,7 +95,7 @@ export default function AnimoClient({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <PerfilFoto name={me} userId={userId} />
+          <PerfilFoto name={me} userId={userId} version={avatar} />
           <div style={{ minWidth: 0 }}>
             <h1
               style={{
@@ -187,7 +193,7 @@ export default function AnimoClient({
         <div role="status" className="tiny" style={{ minHeight: "16px", textAlign: "center" }}>
           {status}
         </div>
-        <Conoceme partner={partner} userId={userId} initial={aboutMe} />
+        <Conoceme partner={partner} initial={aboutMe} lenguaje={lenguaje} />
         {cycle.suggest && !care && (
           <div
             role="status"
@@ -244,7 +250,7 @@ export default function AnimoClient({
             </div>
           </Link>
         </SoloSiCiclo>
-        <Mejorar me={me} partner={partner} userId={userId} />
+        <Mejorar me={me} partner={partner} />
         <Link
           href="/ajustes"
           style={{

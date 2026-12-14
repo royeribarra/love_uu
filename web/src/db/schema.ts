@@ -66,6 +66,10 @@ export const users = pgTable(
     name: text("name").notNull(),
     birthDate: date("birth_date"), // verificar 18+ en la API
     sex: userSex("sex"),
+    /** Foto de perfil privada (lib/avatar): clave en el almacenamiento, tipo y cuándo se subió. */
+    avatarKey: text("avatar_key"),
+    avatarType: text("avatar_type"),
+    avatarUpdatedAt: timestamp("avatar_updated_at", { withTimezone: true }),
     /** Cuándo y qué versión de los Términos y la Política aceptó al crear la cuenta. */
     termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
     termsVersion: text("terms_version"),
@@ -87,6 +91,73 @@ export const aboutMe = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
+);
+
+/** Resultado del test del lenguaje del amor (lib/lenguaje). La pareja lo ve solo si `share`. */
+export const loveLanguage = pgTable("love_language", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  picks: text("picks").array().notNull(), // una elección por par, en orden
+  top: text("top").notNull(), // lenguaje principal
+  share: boolean("share").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** «Avísame cuando salga»: quién pidió cada función «Muy pronto» (ids en lib/proximamente-data). */
+export const featureRequests = pgTable(
+  "feature_requests",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    featureId: text("feature_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Cuándo se le avisó que salió (null = todavía no). */
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.featureId] }),
+    index("feature_requests_feature_idx").on(t.featureId),
+  ],
+);
+
+/** «Ayúdanos a mejorar»: comentarios para el equipo (lib/feedback). La pareja nunca los ve. */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Cuándo lo marcó como leído el equipo. */
+    readAt: timestamp("read_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("feedback_created_idx").on(t.createdAt),
+    index("feedback_user_idx").on(t.userId, t.createdAt),
+  ],
+);
+
+/**
+ * Notificaciones que ya leí (bandeja del logo de Inicio). La lista se arma en lib/avisos con lo
+ * de los últimos 7 días; aquí solo se guarda qué ids leyó cada persona. Se limpia en el cron.
+ */
+export const notificationReads = pgTable(
+  "notification_reads",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    avisoId: text("aviso_id").notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.avisoId] }),
+    index("notification_reads_read_idx").on(t.readAt),
+  ],
 );
 
 export const userSettings = pgTable("user_settings", {
@@ -491,6 +562,8 @@ export const moods = pgTable(
     mood: moodLevel("mood"), // puede activar cuidados sin elegir ánimo
     privateNote: text("private_note"), // nunca se expone a la pareja
     needsCare: boolean("needs_care").notNull().default(false),
+    /** Cuándo se le avisó a la pareja que necesita cuidados (una vez por día). */
+    careNotifiedAt: timestamp("care_notified_at", { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.userId, t.day] })],
 );

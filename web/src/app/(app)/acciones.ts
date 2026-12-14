@@ -13,9 +13,13 @@ import {
   deleteMemory,
   saveChatPhotoToMemory,
 } from "@/lib/memories";
-import { MOOD_IDS, saveMood } from "@/lib/mood";
+import { MOOD_IDS, claimCareNotification, saveMood } from "@/lib/mood";
 import { saveDateReminderPrefs } from "@/lib/date-reminders";
 import { PREGUNTA_IDS, saveAboutMe } from "@/lib/conoceme";
+import { FEATURE_IDS, requestFeature } from "@/lib/proximamente";
+import { MAX_FEEDBACK, sendFeedback, type SendFeedbackResult } from "@/lib/feedback";
+import { MAX_AVISO_ID, MAX_MARK_AT_ONCE, markAvisosRead } from "@/lib/avisos";
+import { saveLoveLanguage, setLoveLanguageShare, type LenguajeResult } from "@/lib/lenguaje";
 import { MAX_PHOTOS_PER_MEMORY } from "@/lib/photos";
 import { getStorage } from "@/lib/storage";
 import { answerPlan, getPlansView, resetMyPlans } from "@/lib/plans";
@@ -119,7 +123,26 @@ export async function saveMoodAction(patch: z.infer<typeof moodPatch>): Promise<
   const parsed = moodPatch.safeParse(patch);
   if (!parsed.success) return false;
   const state = await requireSpace();
-  await saveMood(await getDb(), { userId: state.user.id, day: todayLima(), ...parsed.data });
+  const db = await getDb();
+  const day = todayLima();
+  await saveMood(db, { userId: state.user.id, day, ...parsed.data });
+  // Al activar «Necesito cuidados», la pareja recibe un aviso (una vez al día, si se comparte).
+  const couple = state.couple;
+  if (parsed.data.needsCare === true && couple?.status === "active" && state.partner) {
+    if (await claimCareNotification(db, state.user.id, day)) {
+      const me = firstName(state.user.name, "Tu pareja");
+      after(() =>
+        sendToPartner(db, couple.id, state.user.id, {
+          title: me,
+          body: `${me} necesita cuidados hoy 💗`,
+          url: "/inicio",
+          tag: "cuidados",
+          skipIfVisible: true,
+          quiet: true, // respeta su No molestar
+        }),
+      );
+    }
+  }
   return true;
 }
 
@@ -405,5 +428,50 @@ export async function saveAboutMeAction(questionId: string, answer: string): Pro
   const state = await requireAccount(); // es de la persona: también sin pareja o en Modo yo
   await saveAboutMe(await getDb(), { userId: state.user.id, questionId: q.data, answer });
   revalidatePath("/pareja");
+  return true;
+}
+
+/* ───────────── Lenguaje del amor ───────────── */
+
+export async function saveLoveLanguageAction(picks: unknown): Promise<LenguajeResult | null> {
+  const state = await requireAccount();
+  const res = await saveLoveLanguage(await getDb(), { userId: state.user.id, picks });
+  revalidatePath("/pareja");
+  return res;
+}
+
+export async function setLoveLanguageShareAction(share: boolean): Promise<boolean> {
+  if (typeof share !== "boolean") return false;
+  const state = await requireAccount();
+  const ok = await setLoveLanguageShare(await getDb(), { userId: state.user.id, share });
+  revalidatePath("/pareja");
+  return ok;
+}
+
+/* ───────────── «Avísame cuando salga» ───────────── */
+
+export async function requestFeatureAction(featureId: string): Promise<boolean> {
+  const f = z.enum(FEATURE_IDS).safeParse(featureId);
+  if (!f.success) return false;
+  const state = await requireAccount(); // también en Modo yo (coach con IA)
+  await requestFeature(await getDb(), { userId: state.user.id, featureId: f.data });
+  return true;
+}
+
+/* ───────────── «Ayúdanos a mejorar» ───────────── */
+
+export async function sendFeedbackAction(body: string): Promise<SendFeedbackResult | null> {
+  if (typeof body !== "string" || body.length > MAX_FEEDBACK * 2) return null;
+  const state = await requireAccount();
+  return sendFeedback(await getDb(), { userId: state.user.id, body });
+}
+
+/* ───────────── Notificaciones leídas ───────────── */
+
+export async function markAvisosReadAction(ids: string[]): Promise<boolean> {
+  const parsed = z.array(z.string().min(1).max(MAX_AVISO_ID)).max(MAX_MARK_AT_ONCE).safeParse(ids);
+  if (!parsed.success) return false;
+  const state = await requireAccount();
+  await markAvisosRead(await getDb(), state.user.id, parsed.data);
   return true;
 }

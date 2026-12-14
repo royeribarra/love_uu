@@ -10,12 +10,16 @@ import {
   coupleMembers,
   coupleProposals,
   dateReminderLog,
+  featureRequests,
+  feedback,
   couples,
   cycleConsents,
   cycleEntries,
   journalEntries,
+  loveLanguage,
   messages,
   moods,
+  notificationReads,
   payments,
   petCare,
   photos,
@@ -26,6 +30,7 @@ import {
   users,
 } from "@/db/schema";
 import { closeSpace, deleteMyUploads } from "@/lib/closing";
+import { removeAvatar } from "@/lib/avatar";
 import { CONFIRM_WORD, DELETED_NAME } from "@/lib/constants";
 import type { Storage } from "@/lib/storage";
 
@@ -96,6 +101,7 @@ export async function deleteAccount(
     .where(and(eq(coupleMembers.userId, userId), isNull(coupleMembers.leftAt)));
 
   // Datos personales.
+  await removeAvatar(db, storage, userId);
   await db.delete(answers).where(eq(answers.userId, userId));
   await db.delete(planAnswers).where(eq(planAnswers.userId, userId));
   await db.delete(buzzes).where(eq(buzzes.senderId, userId));
@@ -104,6 +110,10 @@ export async function deleteAccount(
   await db.delete(coupleProposals).where(eq(coupleProposals.userId, userId));
   await db.delete(dateReminderLog).where(eq(dateReminderLog.userId, userId));
   await db.delete(aboutMe).where(eq(aboutMe.userId, userId));
+  await db.delete(loveLanguage).where(eq(loveLanguage.userId, userId));
+  await db.delete(featureRequests).where(eq(featureRequests.userId, userId));
+  await db.delete(feedback).where(eq(feedback.userId, userId));
+  await db.delete(notificationReads).where(eq(notificationReads.userId, userId));
   await db.delete(messages).where(eq(messages.senderId, userId));
   await db.delete(journalEntries).where(eq(journalEntries.userId, userId));
   await db.delete(breakupCheckins).where(eq(breakupCheckins.userId, userId));

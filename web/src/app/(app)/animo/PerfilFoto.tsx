@@ -1,18 +1,53 @@
 "use client";
-
-import { useRef } from "react";
-import { useStored } from "@/lib/useStored";
+import { useRef, useState } from "react";
 
 /**
- * Foto de perfil. VISTA PREVIA: por ahora se guarda solo en este navegador (localStorage).
- * Se guarda por persona para poder probar «Conoce a…» entrando con los dos perfiles.
- * Pendiente para Royer: subirla al servidor y mostrarla también a la pareja.
+ * Foto de perfil. Se reduce a 256 px en el celular y se sube a /api/avatar: queda privada, pasa
+ * por la revisión de contenido y la ve también la pareja (en «Conoce a…»).
  */
-export const perfilFotoKey = (userId: string) => `loveuu:perfil-foto:${userId}`;
+export const avatarSrc = (userId: string, version: string) =>
+  `/api/avatar/${userId}?v=${version}`;
 
-export function PerfilFoto({ name, userId }: { name: string; userId: string }) {
-  const [src, setSrc] = useStored<string | null>(perfilFotoKey(userId), null);
+const ERRORS: Record<string, string> = {
+  rejected: "Esa foto no se puede usar. Prueba con otra.",
+  unavailable: "No pudimos revisar la foto ahora. Inténtalo en un rato.",
+  rate: "Espera unos segundos antes de cambiarla de nuevo.",
+  size: "La foto es muy grande.",
+  type: "Ese archivo no es una foto.",
+};
+
+export function PerfilFoto({
+  name,
+  userId,
+  version: initial,
+}: {
+  name: string;
+  userId: string;
+  /** Versión de la foto guardada (null = sin foto). */
+  version: string | null;
+}) {
+  const [version, setVersion] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const src = version ? avatarSrc(userId, version) : null;
+
+  async function upload(blob: Blob) {
+    setBusy(true);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", blob, "perfil.jpg");
+      const res = await fetch("/api/avatar", { method: "POST", body: fd });
+      const data = (await res.json().catch(() => ({}))) as { version?: string; error?: string };
+      if (res.ok && data.version) setVersion(data.version);
+      else setError(ERRORS[data.error ?? ""] ?? "No se pudo subir la foto.");
+    } catch {
+      setError("Sin conexión. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function pick(file: File | undefined) {
     if (!file) return;
@@ -27,9 +62,13 @@ export function PerfilFoto({ name, userId }: { name: string; userId: string }) {
       const ctx = c.getContext("2d")!;
       const s = Math.min(img.width, img.height);
       ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
-      const data = c.toDataURL("image/jpeg", 0.85);
       URL.revokeObjectURL(url);
-      setSrc(data);
+      // JPEG nuevo, sin los datos de la foto original (ubicación, cámara).
+      c.toBlob((blob) => blob && upload(blob), "image/jpeg", 0.85);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      setError(ERRORS.type);
     };
     img.src = url;
   }
@@ -40,6 +79,8 @@ export function PerfilFoto({ name, userId }: { name: string; userId: string }) {
         type="button"
         onClick={() => input.current?.click()}
         aria-label={src ? "Cambiar tu foto" : "Agregar tu foto"}
+        aria-busy={busy}
+        disabled={busy}
         style={{
           position: "relative",
           width: "68px",
@@ -55,6 +96,7 @@ export function PerfilFoto({ name, userId }: { name: string; userId: string }) {
           fontWeight: 700,
           fontSize: "28px",
           color: "#A03A69",
+          opacity: busy ? 0.6 : 1,
         }}
       >
         {src ? (
@@ -99,8 +141,16 @@ export function PerfilFoto({ name, userId }: { name: string; userId: string }) {
         type="file"
         accept="image/*"
         hidden
-        onChange={(e) => pick(e.target.files?.[0])}
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = ""; // permite elegir la misma foto otra vez
+        }}
       />
+      {error && (
+        <div role="alert" style={{ fontSize: "12px", fontWeight: 800, color: "#A33A2E" }}>
+          {error}
+        </div>
+      )}
     </>
   );
 }

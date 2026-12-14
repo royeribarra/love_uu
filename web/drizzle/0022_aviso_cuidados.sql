@@ -1,0 +1,1 @@
+ALTER TABLE "moods" ADD COLUMN "care_notified_at" timestamp with time zone;

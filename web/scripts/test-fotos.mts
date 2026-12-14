@@ -253,7 +253,7 @@ await addStreakDay(db, coupleId, day(7)); // repetir el día no duplica
 let tl = await listTimeline(db, { coupleId, userId: luis, startedOn: "2025-03-25", today });
 const titles = tl.map((t) => t.title);
 assert.ok(titles.includes("Primera racha de 7 días"));
-assert.ok(titles.includes("Pancho subió al nivel 2"));
+assert.ok(!titles.includes("Pancho subió al nivel 2"), "sin hitos de nivel mientras no se muestren");
 assert.equal(titles.filter((t) => t.includes("racha")).length, 1);
 assert.ok(!titles.includes("Cumplieron 1 año y 8 meses"), "pasado el año, solo aniversarios");
 assert.ok(titles.includes("Cumplieron 1 año"), "aniversario");
@@ -420,6 +420,98 @@ assert.deepEqual(
 );
 if (env) process.env.OPENAI_API_KEY = env;
 else delete process.env.OPENAI_API_KEY;
+
+/* ───────────── Foto de perfil ───────────── */
+{
+  const {
+    AVATAR_COOLDOWN_MS,
+    MAX_AVATAR_BYTES,
+    avatarVersion,
+    getAvatarForViewer,
+    removeAvatar,
+    uploadAvatar,
+  } = await import("../src/lib/avatar");
+  const { deleteAccount } = await import("../src/lib/account");
+  const { buildUserExport } = await import("../src/lib/export");
+  const c = await makeCouple("Ivo", "Tess");
+  const extra = await upsertGoogleUser(db, {
+    googleId: "g-extra-avatar",
+    email: null,
+    name: "Extra",
+  });
+  let t = new Date("2026-12-10T12:00:00Z");
+  const later = () => (t = new Date(t.getTime() + AVATAR_COOLDOWN_MS + 1));
+  const upA = (userId: string, bytes = jpeg(3000), moderate: Moderate = ok) =>
+    uploadAvatar(db, storage, { userId, bytes, moderate, now: later() });
+  const keyOf = async (id: string) =>
+    (await db.select().from(schema.users).where(eq(schema.users.id, id)))[0];
+
+  // Validaciones
+  assert.deepEqual(await upA(c.x, jpeg(50)), { ok: false, reason: "size" });
+  assert.deepEqual(await upA(c.x, jpeg(MAX_AVATAR_BYTES + 1)), { ok: false, reason: "size" });
+  assert.deepEqual(
+    await upA(c.x, new Uint8Array(3000).fill(7)),
+    { ok: false, reason: "type" },
+    "no es imagen",
+  );
+  const before = storage.files.size;
+  assert.deepEqual(await upA(c.x, jpeg(3000), async () => ({ ok: false, reason: "rejected" })), {
+    ok: false,
+    reason: "rejected",
+  });
+  assert.equal(storage.files.size, before, "una foto rechazada no se guarda");
+
+  // Subir: la ven la persona y su pareja; nadie más
+  const r1 = await upA(c.x);
+  assert.equal(r1.ok, true);
+  const u1 = await keyOf(c.x);
+  assert.ok(u1.avatarKey?.startsWith(c.x + "/"), "clave <userId>/<id>");
+  assert.equal(avatarVersion(u1), r1.ok ? r1.version : "");
+  assert.ok(await getAvatarForViewer(db, c.x, c.x), "la propia");
+  assert.ok(await getAvatarForViewer(db, c.y, c.x), "la pareja");
+  assert.equal(await getAvatarForViewer(db, extra, c.x), null, "otra persona no");
+  assert.equal(await getAvatarForViewer(db, otra.x, c.x), null, "alguien de otra pareja no");
+  // Cambiarla muy seguido: espera
+  assert.deepEqual(
+    await uploadAvatar(db, storage, {
+      userId: c.x,
+      bytes: jpeg(3000),
+      moderate: ok,
+      now: new Date(t.getTime() + 1000),
+    }),
+    { ok: false, reason: "rate" },
+  );
+  // Reemplazarla borra la anterior del almacenamiento
+  await upA(c.x, jpeg(4000, 2));
+  const u2 = await keyOf(c.x);
+  assert.notEqual(u2.avatarKey, u1.avatarKey);
+  assert.equal(storage.files.has(u1.avatarKey!), false, "la anterior se borró");
+  assert.equal(storage.files.has(u2.avatarKey!), true);
+
+  // Al cerrar el espacio, la pareja deja de verla
+  await db
+    .update(schema.couples)
+    .set({ status: "capsule" })
+    .where(eq(schema.couples.id, c.coupleId));
+  assert.equal(await getAvatarForViewer(db, c.y, c.x), null);
+  assert.ok(await getAvatarForViewer(db, c.x, c.x), "la persona sí");
+
+  // Quitarla
+  await upA(c.y);
+  const ky = (await keyOf(c.y)).avatarKey!;
+  await removeAvatar(db, storage, c.y);
+  assert.equal((await keyOf(c.y)).avatarKey, null);
+  assert.equal(storage.files.has(ky), false);
+  assert.equal(await getAvatarForViewer(db, c.y, c.y), null);
+
+  // Descargar mis datos (solo la fecha) y borrar cuenta (borra el archivo)
+  const exp = (await buildUserExport(db, c.x)) as { cuenta: { fotoDePerfil: unknown } };
+  assert.ok(exp.cuenta.fotoDePerfil, "la exportación dice que tiene foto");
+  await deleteAccount(db, storage, { userId: c.x, confirm: "BORRAR" });
+  assert.equal((await keyOf(c.x)).avatarKey, null);
+  assert.equal(storage.files.has(u2.avatarKey!), false, "Borrar mi cuenta borra el archivo");
+  console.log("OK: foto de perfil");
+}
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("OK: fotos, recuerdos y moderación");

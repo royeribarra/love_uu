@@ -1,28 +1,34 @@
 "use client";
 
-import { useState } from "react";
-import { useStored } from "@/lib/useStored";
+import { useState, useTransition } from "react";
+import { sendFeedbackAction } from "@/app/(app)/acciones";
 
 /**
- * «Ayúdanos a mejorar»: una pregunta abierta al final de Yo. VISTA PREVIA: los comentarios se
- * guardan solo en este navegador (localStorage). Pendiente para Royer: guardarlos en la base
- * (solo los lee el equipo, nunca la pareja) y verlos desde la administración.
+ * «Ayúdanos a mejorar»: una pregunta abierta al final de Yo. Los comentarios se guardan en la
+ * base (feedback) y solo los lee el equipo en /admin/comentarios; la pareja nunca los ve.
  */
-export const mejorarKey = (userId: string) => `loveuu:mejorar:${userId}`;
-
-type Comentario = { text: string; at: string };
-
-export function Mejorar({ me, partner, userId }: { me: string; partner: string; userId: string }) {
-  const [list, setList] = useStored<Comentario[]>(mejorarKey(userId), []);
+export function Mejorar({ me, partner }: { me: string; partner: string }) {
   const [text, setText] = useState("");
   const [sent, setSent] = useState(false);
-
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
   function send() {
     const t = text.trim();
-    if (!t) return;
-    setList([...list, { text: t, at: new Date().toISOString() }]);
-    setText("");
-    setSent(true);
+    if (!t || pending) return;
+    setError(null);
+    startTransition(async () => {
+      const res = await sendFeedbackAction(t);
+      if (res?.ok) {
+        setText("");
+        setSent(true);
+      } else {
+        setError(
+          res?.reason === "rate"
+            ? "Ya nos escribiste mucho hoy. ¡Gracias! Vuelve mañana."
+            : "No se pudo enviar. Inténtalo de nuevo.",
+        );
+      }
+    });
   }
 
   return (
@@ -101,7 +107,7 @@ export function Mejorar({ me, partner, userId }: { me: string; partner: string; 
           <button
             type="button"
             onClick={send}
-            disabled={!text.trim()}
+            disabled={!text.trim() || pending}
             style={{
               minHeight: "44px",
               border: "2px solid #A03A69",
@@ -117,6 +123,11 @@ export function Mejorar({ me, partner, userId }: { me: string; partner: string; 
           >
             Enviar
           </button>
+          {error && (
+            <div role="alert" style={{ fontSize: "13px", fontWeight: 800, color: "#A33A2E" }}>
+              {error}
+            </div>
+          )}
           <div className="tiny">Solo lo lee el equipo de Love uu. {partner} no lo ve.</div>
         </>
       )}

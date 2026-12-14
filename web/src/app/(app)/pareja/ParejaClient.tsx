@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useStored } from "@/lib/useStored";
-import { PREGUNTAS } from "@/lib/conoceme";
-import { perfilFotoKey } from "../animo/PerfilFoto";
-import { LANGS, lenguajeKey, type Lang, type LenguajeSaved } from "../lenguaje-amor/LenguajeClient";
+import { PREGUNTAS } from "@/lib/conoceme-preguntas";
+import { avatarSrc } from "../animo/PerfilFoto";
+import { LANGS, type Lang } from "@/lib/lenguaje-data";
 
 /**
  * "Conoce a Ana": lo que tu pareja contó en Conóceme y su lenguaje del amor (si eligió mostrarlo).
@@ -25,18 +24,21 @@ export default function ParejaClient({
   partnerId,
   birthday,
   answers,
+  partnerLang,
+  partnerAvatar,
 }: {
   partner: string;
   partnerId: string;
   birthday: string | null;
   /** Sus respuestas de Conóceme (de la base). */
   answers: Record<string, string>;
+  /** Su lenguaje del amor, solo si eligió mostrarlo. */
+  partnerLang: Lang | null;
+  /** Versión de su foto de perfil (null = sin foto). */
+  partnerAvatar: string | null;
 }) {
-  const [test] = useStored<LenguajeSaved | null>(lenguajeKey(partnerId), null);
-  const [photo] = useStored<string | null>(perfilFotoKey(partnerId), null);
-  const top = test?.share
-    ? (Object.keys(LANGS) as Lang[]).find((l) => LANGS[l].name === test.top)
-    : undefined;
+  const photo = partnerAvatar ? avatarSrc(partnerId, partnerAvatar) : null;
+  const top = partnerLang ?? undefined;
 
   return (
     <div

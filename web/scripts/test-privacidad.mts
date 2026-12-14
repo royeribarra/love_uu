@@ -573,3 +573,201 @@ console.log("OK: ciclo cifrado, borrar cuenta y descargar datos");
   assert.equal((await getAboutMe(db, b)).comida, "lomo saltado", "las de otra persona no se tocan");
   console.log("OK: Conóceme");
 }
+
+/* ───────────── Lenguaje del amor ───────────── */
+{
+  const {
+    PAIRS,
+    getLoveLanguage,
+    getSharedLoveLanguage,
+    rankLangs,
+    saveLoveLanguage,
+    setLoveLanguageShare,
+    validPicks,
+  } = await import("../src/lib/lenguaje");
+  const a = await upsertGoogleUser(db, {
+    googleId: "g-lenguaje-a",
+    email: "la@c.com",
+    name: "Lía",
+  });
+  const b = await upsertGoogleUser(db, {
+    googleId: "g-lenguaje-b",
+    email: "lb@c.com",
+    name: "Bruno",
+  });
+  // Respuestas: siempre la primera opción de cada par
+  const first = PAIRS.map((p) => p[0]);
+  const second = PAIRS.map((p) => p[2]);
+  assert.equal(validPicks(first), true);
+  assert.equal(validPicks(first.slice(0, 9)), false, "faltan respuestas");
+  assert.equal(
+    validPicks([...first.slice(0, 9), "palabras"]),
+    false,
+    "una opción que no era de ese par",
+  );
+  assert.equal(validPicks("palabras"), false);
+  assert.equal(
+    await saveLoveLanguage(db, { userId: a, picks: ["hack"] }),
+    null,
+    "el servidor rechaza respuestas inválidas",
+  );
+  assert.equal(await getLoveLanguage(db, a), null);
+
+  const r = await saveLoveLanguage(db, { userId: a, picks: first });
+  assert.equal(r?.top, rankLangs(first)[0].l, "el resultado lo calcula el servidor");
+  assert.equal(r?.share, true, "se comparte por defecto");
+  assert.equal(await getSharedLoveLanguage(db, a), r?.top, "la pareja lo ve");
+  // Ocultarlo: la pareja ya no lo recibe (se filtra en el servidor)
+  assert.equal(await setLoveLanguageShare(db, { userId: a, share: false }), true);
+  assert.equal(await getSharedLoveLanguage(db, a), null);
+  assert.equal((await getLoveLanguage(db, a))?.share, false, "yo sí sigo viendo mi resultado");
+  // Rehacer el test reemplaza el resultado y respeta que esté oculto
+  const r2 = await saveLoveLanguage(db, { userId: a, picks: second });
+  assert.equal(r2?.top, rankLangs(second)[0].l);
+  assert.equal(r2?.share, false);
+  // Sin test: no hay nada que ocultar
+  assert.equal(await setLoveLanguageShare(db, { userId: b, share: false }), false);
+  assert.equal(await getSharedLoveLanguage(db, b), null);
+  // Descargar mis datos y borrar cuenta
+  const exp = (await buildUserExport(db, a)) as { lenguajeDelAmor: { principal: string }[] };
+  assert.equal(exp.lenguajeDelAmor[0].principal, r2?.top);
+  await deleteAccount(db, storage, { userId: a, confirm: CONFIRM_WORD });
+  assert.equal(await getLoveLanguage(db, a), null, "Borrar mi cuenta lo borra");
+  console.log("OK: lenguaje del amor");
+}
+
+/* ───────────── «Avísame cuando salga» ───────────── */
+{
+  const {
+    FEATURE_IDS,
+    featureRequestCounts,
+    getMyFeatureRequests,
+    notifyFeatureLaunch,
+    requestFeature,
+  } = await import("../src/lib/proximamente");
+  const { z } = await import("zod");
+  const a = await upsertGoogleUser(db, { googleId: "g-avisame-a", email: null, name: "Ada" });
+  const b = await upsertGoogleUser(db, { googleId: "g-avisame-b", email: null, name: "Ben" });
+  assert.deepEqual(await getMyFeatureRequests(db, a), []);
+  await requestFeature(db, { userId: a, featureId: "videos" });
+  await requestFeature(db, { userId: a, featureId: "videos" }); // repetir no cuenta dos veces
+  await requestFeature(db, { userId: a, featureId: "coach-ia" });
+  await requestFeature(db, { userId: b, featureId: "videos" });
+  assert.deepEqual((await getMyFeatureRequests(db, a)).sort(), ["coach-ia", "videos"]);
+  assert.equal(z.enum(FEATURE_IDS).safeParse("inventada").success, false, "solo ids conocidos");
+  let counts = await featureRequestCounts(db);
+  const v = counts.find((c) => c.id === "videos")!;
+  assert.deepEqual([v.total, v.pending], [2, 2]);
+  assert.equal(counts[0].id, "videos", "la más pedida primero");
+  assert.equal(
+    counts.find((c) => c.id === "zumbidos")?.total,
+    0,
+    "las que nadie pidió también salen",
+  );
+
+  // Sale «videos»: se avisa a los 2, una sola vez
+  const sent: { userId: string; body: string; url: string }[] = [];
+  const send = async (userId: string, p: { body: string; url: string }) => {
+    sent.push({ userId, body: p.body, url: p.url });
+    return 1;
+  };
+  assert.deepEqual(await notifyFeatureLaunch(db, "videos", send), { notified: 2, delivered: 2 });
+  assert.deepEqual(sent.map((s) => s.userId).sort(), [a, b].sort());
+  assert.equal(sent[0].body, "¡Ya salió! Videos en recuerdos ya está en la app ✨");
+  assert.equal(sent[0].url, "/recuerdos");
+  assert.deepEqual(
+    await notifyFeatureLaunch(db, "videos", send),
+    { notified: 0, delivered: 0 },
+    "no se repite",
+  );
+  counts = await featureRequestCounts(db);
+  assert.equal(counts.find((c) => c.id === "videos")?.pending, 0);
+  assert.equal(counts.find((c) => c.id === "coach-ia")?.pending, 1, "las otras siguen pendientes");
+
+  // Descargar mis datos y borrar cuenta
+  const exp = (await buildUserExport(db, a)) as { funcionesQuePediste: { funcion: string }[] };
+  assert.deepEqual(exp.funcionesQuePediste.map((f) => f.funcion).sort(), ["coach-ia", "videos"]);
+  await deleteAccount(db, storage, { userId: a, confirm: CONFIRM_WORD });
+  assert.deepEqual(await getMyFeatureRequests(db, a), [], "Borrar mi cuenta los borra");
+  assert.equal((await featureRequestCounts(db)).find((c) => c.id === "videos")?.total, 1);
+  console.log("OK: Avísame cuando salga");
+}
+
+/* ───────────── «Ayúdanos a mejorar» ───────────── */
+{
+  const {
+    FEEDBACK_PER_DAY,
+    MAX_FEEDBACK,
+    listFeedbackForAdmin,
+    markFeedbackRead,
+    sendFeedback,
+    unreadFeedbackCount,
+  } = await import("../src/lib/feedback");
+  const a = await upsertGoogleUser(db, { googleId: "g-fb-a", email: "fa@c.com", name: "Fede" });
+  const b = await upsertGoogleUser(db, { googleId: "g-fb-b", email: null, name: "Gala" });
+  assert.deepEqual(await sendFeedback(db, { userId: a, body: "   " }), {
+    ok: false,
+    reason: "empty",
+  });
+  const t0 = new Date("2026-12-10T12:00:00Z");
+  assert.deepEqual(
+    await sendFeedback(db, { userId: a, body: " Me encanta la mascota ", now: t0 }),
+    { ok: true },
+  );
+  await sendFeedback(db, {
+    userId: b,
+    body: "x".repeat(MAX_FEEDBACK + 50),
+    now: new Date(t0.getTime() + 1000),
+  });
+  let list = await listFeedbackForAdmin(db, {});
+  assert.equal(list[0].name, "Gala", "los más nuevos primero");
+  assert.equal(list[0].body.length, MAX_FEEDBACK, "se recorta a 1000");
+  assert.equal(list[1].body, "Me encanta la mascota");
+  assert.equal(list[1].email, "fa@c.com");
+  assert.equal(await unreadFeedbackCount(db), 2);
+  // Leído / no leído
+  await markFeedbackRead(db, list[1].id, true);
+  assert.equal(await unreadFeedbackCount(db), 1);
+  assert.equal((await listFeedbackForAdmin(db, { unreadOnly: true })).length, 1);
+  await markFeedbackRead(db, list[1].id, false);
+  assert.equal(await unreadFeedbackCount(db), 2);
+  // Límite por día
+  for (let i = 1; i < FEEDBACK_PER_DAY; i++) {
+    assert.equal(
+      (
+        await sendFeedback(db, {
+          userId: a,
+          body: `idea ${i}`,
+          now: new Date(t0.getTime() + i * 60_000),
+        })
+      ).ok,
+      true,
+    );
+  }
+  assert.deepEqual(
+    await sendFeedback(db, { userId: a, body: "una más", now: new Date(t0.getTime() + 3_600_000) }),
+    { ok: false, reason: "rate" },
+  );
+  assert.equal(
+    (
+      await sendFeedback(db, {
+        userId: a,
+        body: "al día siguiente",
+        now: new Date(t0.getTime() + 25 * 3_600_000),
+      })
+    ).ok,
+    true,
+    "al día siguiente se puede de nuevo",
+  );
+  // Descargar mis datos y borrar cuenta
+  const exp = (await buildUserExport(db, a)) as { comentariosAlEquipo: { comentario: string }[] };
+  assert.equal(exp.comentariosAlEquipo[0].comentario, "Me encanta la mascota");
+  await deleteAccount(db, storage, { userId: a, confirm: CONFIRM_WORD });
+  list = await listFeedbackForAdmin(db, {});
+  assert.deepEqual(
+    list.map((r) => r.name),
+    ["Gala"],
+    "Borrar mi cuenta borra sus comentarios",
+  );
+  console.log("OK: Ayúdanos a mejorar");
+}

@@ -5,6 +5,8 @@ import { addDays } from "@/lib/dates";
 import { addMilestone } from "@/lib/memories";
 
 export const MAX_ANSWER = 500;
+/** Los niveles de la mascota todavía no se muestran (faltan las imágenes de su crecimiento). */
+export const SHOW_PET_LEVELS = false;
 export const REACTIONS = ["❤️", "😂", "🥹", "😮"] as const;
 export type Reaction = (typeof REACTIONS)[number];
 
@@ -128,7 +130,10 @@ export async function addStreakDay(db: Db, coupleId: string, today: string): Pro
       day: today,
     });
   }
-  if (pet.totalDays % 7 === 0 && pet.level > 1 && pet.level < 10) {
+  // El nivel se sigue calculando (pets.level), pero ya no se crea el hito «subió al nivel N»:
+  // los niveles no se muestran hasta tener las imágenes del crecimiento de la mascota. Para
+  // volver a crearlo, pon SHOW_PET_LEVELS en true.
+  if (SHOW_PET_LEVELS && pet.totalDays % 7 === 0 && pet.level > 1 && pet.level < 10) {
     await addMilestone(db, {
       coupleId,
       key: `level-${pet.level}`,

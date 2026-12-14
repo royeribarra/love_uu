@@ -6,6 +6,8 @@ import { addMonths, daysBetween, dayMonthEs, todayLima } from "@/lib/dates";
 import { requireReady } from "@/lib/session";
 import { firstName, plural } from "@/lib/ui";
 import { getAboutMe } from "@/lib/conoceme";
+import { getSharedLoveLanguage } from "@/lib/lenguaje";
+import { avatarVersion } from "@/lib/avatar";
 import ParejaClient from "./ParejaClient";
 
 export const metadata: Metadata = { title: "Conoce a tu pareja · Love uu" };
@@ -25,20 +27,24 @@ export default async function Page() {
   const state = await requireReady();
   const partner = state.partner!;
   const db = await getDb();
-  const birth =
-    (
-      await db
-        .select({ birthDate: users.birthDate })
-        .from(users)
-        .where(eq(users.id, partner.id))
-        .limit(1)
-    )[0]?.birthDate ?? null;
+  const [row] = await db
+    .select({
+      birthDate: users.birthDate,
+      avatarKey: users.avatarKey,
+      avatarUpdatedAt: users.avatarUpdatedAt,
+    })
+    .from(users)
+    .where(eq(users.id, partner.id))
+    .limit(1);
+  const birth = row?.birthDate ?? null;
   return (
     <ParejaClient
       partner={firstName(partner.name)}
       partnerId={partner.id}
       birthday={birthdayLine(birth, todayLima())}
       answers={await getAboutMe(db, partner.id)}
+      partnerLang={await getSharedLoveLanguage(db, partner.id)}
+      partnerAvatar={row ? avatarVersion(row) : null}
     />
   );
 }

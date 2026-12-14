@@ -825,3 +825,92 @@ console.log("OK: formato de horas");
   assert.deepEqual(await run("2028-07-16T15:00:00Z"), { checked: 0, sent: 0 });
   console.log("OK: recordatorios de Nuestras fechas");
 }
+
+/* ───────────── «Necesito cuidados»: aviso a la pareja ───────────── */
+{
+  const { claimCareNotification } = await import("../src/lib/mood");
+  const c = await makeCouple("Olga", "Pau");
+  const d = "2026-12-11";
+  assert.equal(await claimCareNotification(db, c.x, d), false, "sin registro del día: nada");
+  await saveMood(db, { userId: c.x, day: d, mood: "bajon" });
+  assert.equal(await claimCareNotification(db, c.x, d), false, "sin «necesito cuidados»: nada");
+  await saveMood(db, { userId: c.x, day: d, needsCare: true });
+  assert.equal(await claimCareNotification(db, c.x, d), true, "al activarlo: se avisa");
+  assert.equal(await claimCareNotification(db, c.x, d), false, "una sola vez");
+  await saveMood(db, { userId: c.x, day: d, needsCare: false });
+  await saveMood(db, { userId: c.x, day: d, needsCare: true });
+  assert.equal(
+    await claimCareNotification(db, c.x, d),
+    false,
+    "apagar y prender no avisa otra vez",
+  );
+  // Al día siguiente sí
+  await saveMood(db, { userId: c.x, day: addDays(d, 1), needsCare: true });
+  assert.equal(await claimCareNotification(db, c.x, addDays(d, 1)), true);
+  // Si no comparte el modo cuidados, no se avisa
+  await updateSettings(db, c.y, { shareCareMode: false });
+  await saveMood(db, { userId: c.y, day: d, needsCare: true });
+  assert.equal(await claimCareNotification(db, c.y, d), false, "no lo comparte: no se avisa");
+  console.log("OK: aviso de «necesito cuidados»");
+}
+
+/* ───────────── Notificaciones leídas (por persona, en la cuenta) ───────────── */
+{
+  const { getAvisos, markAvisosRead, purgeOldAvisoReads } = await import("../src/lib/avisos");
+  const { todayLima } = await import("../src/lib/dates");
+  const c = await makeCouple("Rita", "Saul");
+  const today = todayLima();
+  await sendBuzz(db, { coupleId: c.coupleId, senderId: c.y, pattern: "toque" });
+  await saveMood(db, { userId: c.y, day: today, needsCare: true });
+  const avisos = (userId: string, partnerId: string) =>
+    getAvisos(db, {
+      coupleId: c.coupleId,
+      userId,
+      partnerId,
+      partner: "x",
+      startedOn: null,
+      today,
+    });
+  let list = await avisos(c.x, c.y);
+  assert.ok(list.length >= 2, "zumbido y cuidados");
+  assert.ok(
+    list.every((a) => a.read === false),
+    "todo sin leer al inicio",
+  );
+  const buzzId = list.find((a) => a.id.startsWith("zumbido-"))!.id;
+  assert.equal(await markAvisosRead(db, c.x, [buzzId, buzzId]), 1, "repetidos cuentan una vez");
+  list = await avisos(c.x, c.y);
+  assert.equal(list.find((a) => a.id === buzzId)?.read, true, "queda leído en la cuenta");
+  assert.equal(
+    list.find((a) => a.id.startsWith("cuidados-"))?.read,
+    false,
+    "el resto sigue sin leer",
+  );
+  // Marcar todo
+  await markAvisosRead(
+    db,
+    c.x,
+    list.map((a) => a.id),
+  );
+  assert.ok(
+    (await avisos(c.x, c.y)).every((a) => a.read),
+    "todo leído",
+  );
+  assert.equal(await markAvisosRead(db, c.x, []), 0);
+  assert.equal(
+    await markAvisosRead(db, c.x, ["x".repeat(300)]),
+    0,
+    "ids demasiado largos se ignoran",
+  );
+  // Lo leído por una persona no cuenta para la otra
+  await sendBuzz(db, { coupleId: c.coupleId, senderId: c.x, pattern: "doble" });
+  assert.ok((await avisos(c.y, c.x)).some((a) => !a.read));
+  // Limpieza: se borra lo leído hace más de 30 días
+  const n = await purgeOldAvisoReads(db, new Date(Date.now() + 31 * 24 * 3_600_000));
+  assert.ok(n >= 2);
+  assert.ok(
+    (await avisos(c.x, c.y)).some((a) => !a.read),
+    "tras limpiar, vuelve a ser no leído",
+  );
+  console.log("OK: notificaciones leídas");
+}

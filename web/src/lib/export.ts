@@ -16,6 +16,9 @@ import {
   messages,
   aboutMe,
   coupleProposals,
+  featureRequests,
+  feedback,
+  loveLanguage,
   moods,
   petCare,
   payments,
@@ -93,6 +96,9 @@ export async function buildUserExport(db: Db, userId: string) {
       correo: user.email,
       fechaDeNacimiento: user.birthDate,
       sexo: user.sex,
+      fotoDePerfil: user.avatarKey
+        ? { subidaEl: user.avatarUpdatedAt, nota: "El archivo no se incluye; la ves en Yo." }
+        : null,
       creadaEl: user.createdAt,
       terminosAceptadosEl: user.termsAcceptedAt,
       versionDeTerminos: user.termsVersion,
@@ -130,6 +136,25 @@ export async function buildUserExport(db: Db, userId: string) {
       })
       .from(aboutMe)
       .where(eq(aboutMe.userId, userId)),
+    lenguajeDelAmor: await db
+      .select({
+        respuestas: loveLanguage.picks,
+        principal: loveLanguage.top,
+        loVeTuPareja: loveLanguage.share,
+        actualizadoEl: loveLanguage.updatedAt,
+      })
+      .from(loveLanguage)
+      .where(eq(loveLanguage.userId, userId)),
+    comentariosAlEquipo: await db
+      .select({ comentario: feedback.body, enviadoEl: feedback.createdAt })
+      .from(feedback)
+      .where(eq(feedback.userId, userId))
+      .orderBy(asc(feedback.createdAt))
+      .limit(LIMIT),
+    funcionesQuePediste: await db
+      .select({ funcion: featureRequests.featureId, pedidaEl: featureRequests.createdAt })
+      .from(featureRequests)
+      .where(eq(featureRequests.userId, userId)),
     propuestasAbiertas: await db
       .select({
         tipo: coupleProposals.kind,

@@ -1,4 +1,5 @@
 "use client";
+import type { FeatureId } from "@/lib/proximamente-data";
 
 import { BackLink } from "@/components/BackLink";
 import { Avisame, MuyPronto } from "@/components/Avisame";
@@ -31,9 +32,16 @@ const Heart = () => (
   </svg>
 );
 
-type Props = { plusUntil: string | null; balance: number; pending: number; petName: string };
+type Props = {
+  plusUntil: string | null;
+  balance: number;
+  pending: number;
+  petName: string;
+  /** Funciones «Muy pronto» que ya pidió. */
+  requested: FeatureId[];
+};
 
-export default function TiendaClient({ plusUntil, balance, pending, petName }: Props) {
+export default function TiendaClient({ plusUntil, balance, pending, petName, requested }: Props) {
   const [pack, setPack] = useState<(typeof CREDIT_PACKS)[number]>("credits_250");
   const untilDay = plusUntil ? plusUntil.slice(0, 10) : null; // día calendario (UTC); basta para mostrar
   const hasPlus = !!untilDay && untilDay >= todayLima();
@@ -241,6 +249,7 @@ export default function TiendaClient({ plusUntil, balance, pending, petName }: P
             ["accesorios", "🎀", "Accesorios y camitas", "Para su casita"],
             ["zumbidos", "📳", "Zumbidos especiales", "Nuevos patrones para sorprender"],
           ].map(([id, emoji, title, desc]) => (
+            // los ids de esta lista están en lib/proximamente-data
             <div
               key={id}
               style={{ display: "flex", alignItems: "center", gap: "10px", minHeight: "44px" }}
@@ -252,7 +261,11 @@ export default function TiendaClient({ plusUntil, balance, pending, petName }: P
                 <b style={{ display: "block" }}>{title}</b>
                 <span className="tiny">{desc}</span>
               </span>
-              <Avisame id={id} label="Avísame" />
+              <Avisame
+                id={id as FeatureId}
+                label="Avísame"
+                requested={requested.includes(id as FeatureId)}
+              />
             </div>
           ))}
         </div>

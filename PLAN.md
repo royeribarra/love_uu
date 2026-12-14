@@ -137,18 +137,19 @@ Estas pantallas ya existen, pero guardan solo en `localStorage` (`web/src/lib/us
 - [x] 2. Fecha de inicio: proponer otra fecha y que cambie solo si la pareja acepta. Tabla `couple_proposals` (migración `0012`, ya aplicada en Neon); push a la pareja al proponer y al responder
 - [x] 3. Nombre de la mascota: sugerir otro y que cambie solo si la pareja acepta (misma tabla)
 - [x] 4. Nuestros planes: agendar (fecha, hora), marcar cumplidos y ruleta con 3 intentos por pareja y día. Tablas `couple_plans` y `plan_spins` (migración `0013`, ya aplicada en Neon). Lo agendado ya sale en Nuestras fechas
-- [ ] 5. Notificaciones: cuáles leí (por persona). La fecha propuesta y el nombre sugerido ya salen del servidor
+- [x] 5. Notificaciones: cuáles leí se guarda por persona en `notification_reads` (migración `0023`, ya aplicada en Neon), así vale en cualquier celular. El cron borra lo leído hace más de 30 días. Los push siguen saliendo donde pasa cada cosa (zumbido, chat, propuestas, recordatorios, cuidados)
 - [x] 6. Recordatorios de fechas (5 días y 1 día antes): preferencia por pareja y push desde el cron para mesarios (primer año), aniversarios y cumpleaños; el cumpleaños se le avisa solo a la pareja; entre 9:00 y 22:00 de Lima y respetando No molestar (migración `0015`, ya aplicada en Neon)
 - [x] 7. Recordatorios de planes agendados para los dos: 1 día antes ("Hoy" o "Mañana") y 2 horas antes, desde el cron (migración `0014`, ya aplicada en Neon). El de 2 horas necesita que el cron corra cada 15 minutos (EventBridge); con el cron diario de Vercel puede no llegar
 - [x] 8. Sexo (registro): se guarda en `users.sex` (migración `0016`, ya aplicada en Neon) y decide si se muestra el ciclo en Yo y Ajustes. Sale en "Descargar mis datos" y se borra con la cuenta. Falta poder cambiarlo después del registro (hoy solo se elige en el perfil)
 - [x] 9. Conóceme: las 6 respuestas se guardan en `about_me` (migración `0017`, ya aplicada en Neon) al salir de cada casilla; la pareja las ve en `/pareja`. Salen en "Descargar mis datos" y se borran con la cuenta. Pendiente: dárselas al coach con IA con permiso
-- [ ] 10. Lenguaje del amor: resultado y si se comparte
-- [ ] 11. Foto de perfil: subirla como foto privada y mostrarla a la pareja
-- [ ] 12. Conoce a tu pareja (`/pareja`): leer 9, 10 y 11 de la base
-- [ ] 13. «Avísame cuando salga»: guardar quién pidió qué y contar los pedidos
-- [ ] 14. «Ayúdanos a mejorar» (Yo): guardar los comentarios y verlos en el admin
-- [ ] 15. «Necesita cuidados»: enviar push a la pareja al activarlo
-- [ ] 16. Limpieza: dejar de crear los hitos `level-N` mientras no se muestren los niveles; revisar avisos de mesario después del primer año; decidir si se quita `moods.private_note`
+- [x] 10. Lenguaje del amor: el servidor valida las respuestas y calcula el resultado; se guarda en `love_language` (migración `0018`, ya aplicada en Neon). La pareja lo ve en `/pareja` solo si está compartido (se filtra en el servidor). Sale en "Descargar mis datos" y se borra con la cuenta
+- [x] 11. Foto de perfil: se sube a `/api/avatar` (256 px, revisión de contenido, máx. 300 KB) y se guarda privada en el almacenamiento; columnas `users.avatar_*` (migración `0019`, ya aplicada en Neon). La ven la persona y su pareja mientras el espacio no esté cerrado; para cualquier otra persona, 404. Reemplazarla o borrar la cuenta borra el archivo. En producción necesita el bucket S3 (sección 8)
+- [x] 12. Conoce a tu pareja (`/pareja`): ya lee Conóceme, el lenguaje del amor (solo si lo comparte) y la foto desde la base
+- [x] 13. «Avísame cuando salga»: se guarda en `feature_requests` (migración `0020`, ya aplicada en Neon). `/admin/pedidos` muestra cuántos pidieron cada función y, cuando sale, «Avisar que salió» manda un push a quienes la pidieron, una sola vez. Las funciones están en `web/src/lib/proximamente-data.ts`
+- [x] 14. «Ayúdanos a mejorar» (Yo): los comentarios se guardan en `feedback` (migración `0021`, ya aplicada en Neon), con límite de 10 al día por persona y 1000 caracteres. El equipo los lee en `/admin/comentarios` (sin leer / todos, marcar como leído). Salen en "Descargar mis datos" y se borran con la cuenta
+- [x] 15. «Necesita cuidados»: al activarlo, la pareja recibe un push («Ana necesita cuidados hoy 💗»), una vez al día, solo si se comparte el modo cuidados y respetando su No molestar (columna `moods.care_notified_at`, migración `0022`, ya aplicada en Neon)
+- [x] 16. Limpieza: ya no se crean los hitos «subió al nivel N» (`SHOW_PET_LEVELS = false` en `web/src/lib/question.ts`; el nivel se sigue calculando). Revisado: después del primer año la línea de tiempo, los avisos y los recordatorios solo usan aniversarios
+- [ ] Decidir si se borra `moods.private_note`: la nota privada ya no se muestra en Yo, pero en producción hay 2 notas guardadas. Borrar la columna las pierde; hoy siguen saliendo en "Descargar mis datos"
 - Cada punto incluye: tabla y migración, acción de servidor con sus límites, pruebas en `npm test`, incluirlo en "Descargar mis datos" y en "Borrar mi cuenta" cuando sea un dato personal.
 
 ## Decisiones tomadas

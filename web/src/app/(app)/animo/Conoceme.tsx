@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { saveAboutMeAction } from "@/app/(app)/acciones";
-import { PREGUNTAS } from "@/lib/conoceme";
-import { useStored } from "@/lib/useStored";
-import { lenguajeKey } from "../lenguaje-amor/LenguajeClient";
+import { PREGUNTAS } from "@/lib/conoceme-preguntas";
+import { LANGS, type Lang } from "@/lib/lenguaje-data";
 
 /**
  * "Conóceme": preguntas para conocerse mejor. Las respuestas se guardan en la cuenta (about_me)
@@ -16,13 +15,14 @@ export { PREGUNTAS };
 
 export function Conoceme({
   partner,
-  userId,
   initial,
+  lenguaje,
 }: {
   partner: string;
-  userId: string;
   /** Respuestas guardadas en la cuenta. */
   initial: Record<string, string>;
+  /** Mi lenguaje del amor, si ya hice el test. */
+  lenguaje: Lang | null;
 }) {
   const [open, setOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>(initial);
@@ -38,8 +38,7 @@ export function Conoceme({
       setStatus(ok ? "Guardado ✓" : "No se pudo guardar. Inténtalo de nuevo.");
     });
   }
-  const [lenguaje] = useStored<{ top?: string } | null>(lenguajeKey(userId), null);
-  const test = lenguaje?.top ?? null;
+  const test = lenguaje ? LANGS[lenguaje].name : null;
 
   function set(id: string, v: string) {
     setAnswers({ ...answers, [id]: v });

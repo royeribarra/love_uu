@@ -136,6 +136,8 @@ Estado: desplegado en `https://www.love-uu.me` (también `https://love-uu.amplif
 - `/admin/pagos/export` descarga todos los pagos en Excel (CSV).
 - En desarrollo con el login de prueba, entra con el nombre `Admin` y usa `ADMIN_EMAILS=admin@fake.local`.
 - `/admin/usuarios` lista las cuentas (busca por nombre o correo) y permite borrarlas escribiendo `BORRAR`. Usa la misma lógica que "Borrar mi cuenta": borra lo personal, cierra el espacio, conserva los pagos, y la persona puede volver a registrarse.
+- `/admin/pedidos` cuenta cuántas personas pidieron «Avísame cuando salga» para cada función y, cuando sale, les manda el aviso con «Avisar que salió».
+- `/admin/comentarios` muestra lo que la gente escribe en «Ayúdanos a mejorar» (al final de Yo), con «sin leer» y «todos».
 - Seguridad del panel: cada página y cada acción de `/admin` comprueba en el servidor que tu correo de Google (verificado) esté en `ADMIN_EMAILS`. Para cualquier otra persona `/admin` responde 404, como si no existiera. Activa la verificación en dos pasos en tu cuenta de Google: quien entre a ella entra al panel.
 
 ### Cierre del espacio y Modo yo

@@ -8,6 +8,7 @@ import { coachEnabled } from "@/lib/coach";
 import { EXERCISES } from "@/lib/exercises";
 import { getPlus } from "@/lib/payments";
 import { requireModoYo } from "@/lib/session";
+import { getMyFeatureRequests } from "@/lib/proximamente";
 
 export const metadata: Metadata = { title: "Tu coach · Love uu" };
 
@@ -20,6 +21,7 @@ const styles = `${MODO_YO_CSS}
 export default async function Page() {
   const state = await requireModoYo();
   const plus = (await getPlus(await getDb(), state.couple!.id)).active;
+  const requested = await getMyFeatureRequests(await getDb(), state.user.id);
   const ai = coachEnabled() && plus;
 
   return (
@@ -66,7 +68,7 @@ export default async function Page() {
                   ? "El coach con IA llegará muy pronto."
                   : "Está disponible si tenían Love uu Plus al cerrar el espacio."}
               </div>
-              {!coachEnabled() && <Avisame id="coach-ia" tone="modoyo" />}
+              {!coachEnabled() && <Avisame id="coach-ia" tone="modoyo" requested={requested.includes("coach-ia")} />}
             </>
           )}
         </div>

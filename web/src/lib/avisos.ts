@@ -1,7 +1,7 @@
-import { and, desc, eq, gt, ne } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, ne } from "drizzle-orm";
 import type { Route } from "next";
 import type { Db } from "@/db/types";
-import { memories } from "@/db/schema";
+import { memories, notificationReads } from "@/db/schema";
 import { BUZZ_PATTERNS, buzzesSince } from "@/lib/buzz";
 import { dayMonthEs, lowerFirst, mesarioEs, nextCelebration, weekStart } from "@/lib/dates";
 import { getPartnerMood } from "@/lib/mood";
@@ -10,11 +10,10 @@ import { getQuestionView } from "@/lib/question";
 import { getProposals } from "@/lib/proposals";
 
 /**
- * Bandeja de notificaciones (el logo de Inicio con el número encima).
- * VISTA PREVIA: no hay una tabla de notificaciones; la lista se arma leyendo lo que ya existe
- * (zumbidos, recuerdos, pregunta, ánimo, planes y mesiversario) de los últimos 7 días, y lo
- * leído se guarda solo en este navegador. Pendiente para Royer: una tabla de notificaciones
- * por persona, con «leída», que también dispare el aviso push.
+ * Bandeja de notificaciones (el logo de Inicio con el número encima). La lista se arma leyendo
+ * lo que ya existe (zumbidos, recuerdos, pregunta, ánimo, planes, propuestas y mesario) de los
+ * últimos 7 días; qué leyó cada persona se guarda en notification_reads. Los push de cada cosa
+ * se mandan donde pasa (zumbido, chat, propuestas, recordatorios…), no desde aquí.
  */
 export type Aviso = {
   id: string;
@@ -25,6 +24,8 @@ export type Aviso = {
   /** Momento exacto (ISO) o, si no se sabe la hora, solo el día "YYYY-MM-DD". */
   at: string;
   href: Route;
+  /** Si esta persona ya la leyó (de notification_reads). */
+  read?: boolean;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -151,5 +152,48 @@ export async function getAvisos(
       });
     }
   }
+  // Cuáles ya leyó esta persona.
+  if (out.length) {
+    const read = await db
+      .select({ id: notificationReads.avisoId })
+      .from(notificationReads)
+      .where(
+        and(
+          eq(notificationReads.userId, userId),
+          inArray(
+            notificationReads.avisoId,
+            out.map((a) => a.id),
+          ),
+        ),
+      );
+    const ids = new Set(read.map((r) => r.id));
+    for (const a of out) a.read = ids.has(a.id);
+  }
   return out;
+}
+
+export const MAX_AVISO_ID = 200;
+export const MAX_MARK_AT_ONCE = 200;
+
+/** Marca como leídas. Ids desconocidos no hacen daño: solo afectan a la propia persona. */
+export async function markAvisosRead(db: Db, userId: string, ids: string[]): Promise<number> {
+  const clean = [...new Set(ids)].filter(
+    (id) => typeof id === "string" && id.length > 0 && id.length <= MAX_AVISO_ID,
+  );
+  if (!clean.length) return 0;
+  const res = await db
+    .insert(notificationReads)
+    .values(clean.slice(0, MAX_MARK_AT_ONCE).map((avisoId) => ({ userId, avisoId })))
+    .onConflictDoNothing()
+    .returning({ id: notificationReads.avisoId });
+  return res.length;
+}
+
+/** Borra lo leído hace más de 30 días: la bandeja solo muestra la última semana. */
+export async function purgeOldAvisoReads(db: Db, now: Date = new Date()): Promise<number> {
+  const res = await db
+    .delete(notificationReads)
+    .where(lt(notificationReads.readAt, new Date(now.getTime() - 30 * DAY_MS)))
+    .returning({ id: notificationReads.avisoId });
+  return res.length;
 }

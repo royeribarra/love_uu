@@ -7,6 +7,8 @@ import { cryptoEnabled } from "@/lib/crypto";
 import { getConsent, shouldSuggestCare } from "@/lib/cycle";
 import { getSettings } from "@/lib/settings";
 import { getAboutMe } from "@/lib/conoceme";
+import { getLoveLanguage } from "@/lib/lenguaje";
+import { avatarVersion } from "@/lib/avatar";
 import { firstName } from "@/lib/ui";
 import AnimoClient from "./AnimoClient";
 
@@ -17,12 +19,13 @@ export default async function Page() {
   const db = await getDb();
   const today = todayLima();
   const cycleAvailable = cryptoEnabled();
-  const [mood, settings, consent, suggestCare, aboutMe] = await Promise.all([
+  const [mood, settings, consent, suggestCare, aboutMe, lenguaje] = await Promise.all([
     getMyMood(db, state.user.id, today),
     getSettings(db, state.user.id),
     cycleAvailable ? getConsent(db, state.user.id) : null,
     cycleAvailable ? shouldSuggestCare(db, state.user.id, today) : false,
     getAboutMe(db, state.user.id),
+    getLoveLanguage(db, state.user.id),
   ]);
   return (
     <AnimoClient
@@ -39,6 +42,8 @@ export default async function Page() {
       cycle={{ available: cycleAvailable, on: !!consent, suggest: suggestCare }}
       sex={state.user.sex}
       aboutMe={aboutMe}
+      lenguaje={lenguaje?.top ?? null}
+      avatar={avatarVersion(state.user)}
     />
   );
 }

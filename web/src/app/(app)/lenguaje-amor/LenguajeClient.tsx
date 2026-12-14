@@ -1,85 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useStored } from "@/lib/useStored";
+import { useState, useTransition } from "react";
+import { saveLoveLanguageAction, setLoveLanguageShareAction } from "@/app/(app)/acciones";
+import { LANGS, PAIRS, rankLangs, type Lang } from "@/lib/lenguaje-data";
+import type { LenguajeResult } from "@/lib/lenguaje";
+export { LANGS, type Lang };
 
 /**
  * Test del lenguaje del amor (preguntas propias de Love uu, no el cuestionario oficial).
- * VISTA PREVIA: el resultado se guarda solo en este navegador (localStorage).
- * Pendiente para Royer: guardarlo en la cuenta y mostrárselo a la pareja si la persona quiere.
+ * El resultado se guarda en la cuenta (love_language); la pareja lo ve solo si la persona
+ * activa «Mostrarle mi resultado». Las preguntas y el cálculo están en lib/lenguaje.
  */
-export type Lang = "palabras" | "tiempo" | "detalles" | "ayuda" | "contacto";
-
-export const LANGS: Record<Lang, { name: string; emoji: string; text: string }> = {
-  palabras: {
-    name: "Palabras de cariño",
-    emoji: "💬",
-    text: "Un «te quiero», un mensaje lindo o que reconozcan tus logros te llena el corazón.",
-  },
-  tiempo: {
-    name: "Tiempo juntos",
-    emoji: "⏳",
-    text: "Lo que más te llega es la atención completa: conversar sin celular y planes solo para los dos.",
-  },
-  detalles: {
-    name: "Detalles",
-    emoji: "🎁",
-    text: "No importa el precio: que se acuerden de ti con un detalle te hace sentir especial.",
-  },
-  ayuda: {
-    name: "Ayuda",
-    emoji: "🤝",
-    text: "Que te echen una mano cuando estás con mucho que hacer es tu forma favorita de sentir amor.",
-  },
-  contacto: {
-    name: "Contacto físico",
-    emoji: "🫂",
-    text: "Un abrazo, ir de la mano o un beso de buenos días te llegan más que mil palabras.",
-  },
-};
-
-const PAIRS: [Lang, string, Lang, string][] = [
-  [
-    "palabras",
-    "Que me digan lo mucho que me quieren",
-    "contacto",
-    "Un abrazo largo sin decir nada",
-  ],
-  [
-    "tiempo",
-    "Una tarde entera solo para los dos",
-    "detalles",
-    "Un detalle que me recuerde a la otra persona",
-  ],
-  [
-    "ayuda",
-    "Que me ayuden cuando estoy con mucho que hacer",
-    "palabras",
-    "Un mensaje lindo en medio del día",
-  ],
-  ["contacto", "Ir de la mano por la calle", "tiempo", "Una conversación larga y sin celular"],
-  ["detalles", "Una sorpresa pequeña sin motivo", "ayuda", "Que me preparen algo rico"],
-  ["palabras", "Que me digan qué admiran de mí", "tiempo", "Que planifiquen una salida conmigo"],
-  ["contacto", "Un masaje después de un día pesado", "detalles", "Una carta escrita a mano"],
-  [
-    "ayuda",
-    "Que resuelvan algo que me preocupaba",
-    "contacto",
-    "Quedarnos abrazados viendo una peli",
-  ],
-  ["tiempo", "Que me escuchen con toda su atención", "palabras", "Que me feliciten por mis logros"],
-  [
-    "detalles",
-    "Que se acuerden de algo que mencioné hace tiempo",
-    "ayuda",
-    "Que me acompañen a hacer un trámite",
-  ],
-];
-
-export const lenguajeKey = (userId: string) => `loveuu:lenguaje-amor:${userId}`;
-export type LenguajeSaved = { picks: Lang[]; share: boolean; top: string };
-type Saved = LenguajeSaved;
 const btn = {
   minHeight: "52px",
   borderRadius: "999px",
@@ -92,8 +24,16 @@ const btn = {
   cursor: "pointer",
 } as const;
 
-export default function LenguajeClient({ partner, userId }: { partner: string; userId: string }) {
-  const [saved, setSaved] = useStored<Saved | null>(lenguajeKey(userId), null);
+export default function LenguajeClient({
+  partner,
+  initial,
+}: {
+  partner: string;
+  /** Resultado guardado en la cuenta, si ya hizo el test. */
+  initial: LenguajeResult | null;
+}) {
+  const [saved, setSaved] = useState<LenguajeResult | null>(initial);
+  const [, startTransition] = useTransition();
   const [step, setStep] = useState(-1);
   const [picks, setPicks] = useState<Lang[]>([]);
   const share = saved?.share ?? true;
@@ -103,24 +43,29 @@ export default function LenguajeClient({ partner, userId }: { partner: string; u
   const view = step < 0 ? (hasSaved ? PAIRS.length : -1) : step;
   const shown = step < 0 && hasSaved ? saved!.picks : picks;
 
-  const rank = (list: Lang[]) =>
-    (Object.keys(LANGS) as Lang[])
-      .map((l) => ({ l, n: list.filter((p) => p === l).length }))
-      .sort((a, b) => b.n - a.n);
-  const scores = rank(shown);
+  const scores = rankLangs(shown);
   const top = scores[0]?.l ?? "contacto";
 
   function choose(l: Lang) {
     const next = [...picks.slice(0, view), l];
     setPicks(next);
     if (view + 1 >= PAIRS.length) {
-      setSaved({ picks: next, share, top: LANGS[rank(next)[0].l].name });
+      setSaved({ picks: next, share, top: rankLangs(next)[0].l });
+      startTransition(async () => {
+        const r = await saveLoveLanguageAction(next); // el servidor valida y calcula el resultado
+        if (r) setSaved(r);
+      });
     }
     setStep(view + 1);
   }
 
   function toggleShare() {
-    if (saved) setSaved({ ...saved, share: !share });
+    if (!saved) return;
+    const next = !share;
+    setSaved({ ...saved, share: next });
+    startTransition(async () => {
+      if (!(await setLoveLanguageShareAction(next))) setSaved({ ...saved, share });
+    });
   }
 
   return (

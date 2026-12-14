@@ -127,6 +127,48 @@
       "when": 1797208221682,
       "tag": "0017_conoceme",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797209106903,
+      "tag": "0018_lenguaje_amor",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797209687910,
+      "tag": "0019_foto_perfil",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797211298444,
+      "tag": "0020_avisame",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797211934139,
+      "tag": "0021_comentarios",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797212362885,
+      "tag": "0022_aviso_cuidados",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797212807681,
+      "tag": "0023_notificaciones_leidas",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { creditBalance, getPlus, grantMonthlyGift, latestPayments } from "@/lib/payments";
 import { requireSpace } from "@/lib/session";
 import TiendaClient from "./TiendaClient";
+import { getMyFeatureRequests } from "@/lib/proximamente";
 
 export const metadata: Metadata = { title: "Membresía y créditos · Love uu" };
 
@@ -18,6 +19,7 @@ export default async function Page() {
   ]);
   return (
     <TiendaClient
+      requested={await getMyFeatureRequests(db, state.user.id)}
       plusUntil={plus.until ? plus.until.toISOString() : null}
       balance={balance}
       pending={recent.filter((p) => p.status === "pending").length}

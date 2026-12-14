@@ -1,7 +1,7 @@
 "use client";
-
+import { useState, useTransition } from "react";
+import { markAvisosReadAction } from "@/app/(app)/acciones";
 import type { Aviso } from "@/lib/avisos";
-import { useStored } from "@/lib/useStored";
 
 export type AvisosCtx = {
   userId: string;
@@ -13,19 +13,30 @@ export type AvisosCtx = {
 };
 
 /**
- * Lleva cuáles avisos ya leí. La fecha de inicio propuesta y el nombre sugerido ya vienen del
- * servidor (couple_proposals), como el resto de la lista.
- * VISTA PREVIA: «leído» se guarda solo en este navegador.
+ * Lleva cuáles avisos ya leí. Viene del servidor (notification_reads) y al marcar se guarda en la
+ * cuenta, así lo leído en un celular también cuenta en el otro.
  */
-export function useAvisos(server: Aviso[], ctx: AvisosCtx) {
-  const [read, setRead] = useStored<string[]>(`loveuu:avisos-leidos:${ctx.userId}`, []);
+export function useAvisos(server: Aviso[], _ctx: AvisosCtx) {
+  void _ctx;
+  const [read, setRead] = useState<Set<string>>(
+    () => new Set(server.filter((a) => a.read).map((a) => a.id)),
+  );
+  const [, startTransition] = useTransition();
   const items = server;
-  const unread = items.filter((a) => !read.includes(a.id)).length;
+  const unread = items.filter((a) => !read.has(a.id)).length;
+  function save(ids: string[]) {
+    const fresh = ids.filter((id) => !read.has(id));
+    if (!fresh.length) return;
+    setRead(new Set([...read, ...fresh]));
+    startTransition(async () => {
+      await markAvisosReadAction(fresh);
+    });
+  }
   return {
     items,
     unread,
-    isRead: (id: string) => read.includes(id),
-    markRead: (id: string) => !read.includes(id) && setRead([...read, id].slice(-200)),
-    markAll: () => setRead([...new Set([...read, ...items.map((a) => a.id)])].slice(-200)),
+    isRead: (id: string) => read.has(id),
+    markRead: (id: string) => save([id]),
+    markAll: () => save(items.map((a) => a.id)),
   };
 }

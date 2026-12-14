@@ -8,6 +8,8 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { deleteAccount } from "@/lib/account";
+import { FEATURE_IDS, notifyFeatureLaunch } from "@/lib/proximamente";
+import { markFeedbackRead } from "@/lib/feedback";
 import { approvePayment, rejectPayment } from "@/lib/payments";
 import { sendToPartner, sendToUser } from "@/lib/push";
 import { requireAdmin } from "@/lib/session";
@@ -117,4 +119,31 @@ export async function deleteUserAction(fd: FormData) {
   }
   revalidatePath("/admin/usuarios");
   return back("ok");
+}
+
+/* ───────────── Pedidos «Avísame» ───────────── */
+
+/** Avisa con un push a quienes pidieron la función, una sola vez por persona. */
+export async function notifyFeatureAction(fd: FormData) {
+  const admin = await requireAdmin(); // se comprueba aquí también: el formulario no es una barrera
+  const id = z.enum(FEATURE_IDS).safeParse(field(fd, "id"));
+  if (!id.success || field(fd, "confirm") !== "1") redirect("/admin/pedidos");
+  const db = await getDb();
+  const res = await notifyFeatureLaunch(db, id.data, (userId, payload) =>
+    sendToUser(db, userId, payload),
+  );
+  console.info(`[admin] aviso de «${id.data}» a ${res.notified} personas, por ${admin.user.id}`);
+  revalidatePath("/admin/pedidos");
+  redirect(`/admin/pedidos?avisados=${res.notified}`);
+}
+
+/* ───────────── Comentarios «Ayúdanos a mejorar» ───────────── */
+
+export async function markFeedbackAction(fd: FormData) {
+  await requireAdmin(); // se comprueba aquí también: el formulario no es una barrera
+  const id = z.uuid().safeParse(field(fd, "id"));
+  const view = field(fd, "ver") === "todos" ? "?ver=todos" : "";
+  if (id.success) await markFeedbackRead(await getDb(), id.data, field(fd, "read") === "1");
+  revalidatePath("/admin/comentarios");
+  redirect(`/admin/comentarios${view}`);
 }

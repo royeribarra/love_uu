@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/db/types";
 import { moods, userSettings } from "@/db/schema";
 
@@ -57,4 +57,19 @@ export async function getPartnerMood(db: Db, partnerId: string, day: string): Pr
     mood: row.shareMood !== false && row.mood ? MOODS[row.mood] : null,
     needsCare: row.shareCare !== false && row.needsCare,
   };
+}
+
+/**
+ * «Necesito cuidados»: ¿hay que avisarle a la pareja? Sí, la primera vez del día que se activa y
+ * solo si la persona comparte el modo cuidados (Ajustes). Se marca en el mismo UPDATE que lo
+ * decide: apagarlo y volver a prenderlo no manda otro aviso ese día.
+ */
+export async function claimCareNotification(db: Db, userId: string, day: string): Promise<boolean> {
+  const res = (await db.execute(sql`
+    update moods m set care_notified_at = now()
+    where m.user_id = ${userId}::uuid and m.day = ${day}::date
+      and m.needs_care and m.care_notified_at is null
+      and coalesce((select s.share_care_mode from user_settings s where s.user_id = m.user_id), true)
+    returning m.user_id`)) as unknown as { rows: unknown[] };
+  return res.rows.length > 0;
 }

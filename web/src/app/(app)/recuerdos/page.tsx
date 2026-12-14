@@ -7,6 +7,7 @@ import { shortDateEs, todayLima } from "@/lib/dates";
 import { listTimeline } from "@/lib/memories";
 import { storageUsage } from "@/lib/photos";
 import { requireReady } from "@/lib/session";
+import { getMyFeatureRequests } from "@/lib/proximamente";
 import { firstName, plural } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "Recuerdos · Love uu" };
@@ -84,6 +85,7 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
   const sp = await searchParams;
   const view = sp.ver === "fotos" || sp.ver === "videos" ? sp.ver : "todo";
   const db = await getDb();
+  const requested = await getMyFeatureRequests(db, state.user.id);
   const today = todayLima();
   const [timeline, usage] = await Promise.all([
     listTimeline(db, {
@@ -323,7 +325,7 @@ export default async function Page({ searchParams }: PageProps<"/recuerdos">) {
             <div className="big">🎬 Muy pronto</div>
             <div className="tiny">Muy pronto podrán guardar videos de sus momentos.</div>
             <div style={{ alignSelf: "center", marginTop: "6px" }}>
-              <Avisame id="videos" />
+              <Avisame id="videos" requested={requested.includes("videos")} />
             </div>
           </div>
         ) : photos.length === 0 ? (

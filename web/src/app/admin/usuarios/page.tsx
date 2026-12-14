@@ -107,7 +107,9 @@ export default async function Page({ searchParams }: PageProps<"/admin/usuarios"
         </div>
       )}
       <div style={{ fontSize: "13px", color: "#7A5A55" }}>
-        {rows.length === 100 ? "Mostrando las 100 más recientes" : plural(rows.length, "cuenta", "cuentas")}
+        {rows.length === 100
+          ? "Mostrando las 100 más recientes"
+          : plural(rows.length, "cuenta", "cuentas")}
       </div>
       {rows.map((u) => {
         const st = SPACE[u.space];
