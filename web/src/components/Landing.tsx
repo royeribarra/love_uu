@@ -191,7 +191,7 @@ export function Landing() {
               <Logo />
               <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                 <Link
-                  href="/registro"
+                  href="/registro?entrar=1"
                   style={{
                     fontWeight: 800,
                     fontSize: "13px",
@@ -493,7 +493,7 @@ export function Landing() {
                 {CTA}
               </Link>
               <Link
-                href="/registro"
+                href="/registro?entrar=1"
                 style={{
                   color: "#FFFFFF",
                   fontWeight: 800,

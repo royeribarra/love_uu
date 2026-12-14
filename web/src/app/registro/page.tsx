@@ -18,7 +18,9 @@ a{color:#A03A69}a:hover{color:#3B2220}
 `;
 
 export default async function Page({ searchParams }: PageProps<"/registro">) {
-  const { callbackUrl: raw, salio } = await searchParams;
+  const { callbackUrl: raw, salio, entrar } = await searchParams;
+  // Con Google, entrar y crear la cuenta es el mismo botón: si ya existe, entra a su espacio.
+  const signIn = entrar === "1";
   const callbackUrl = safePath(typeof raw === "string" ? raw : null);
   const session = await auth();
   if (session?.user?.id && (await getFlowState(await getDb(), session.user.id)))
@@ -43,7 +45,7 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
         }}
       >
         <div style={{ fontSize: "12px", fontWeight: "800", color: "#7A5A55", textAlign: "right" }}>
-          Paso 1 de 4
+          {signIn ? "Iniciar sesión" : "Paso 1 de 4"}
         </div>
         <div
           style={{
@@ -115,7 +117,9 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
             color: "#7A5A55",
           }}
         >
-          Una pregunta al día, zumbidos que se sienten y sus recuerdos, solo para ustedes.
+          {signIn
+            ? "Qué bueno verte de nuevo. Entra con la misma cuenta de Google con la que te registraste."
+            : "Una pregunta al día, zumbidos que se sienten y sus recuerdos, solo para ustedes."}
         </p>
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
           {fakeAuthEnabled && (
@@ -203,7 +207,7 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
                   cursor: "pointer",
                 }}
               >
-                Continuar con Google
+                {signIn ? "Entrar con Google" : "Continuar con Google"}
               </button>
             </form>
           )}
