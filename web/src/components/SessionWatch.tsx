@@ -26,6 +26,7 @@ export function AnnounceSignOut() {
  * La sesión es una cookie del navegador: al cerrarla en una pestaña, las demás ya no tienen
  * sesión, pero siguen mostrando la página que tenían abierta. Esto las manda a /registro
  * en cuanto otra pestaña cierra sesión o cuando vuelven a estar visibles sin sesión.
+ * Consultar /api/auth/session también renueva la cookie de sesión (JWT de 30 días).
  */
 export function SessionWatch() {
   useEffect(() => {
@@ -45,8 +46,19 @@ export function SessionWatch() {
       }
     };
     document.addEventListener("visibilitychange", check);
+    // Además, una vez por hora al abrir la app: así la sesión se renueva (el proxy ya no lo hace).
+    const KEY = "loveuu:sesion-revisada";
+    const last = Number(sessionStorage.getItem(KEY) ?? 0);
+    const timer =
+      Date.now() - last > 3_600_000
+        ? setTimeout(() => {
+            sessionStorage.setItem(KEY, String(Date.now()));
+            void check();
+          }, 5_000)
+        : undefined;
     return () => {
       ch?.close();
+      clearTimeout(timer);
       document.removeEventListener("visibilitychange", check);
     };
   }, []);
