@@ -25,12 +25,29 @@ export default function Page() {
       <H2>2. Qué datos guardamos</H2>
       <UL>
         <li>
-          <b>Tu cuenta:</b> nombre y correo de tu cuenta de Google, tu fecha de nacimiento (solo
-          para comprobar que eres mayor de 18 años) y la fecha en que empezaron como pareja.
+          <b>Tu cuenta:</b> nombre y correo de tu cuenta de Google; tu fecha de nacimiento, para
+          comprobar que eres mayor de 18 años y para tu cumpleaños en Nuestras fechas; la fecha en
+          que empezaron como pareja; y, si lo eliges, tu sexo (solo decide si te mostramos el
+          registro de ciclo).
         </li>
         <li>
-          <b>Lo que haces en el espacio:</b> tus respuestas a la pregunta del día y a los planes, el
-          chat, los zumbidos, tu ánimo del día y tu nota privada, las fotos y los recuerdos.
+          <b>Tu perfil:</b> tu foto de perfil, tus respuestas de Conóceme y el resultado del test
+          del lenguaje del amor.
+        </li>
+        <li>
+          <b>Lo que hacen en el espacio:</b> tus respuestas a la pregunta del día y a los planes,
+          los planes que agendan o cumplen y la ruleta, el chat, los zumbidos, los cuidados de la
+          mascota, las propuestas de fecha de inicio o de nombre de la mascota, tu ánimo del día y
+          «necesito cuidados», las fotos y los recuerdos, y qué notificaciones ya leíste.
+        </li>
+        <li>
+          <b>Nota privada del ánimo:</b> las cuentas más antiguas pueden tener notas privadas del
+          ánimo. Ya no se escriben nuevas; las que existen salen en «Descargar mis datos» y se
+          borran con tu cuenta, o antes si nos lo pides.
+        </li>
+        <li>
+          <b>Lo que nos cuentas:</b> tus comentarios en «Ayúdanos a mejorar» y las funciones «Muy
+          pronto» de las que pediste que te avisemos.
         </li>
         <li>
           <b>Modo yo:</b> tus check-ins, tu diario y tu conversación con el coach.
@@ -44,8 +61,13 @@ export default function Page() {
           con el que pagaste.
         </li>
         <li>
-          <b>Técnicos:</b> una cookie de sesión para mantenerte dentro de tu cuenta y, si activas
-          los avisos, los datos que el navegador nos da para enviártelos. No usamos publicidad ni
+          <b>Técnicos:</b> una cookie de sesión para mantenerte dentro de tu cuenta, cookies
+          temporales que protegen el inicio de sesión con Google, una cookie de nuestro proveedor de
+          alojamiento (AWS Amplify) que te mantiene en la misma versión de la app, y algunos datos
+          guardados en tu navegador para que la app funcione (por ejemplo, si cerraste un aviso). Si
+          activas los avisos al celular, guardamos los datos que el navegador nos da para
+          enviártelos. Nuestros proveedores registran datos técnicos de cada conexión (como la
+          dirección IP) para que el servicio funcione y sea seguro. No usamos publicidad ni
           analítica de seguimiento.
         </li>
       </UL>
@@ -55,9 +77,14 @@ export default function Page() {
         <li>Darte el servicio: mostrar tu espacio, enviar zumbidos, mensajes y avisos.</li>
         <li>
           Mantenerlo seguro: por ejemplo, revisar automáticamente que las fotos no tengan desnudez o
-          contenido sexual.
+          contenido sexual (cuando esa revisión está activa; ver la sección 6), o desactivar una
+          cuenta que incumpla los Términos.
         </li>
         <li>Verificar tus pagos con Yape y activar Plus o créditos.</li>
+        <li>
+          Mejorar Love uu con lo que nos cuentas en «Ayúdanos a mejorar» y avisarte cuando salga una
+          función que pediste.
+        </li>
         <li>Cumplir obligaciones legales y atender tus solicitudes.</li>
       </UL>
       <P>No vendemos tus datos ni los usamos para publicidad.</P>
@@ -74,17 +101,24 @@ export default function Page() {
       <UL>
         <li>
           <b>La otra persona de tu espacio</b> ve lo que compartes con ella: chat, respuestas ya
-          reveladas, recuerdos y fotos, y tu ánimo y «necesito cuidados» solo si tú lo permites en
-          Ajustes. Nunca ve tu nota privada, tu diario, tu conversación con el coach ni tus fechas
-          de ciclo.
+          reveladas, recuerdos y fotos, tu foto de perfil, tu cumpleaños, tus respuestas de
+          Conóceme, los planes y los cuidados de la mascota (con quién hizo cada cosa), y tu ánimo y
+          «necesito cuidados» solo si tú lo permites en Ajustes. Tu lenguaje del amor solo lo ve si
+          eliges mostrárselo. Nunca ve tu nota privada, tu diario, tu conversación con el coach, tus
+          fechas de ciclo, tu sexo ni tus comentarios al equipo.
         </li>
         <li>
           <b>Nadie más.</b> Las fotos no tienen enlace público: solo se muestran a las dos personas
-          de un espacio activo.
+          de un espacio que no esté cerrado (las de un espacio en cápsula, solo como se explica en
+          la sección 7).
         </li>
         <li>
-          <b>Quien administra Love uu</b> puede ver los pagos que avisas (monto, operación y nombre
-          en Yape) para verificarlos.
+          <b>El equipo que administra Love uu</b> puede ver: los pagos que avisas (monto, operación
+          y nombre en Yape) para verificarlos; el nombre, el correo, la fecha de registro y el
+          estado del espacio de cada cuenta, para atender problemas, y desactivar o borrar una
+          cuenta que incumpla los Términos; tus comentarios en «Ayúdanos a mejorar», con tu nombre y
+          correo; y cuántas personas pidieron cada función «Muy pronto». No ve tu chat, tus fotos,
+          tu diario ni tus fechas de ciclo desde la administración.
         </li>
       </UL>
 
@@ -95,14 +129,17 @@ export default function Page() {
           <b>Google:</b> para iniciar sesión.
         </li>
         <li>
-          <b>Vercel:</b> alojamiento de la aplicación y almacenamiento privado de las fotos.
+          <b>Amazon Web Services (AWS Amplify y Amazon S3)</b>, en Estados Unidos: alojamiento de la
+          aplicación y almacenamiento privado de las fotos.
         </li>
         <li>
-          <b>Neon:</b> base de datos.
+          <b>Neon</b>, en Estados Unidos: base de datos.
         </li>
         <li>
-          <b>OpenAI:</b> para revisar las fotos antes de guardarlas (se envía la imagen) y, solo si
-          usas el coach con IA, el texto de esa conversación.
+          <b>OpenAI</b>, en Estados Unidos: cuando la revisión automática de fotos está activa, se
+          le envía cada foto antes de guardarla; y, solo si usas el coach con IA, el texto de esa
+          conversación. OpenAI trata esos datos según sus políticas para clientes de su API. Si la
+          revisión no está activa, las fotos se guardan sin revisión automática.
         </li>
         <li>
           <b>Servicios de avisos de tu navegador</b> (Google, Apple o Mozilla): reciben un aviso
@@ -110,9 +147,9 @@ export default function Page() {
         </li>
       </UL>
       <P>
-        Algunos de estos proveedores están en otros países, como Estados Unidos, por lo que tus
-        datos pueden transferirse allí. Pueden entregar datos a una autoridad solo si la ley lo
-        exige.
+        Estos proveedores están fuera del Perú (principalmente en Estados Unidos), así que tus datos
+        se transfieren allí para darte el servicio. Pueden entregar datos a una autoridad solo si la
+        ley lo exige.
       </P>
 
       <H2>7. Cuánto tiempo los guardamos</H2>
@@ -124,8 +161,14 @@ export default function Page() {
           luego se borran.
         </li>
         <li>
-          Si borras tu cuenta: borramos al momento tu perfil, ánimo, diario, conversaciones, fotos,
-          mensajes y fechas de ciclo.
+          Si borras tu cuenta: borramos al momento tu perfil (foto, Conóceme, lenguaje del amor y
+          sexo), ánimo, diario, conversaciones, fotos, mensajes, fechas de ciclo, comentarios al
+          equipo y pedidos de «Avísame».
+        </li>
+        <li>Lo que ya leíste en las notificaciones se borra solo a los 30 días.</li>
+        <li>
+          Si el equipo desactiva tu cuenta, no se borra nada: no puedes entrar hasta que la
+          reactive. Puedes pedir que la borremos.
         </li>
         <li>
           Los registros de pagos (monto, producto y número de operación, sin tu nombre) los

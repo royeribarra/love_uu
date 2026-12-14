@@ -54,8 +54,8 @@ export default function Page() {
         <li>Intentar vulnerar la seguridad de la aplicación o usarla de forma automatizada.</li>
       </UL>
       <P>
-        Revisamos automáticamente las fotos antes de guardarlas. Si incumples estas reglas podemos
-        retirar contenido, limitar funciones o cerrar tu cuenta.
+        Podemos revisar automáticamente las fotos antes de guardarlas. Si incumples estas reglas
+        podemos retirar contenido, limitar funciones o cerrar tu cuenta.
       </P>
 
       <H2>5. Tu contenido</H2>
