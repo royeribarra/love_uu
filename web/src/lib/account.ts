@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/db/types";
 import {
+  aboutMe,
   answers,
   breakupCheckins,
   breakupJourneys,
@@ -8,6 +9,7 @@ import {
   coachMessages,
   coupleMembers,
   coupleProposals,
+  dateReminderLog,
   couples,
   cycleConsents,
   cycleEntries,
@@ -100,6 +102,8 @@ export async function deleteAccount(
   await db.delete(moods).where(eq(moods.userId, userId));
   await db.delete(petCare).where(eq(petCare.userId, userId));
   await db.delete(coupleProposals).where(eq(coupleProposals.userId, userId));
+  await db.delete(dateReminderLog).where(eq(dateReminderLog.userId, userId));
+  await db.delete(aboutMe).where(eq(aboutMe.userId, userId));
   await db.delete(messages).where(eq(messages.senderId, userId));
   await db.delete(journalEntries).where(eq(journalEntries.userId, userId));
   await db.delete(breakupCheckins).where(eq(breakupCheckins.userId, userId));
@@ -123,6 +127,7 @@ export async function deleteAccount(
       phone: null,
       googleId: `deleted:${userId}`,
       birthDate: null,
+      sex: null,
       deletedAt: now,
     })
     .where(eq(users.id, userId));

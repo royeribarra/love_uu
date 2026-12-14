@@ -55,7 +55,7 @@ export async function upsertGoogleUser(
 export async function updateProfile(
   db: Db,
   userId: string,
-  data: { name: string; birthDate: string },
+  data: { name: string; birthDate: string; sex?: "mujer" | "hombre" | "nd" },
 ): Promise<void> {
   await db.update(users).set(data).where(eq(users.id, userId));
 }

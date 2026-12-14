@@ -55,6 +55,7 @@ const profileSchema = z.object({
   name: z.string().trim().min(1).max(40),
   birthDate: dateStr,
   startedOn: dateStr.optional(),
+  sex: z.enum(["mujer", "hombre", "nd"]).optional(),
 });
 
 export async function saveProfile(fd: FormData) {
@@ -67,10 +68,11 @@ export async function saveProfile(fd: FormData) {
     name: field(fd, "name"),
     birthDate: field(fd, "birthDate"),
     startedOn: field(fd, "startedOn") || undefined,
+    sex: field(fd, "sex") || undefined,
   });
   if (!parsed.success) return back("datos");
 
-  const { name, birthDate, startedOn } = parsed.data;
+  const { name, birthDate, startedOn, sex } = parsed.data;
   const today = todayLima();
   if (Number.isNaN(Date.parse(birthDate)) || ageOn(birthDate, today) < 18) return back("edad");
   if (
@@ -80,7 +82,7 @@ export async function saveProfile(fd: FormData) {
     return back("fecha");
   }
 
-  await updateProfile(await getDb(), userId, { name, birthDate });
+  await updateProfile(await getDb(), userId, { name, birthDate, ...(sex ? { sex } : {}) });
 
   const state = await requireState();
   if (!state.couple && !next) {

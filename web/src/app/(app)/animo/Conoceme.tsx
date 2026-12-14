@@ -1,31 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, useTransition } from "react";
+import { saveAboutMeAction } from "@/app/(app)/acciones";
+import { PREGUNTAS } from "@/lib/conoceme";
 import { useStored } from "@/lib/useStored";
 import { lenguajeKey } from "../lenguaje-amor/LenguajeClient";
 
 /**
- * "Conóceme": preguntas para conocerse mejor. VISTA PREVIA: las respuestas se guardan
- * solo en este navegador (localStorage), por persona; «Conoce a…» (/pareja) las lee con el id de la pareja. Pendiente para Royer: guardarlas en la cuenta,
- * mostrarlas a la pareja y, con permiso, dárselas al coach con IA.
+ * "Conóceme": preguntas para conocerse mejor. Las respuestas se guardan en la cuenta (about_me)
+ * al salir de cada casilla, y la pareja las ve en «Conoce a…» (/pareja).
+ * Pendiente: con permiso, dárselas al coach con IA.
  */
-export const conocemeKey = (userId: string) => `loveuu:conoceme:${userId}`;
+export { PREGUNTAS };
 
-export const PREGUNTAS = [
-  { id: "comida", q: "¿Qué te gusta comer?", ph: "Tu comida favorita" },
-  { id: "lugar", q: "¿Cuál es tu lugar favorito?", ph: "Un lugar que te haga feliz" },
-  { id: "sueno", q: "¿Cuál es tu sueño?", ph: "Algo que quieras lograr" },
-  { id: "cancion", q: "¿Qué canción te representa?", ph: "Una canción" },
-  { id: "risa", q: "¿Qué te hace reír siempre?", ph: "Algo que nunca falla" },
-  { id: "domingo", q: "¿Cómo te gusta pasar un domingo?", ph: "Tu plan ideal" },
-] as const;
-
-export function Conoceme({ partner, userId }: { partner: string; userId: string }) {
+export function Conoceme({
+  partner,
+  userId,
+  initial,
+}: {
+  partner: string;
+  userId: string;
+  /** Respuestas guardadas en la cuenta. */
+  initial: Record<string, string>;
+}) {
   const [open, setOpen] = useState(false);
-  const [answers, setAnswers] = useStored<Record<string, string>>(conocemeKey(userId), {});
-  const [saved] = useStored<{ top?: string } | null>(lenguajeKey(userId), null);
-  const test = saved?.top ?? null;
+  const [answers, setAnswers] = useState<Record<string, string>>(initial);
+  const saved = useRef<Record<string, string>>(initial);
+  const [, startTransition] = useTransition();
+  const [status, setStatus] = useState<string | null>(null);
+  function save(id: string) {
+    const v = (answers[id] ?? "").trim();
+    if (v === (saved.current[id] ?? "")) return;
+    startTransition(async () => {
+      const ok = await saveAboutMeAction(id, v);
+      if (ok) saved.current = { ...saved.current, [id]: v };
+      setStatus(ok ? "Guardado ✓" : "No se pudo guardar. Inténtalo de nuevo.");
+    });
+  }
+  const [lenguaje] = useStored<{ top?: string } | null>(lenguajeKey(userId), null);
+  const test = lenguaje?.top ?? null;
 
   function set(id: string, v: string) {
     setAnswers({ ...answers, [id]: v });
@@ -99,6 +113,8 @@ export function Conoceme({ partner, userId }: { partner: string; userId: string 
                   value={answers[p.id] ?? ""}
                   placeholder={p.ph}
                   onChange={(e) => set(p.id, e.target.value)}
+                  onBlur={() => save(p.id)}
+                  onKeyDown={(e) => e.key === "Enter" && save(p.id)}
                   style={{
                     height: "44px",
                     borderRadius: "12px",
@@ -113,6 +129,11 @@ export function Conoceme({ partner, userId }: { partner: string; userId: string 
                 />
               </div>
             ))}
+            {status && (
+              <div role="status" className="tiny" style={{ fontWeight: 800 }}>
+                {status}
+              </div>
+            )}
             <div className="tiny">
               Con tu permiso, el coach con IA también podrá usarlas para entenderte mejor.
             </div>

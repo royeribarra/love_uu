@@ -14,6 +14,7 @@ import {
   journalEntries,
   memories,
   messages,
+  aboutMe,
   coupleProposals,
   moods,
   petCare,
@@ -91,6 +92,7 @@ export async function buildUserExport(db: Db, userId: string) {
       nombre: user.name,
       correo: user.email,
       fechaDeNacimiento: user.birthDate,
+      sexo: user.sex,
       creadaEl: user.createdAt,
       terminosAceptadosEl: user.termsAcceptedAt,
       versionDeTerminos: user.termsVersion,
@@ -120,6 +122,14 @@ export async function buildUserExport(db: Db, userId: string) {
       .where(eq(moods.userId, userId))
       .orderBy(asc(moods.day))
       .limit(LIMIT),
+    conoceme: await db
+      .select({
+        pregunta: aboutMe.questionId,
+        respuesta: aboutMe.answer,
+        actualizadaEl: aboutMe.updatedAt,
+      })
+      .from(aboutMe)
+      .where(eq(aboutMe.userId, userId)),
     propuestasAbiertas: await db
       .select({
         tipo: coupleProposals.kind,

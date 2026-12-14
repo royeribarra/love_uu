@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useStored } from "@/lib/useStored";
-import { PREGUNTAS, conocemeKey } from "../animo/Conoceme";
+import { PREGUNTAS } from "@/lib/conoceme";
 import { perfilFotoKey } from "../animo/PerfilFoto";
 import { LANGS, lenguajeKey, type Lang, type LenguajeSaved } from "../lenguaje-amor/LenguajeClient";
 
@@ -24,12 +24,14 @@ export default function ParejaClient({
   partner,
   partnerId,
   birthday,
+  answers,
 }: {
   partner: string;
   partnerId: string;
   birthday: string | null;
+  /** Sus respuestas de Conóceme (de la base). */
+  answers: Record<string, string>;
 }) {
-  const [answers] = useStored<Record<string, string>>(conocemeKey(partnerId), {});
   const [test] = useStored<LenguajeSaved | null>(lenguajeKey(partnerId), null);
   const [photo] = useStored<string | null>(perfilFotoKey(partnerId), null);
   const top = test?.share

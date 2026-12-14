@@ -14,6 +14,8 @@ import {
   saveChatPhotoToMemory,
 } from "@/lib/memories";
 import { MOOD_IDS, saveMood } from "@/lib/mood";
+import { saveDateReminderPrefs } from "@/lib/date-reminders";
+import { PREGUNTA_IDS, saveAboutMe } from "@/lib/conoceme";
 import { MAX_PHOTOS_PER_MEMORY } from "@/lib/photos";
 import { getStorage } from "@/lib/storage";
 import { answerPlan, getPlansView, resetMyPlans } from "@/lib/plans";
@@ -380,4 +382,28 @@ export async function spinPlansAction(): Promise<SpinResult | null> {
   const res = await spinPlans(c.db, c);
   revalidatePath("/planes");
   return res;
+}
+
+/* ───────────── Recordatorios de Nuestras fechas ───────────── */
+
+export async function saveDateRemindersAction(
+  fiveDays: boolean,
+  oneDay: boolean,
+): Promise<boolean> {
+  if (typeof fiveDays !== "boolean" || typeof oneDay !== "boolean") return false;
+  const c = await ctx();
+  await saveDateReminderPrefs(c.db, { coupleId: c.coupleId, userId: c.userId, fiveDays, oneDay });
+  revalidatePath("/fechas");
+  return true;
+}
+
+/* ───────────── Conóceme ───────────── */
+
+export async function saveAboutMeAction(questionId: string, answer: string): Promise<boolean> {
+  const q = z.enum(PREGUNTA_IDS).safeParse(questionId);
+  if (!q.success || typeof answer !== "string" || answer.length > 500) return false;
+  const state = await requireAccount(); // es de la persona: también sin pareja o en Modo yo
+  await saveAboutMe(await getDb(), { userId: state.user.id, questionId: q.data, answer });
+  revalidatePath("/pareja");
+  return true;
 }

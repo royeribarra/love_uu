@@ -51,6 +51,8 @@ export const itemKind = pgEnum("item_kind", ["breed", "accessory", "bed", "buzz"
 export const coachRole = pgEnum("coach_role", ["user", "assistant"]);
 export const petCareKind = pgEnum("pet_care_kind", ["feed", "play", "bath"]);
 export const proposalKind = pgEnum("proposal_kind", ["started_on", "pet_name"]);
+/** Solo decide si se muestra el registro de ciclo. "nd" = prefiere no decirlo. */
+export const userSex = pgEnum("user_sex", ["mujer", "hombre", "nd"]);
 
 /* ───────────── Usuarios y pareja ───────────── */
 
@@ -63,6 +65,7 @@ export const users = pgTable(
     email: text("email"),
     name: text("name").notNull(),
     birthDate: date("birth_date"), // verificar 18+ en la API
+    sex: userSex("sex"),
     /** Cuándo y qué versión de los Términos y la Política aceptó al crear la cuenta. */
     termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
     termsVersion: text("terms_version"),
@@ -70,6 +73,20 @@ export const users = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [check("users_login_method", sql`${t.phone} is not null or ${t.googleId} is not null`)],
+);
+
+/** «Conóceme»: respuestas de la persona (las ve su pareja). `questionId` viene de lib/conoceme. */
+export const aboutMe = pgTable(
+  "about_me",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    questionId: text("question_id").notNull(),
+    answer: text("answer").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
 );
 
 export const userSettings = pgTable("user_settings", {
@@ -398,6 +415,32 @@ export const planSpins = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.coupleId, t.day] })],
+);
+
+/** «Recordarnos» en Nuestras fechas: avisos 5 días y 1 día antes de sus fechas. Uno por pareja. */
+export const dateReminderPrefs = pgTable("date_reminder_prefs", {
+  coupleId: uuid("couple_id")
+    .primaryKey()
+    .references(() => couples.id, { onDelete: "cascade" }),
+  fiveDays: boolean("five_days").notNull().default(true),
+  oneDay: boolean("one_day").notNull().default(true),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Avisos de fechas ya enviados (por persona), para no repetirlos. */
+export const dateReminderLog = pgTable(
+  "date_reminder_log",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    eventDate: date("event_date").notNull(),
+    eventKey: text("event_key").notNull(), // "aniversario", "mesario-5", "cumple-<userId>"
+    lead: smallint("lead").notNull(), // 5 o 1 días antes
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.eventDate, t.eventKey, t.lead] })],
 );
 
 /** Un "no" nunca se muestra a la pareja. Coincidencia = ambos con yes = true. */

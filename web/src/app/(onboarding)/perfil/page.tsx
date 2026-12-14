@@ -118,7 +118,7 @@ export default async function Page({ searchParams }: PageProps<"/perfil">) {
           />
           <div className="hint">Le avisamos a tu pareja unos días antes.</div>
         </div>
-        <SexoField />
+        <SexoField initial={state.user.sex} />
         {!joining && (
           <div
             style={{

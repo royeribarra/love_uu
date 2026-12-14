@@ -7,6 +7,7 @@ import { daysBetween, longDateEs, todayLima } from "@/lib/dates";
 import { MONTHS_ES, datesOfYear, monthGrid, type Fecha } from "@/lib/fechas";
 import { requireReady } from "@/lib/session";
 import { listScheduledPlans } from "@/lib/couple-plans";
+import { getDateReminderPrefs } from "@/lib/date-reminders";
 import { firstName, plural } from "@/lib/ui";
 import { Recordatorios } from "./Recordatorios";
 
@@ -129,7 +130,7 @@ export default async function Page({ searchParams }: PageProps<"/fechas">) {
           </div>
         </div>
 
-        <Recordatorios />
+        <Recordatorios initial={await getDateReminderPrefs(db, state.couple!.id)} />
 
         <div
           style={{

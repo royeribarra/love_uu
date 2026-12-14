@@ -5,6 +5,7 @@ import { users } from "@/db/schema";
 import { addMonths, daysBetween, dayMonthEs, todayLima } from "@/lib/dates";
 import { requireReady } from "@/lib/session";
 import { firstName, plural } from "@/lib/ui";
+import { getAboutMe } from "@/lib/conoceme";
 import ParejaClient from "./ParejaClient";
 
 export const metadata: Metadata = { title: "Conoce a tu pareja · Love uu" };
@@ -37,6 +38,7 @@ export default async function Page() {
       partner={firstName(partner.name)}
       partnerId={partner.id}
       birthday={birthdayLine(birth, todayLima())}
+      answers={await getAboutMe(db, partner.id)}
     />
   );
 }

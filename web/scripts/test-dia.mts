@@ -725,3 +725,103 @@ console.log("OK: formato de horas");
   assert.equal((await run("2026-12-25T10:00:00Z")).day, 0);
   console.log("OK: recordatorios de planes y agenda en fechas");
 }
+
+/* ───────────── Recordatorios de Nuestras fechas (5 días y 1 día antes) ───────────── */
+{
+  const { getDateReminderPrefs, runDateReminders, saveDateReminderPrefs } =
+    await import("../src/lib/date-reminders");
+  const c = await makeCouple("Leo", "Vera");
+  await db
+    .update(schema.couples)
+    .set({ startedOn: "2026-07-17" })
+    .where(eq(schema.couples.id, c.coupleId));
+  await updateProfile(db, c.x, { name: "Leo", birthDate: "2003-06-01" });
+  await updateProfile(db, c.y, { name: "Vera", birthDate: "2003-12-13" });
+  for (const [i, u] of [c.x, c.y].entries()) {
+    await db.insert(schema.pushSubscriptions).values({
+      userId: u,
+      endpoint: `https://push.example/fechas-${i}`,
+      p256dh: "p".repeat(20),
+      auth: "a".repeat(16),
+    });
+  }
+  let sent: { userId: string; body: string; url: string }[] = [];
+  const send = async (userId: string, p: { body: string; url: string }) => {
+    sent.push({ userId, body: p.body, url: p.url });
+    return 1;
+  };
+  const run = async (iso: string) => {
+    sent = [];
+    return runDateReminders(db, send, new Date(iso));
+  };
+  const to = (u: string) =>
+    sent
+      .filter((s) => s.userId === u)
+      .map((s) => s.body)
+      .sort();
+
+  assert.deepEqual(
+    await getDateReminderPrefs(db, c.coupleId),
+    { fiveDays: true, oneDay: true },
+    "activados por defecto",
+  );
+  // De madrugada no se manda nada (Lima 03:00)
+  assert.deepEqual(await run("2026-12-12T08:00:00Z"), { checked: 0, sent: 0 });
+  // 12 de dic, 10:00 de Lima: quinto mesario en 5 días (17) y cumpleaños de Vera mañana (13)
+  let r = await run("2026-12-12T15:00:00Z");
+  assert.equal(r.sent, 3);
+  assert.deepEqual(to(c.x), [
+    "En 5 días (el 17 de diciembre): quinto mesario 💞",
+    "Mañana es el cumpleaños de Vera 🎂",
+  ]);
+  assert.deepEqual(
+    to(c.y),
+    ["En 5 días (el 17 de diciembre): quinto mesario 💞"],
+    "a Vera no se le avisa su propio cumpleaños",
+  );
+  assert.equal(sent[0].url, "/fechas");
+  assert.equal((await run("2026-12-12T20:00:00Z")).sent, 0, "no se repite en el día");
+
+  // Apagar "5 días antes" (lo cambia Vera, vale para los dos); el de 1 día sigue
+  await saveDateReminderPrefs(db, {
+    coupleId: c.coupleId,
+    userId: c.y,
+    fiveDays: false,
+    oneDay: true,
+  });
+  await updateProfile(db, c.x, { name: "Leo", birthDate: "2003-12-21" }); // cumpleaños en 5 días el 16
+  // No molestar de Vera de 9:00 a 11:00: le llega más tarde
+  await db
+    .update(schema.userSettings)
+    .set({ dndStart: "09:00", dndEnd: "11:00" })
+    .where(eq(schema.userSettings.userId, c.y));
+  r = await run("2026-12-16T15:00:00Z"); // 16 de dic, 10:00 de Lima
+  assert.deepEqual(
+    to(c.x),
+    ["Mañana: quinto mesario 💞"],
+    "sin el de 5 días del cumpleaños de Leo",
+  );
+  assert.deepEqual(to(c.y), [], "Vera está en No molestar");
+  r = await run("2026-12-16T17:00:00Z"); // 12:00 de Lima
+  assert.deepEqual(to(c.y), ["Mañana: quinto mesario 💞"], "le llega después de No molestar");
+  assert.deepEqual(to(c.x), [], "a Leo no se le repite");
+
+  // Primer aniversario (17 de julio de 2027) un día antes
+  await db
+    .update(schema.userSettings)
+    .set({ dndStart: "23:00", dndEnd: "07:00" })
+    .where(eq(schema.userSettings.userId, c.y));
+  r = await run("2027-07-16T15:00:00Z");
+  assert.deepEqual(to(c.x), ["Mañana: primer aniversario 🥂"]);
+  // Después del primer año no hay mesarios
+  r = await run("2027-08-16T15:00:00Z");
+  assert.deepEqual(sent, []);
+
+  // Espacio cerrado: nada
+  await db
+    .update(schema.couples)
+    .set({ status: "capsule" })
+    .where(eq(schema.couples.id, c.coupleId));
+  assert.deepEqual(await run("2028-07-16T15:00:00Z"), { checked: 0, sent: 0 });
+  console.log("OK: recordatorios de Nuestras fechas");
+}

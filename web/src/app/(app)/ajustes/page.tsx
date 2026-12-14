@@ -28,6 +28,7 @@ export default async function Page() {
       vapidKey={vapidPublicKey}
       closed={closed}
       waiting={waiting}
+      sex={state.user.sex}
       cycleOn={!!consent}
       plan={
         plus.until ? `Plus hasta el ${fullDateEs(plus.until.toISOString().slice(0, 10))}` : "Gratis"

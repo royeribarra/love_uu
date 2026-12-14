@@ -6,7 +6,7 @@ import { saveMoodAction } from "@/app/(app)/acciones";
 import { BottomNav } from "@/components/BottomNav";
 import { MOODS, MOOD_IDS, type Mood } from "@/lib/mood";
 import { PET_CSS, petClass } from "@/lib/ui";
-import { SoloSiCiclo } from "@/components/Sexo";
+import { SoloSiCiclo, type Sexo } from "@/components/Sexo";
 import { Conoceme } from "./Conoceme";
 import { Mejorar } from "./Mejorar";
 import { PerfilFoto } from "./PerfilFoto";
@@ -26,6 +26,9 @@ type Props = {
   initial: { mood: Mood | null; needsCare: boolean };
   shares: { mood: boolean; care: boolean };
   cycle: { available: boolean; on: boolean; suggest: boolean };
+  /** Para mostrar el registro de ciclo (no se muestra si eligió "Hombre"). */
+  sex: Sexo | null;
+  aboutMe: Record<string, string>;
 };
 
 export default function AnimoClient({
@@ -37,6 +40,8 @@ export default function AnimoClient({
   initial,
   shares,
   cycle,
+  sex,
+  aboutMe,
 }: Props) {
   const [mood, setMood] = useState(initial.mood);
   const [care, setCare] = useState(initial.needsCare);
@@ -182,7 +187,7 @@ export default function AnimoClient({
         <div role="status" className="tiny" style={{ minHeight: "16px", textAlign: "center" }}>
           {status}
         </div>
-        <Conoceme partner={partner} userId={userId} />
+        <Conoceme partner={partner} userId={userId} initial={aboutMe} />
         {cycle.suggest && !care && (
           <div
             role="status"
@@ -217,7 +222,7 @@ export default function AnimoClient({
             </button>
           </div>
         )}
-        <SoloSiCiclo>
+        <SoloSiCiclo sex={sex}>
           <Link
             href="/ciclo"
             className="card"

@@ -1,15 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useStored } from "@/lib/useStored";
+import { useState, type ReactNode } from "react";
 
 /**
  * Sexo de la persona, para mostrar el registro de ciclo solo a quien le sirve.
- * VISTA PREVIA: se guarda solo en este navegador (localStorage).
- * Pendiente para Royer: guardarlo en la cuenta (columna en `users`) al enviar el perfil.
+ * Se guarda en la cuenta (`users.sex`) al enviar el perfil.
  */
 export type Sexo = "mujer" | "hombre" | "nd";
-const KEY = "loveuu:sexo";
 
 const OPTIONS: [Sexo, string][] = [
   ["mujer", "Mujer"],
@@ -17,8 +14,8 @@ const OPTIONS: [Sexo, string][] = [
   ["nd", "Prefiero no decirlo"],
 ];
 
-export function SexoField() {
-  const [sexo, setSexo] = useStored<Sexo | null>(KEY, null);
+export function SexoField({ initial }: { initial: Sexo | null }) {
+  const [sexo, setSexo] = useState<Sexo | null>(initial);
   return (
     <div className="f">
       <span id="sexo-label" style={{ fontSize: "13px", fontWeight: 700 }}>
@@ -59,7 +56,6 @@ export function SexoField() {
 }
 
 /** Muestra su contenido salvo que la persona haya elegido "Hombre". */
-export function SoloSiCiclo({ children }: { children: ReactNode }) {
-  const [sexo] = useStored<Sexo | null>(KEY, null);
-  return sexo === "hombre" ? null : <>{children}</>;
+export function SoloSiCiclo({ sex, children }: { sex: Sexo | null; children: ReactNode }) {
+  return sex === "hombre" ? null : <>{children}</>;
 }

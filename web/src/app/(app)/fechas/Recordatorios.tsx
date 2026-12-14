@@ -1,11 +1,12 @@
 "use client";
 
-import { useStored } from "@/lib/useStored";
+import { useState, useTransition } from "react";
+import { saveDateRemindersAction } from "@/app/(app)/acciones";
+import type { DateReminderPrefs } from "@/lib/date-reminders";
 
 /**
  * Recordatorios de fechas importantes (5 días y 1 día antes), en una fila corta.
- * VISTA PREVIA: la elección se guarda solo en este navegador.
- * Pendiente para Royer: guardarla por pareja y enviar el aviso push a los dos en esas fechas.
+ * La elección es de la pareja (date_reminder_prefs) y el cron manda los avisos a los dos.
  */
 type Pref = { d5: boolean; d1: boolean };
 
@@ -19,8 +20,15 @@ const chk = {
 } as const;
 const box = { width: "18px", height: "18px", accentColor: "#A03A69", margin: 0 } as const;
 
-export function Recordatorios() {
-  const [p, setP] = useStored<Pref>("loveuu:recordatorios-fechas", { d5: true, d1: true });
+export function Recordatorios({ initial }: { initial: DateReminderPrefs }) {
+  const [p, setLocal] = useState<Pref>({ d5: initial.fiveDays, d1: initial.oneDay });
+  const [, startTransition] = useTransition();
+  function setP(next: Pref) {
+    setLocal(next);
+    startTransition(async () => {
+      if (!(await saveDateRemindersAction(next.d5, next.d1))) setLocal(p); // no se guardó
+    });
+  }
   return (
     <div
       role="group"

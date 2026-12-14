@@ -1,6 +1,6 @@
 "use client";
 
-import { SoloSiCiclo } from "@/components/Sexo";
+import { SoloSiCiclo, type Sexo } from "@/components/Sexo";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { updateSettingsAction } from "@/app/(app)/acciones";
@@ -59,6 +59,7 @@ export default function AjustesClient({
   closed,
   waiting,
   cycleOn,
+  sex,
 }: {
   partner: string;
   initial: Values;
@@ -68,6 +69,8 @@ export default function AjustesClient({
   /** Aún sin pareja: no hay espacio que cerrar. */
   waiting: boolean;
   cycleOn: boolean;
+  /** Para mostrar el registro de ciclo (no se muestra si eligió "Hombre"). */
+  sex: Sexo | null;
 }) {
   const [v, setV] = useState(initial);
   const [status, setStatus] = useState<string | null>(null);
@@ -221,7 +224,7 @@ export default function AjustesClient({
                   onChange={(e) => set({ shareCareMode: e.target.checked })}
                 />
               </div>
-              <SoloSiCiclo>
+              <SoloSiCiclo sex={sex}>
                 <Link className="it" href="/ciclo">
                   <span>Registro de ciclo</span>
                   <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
@@ -281,7 +284,7 @@ export default function AjustesClient({
             </button>
           </form>
           {closed && (
-            <SoloSiCiclo>
+            <SoloSiCiclo sex={sex}>
               <Link className="it" href="/ciclo">
                 <span>Registro de ciclo</span>
                 <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>

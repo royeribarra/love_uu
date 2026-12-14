@@ -138,10 +138,10 @@ Estas pantallas ya existen, pero guardan solo en `localStorage` (`web/src/lib/us
 - [x] 3. Nombre de la mascota: sugerir otro y que cambie solo si la pareja acepta (misma tabla)
 - [x] 4. Nuestros planes: agendar (fecha, hora), marcar cumplidos y ruleta con 3 intentos por pareja y día. Tablas `couple_plans` y `plan_spins` (migración `0013`, ya aplicada en Neon). Lo agendado ya sale en Nuestras fechas
 - [ ] 5. Notificaciones: cuáles leí (por persona). La fecha propuesta y el nombre sugerido ya salen del servidor
-- [ ] 6. Recordatorios de fechas (5 días y 1 día antes): guardarlos por pareja y enviar el push desde el cron
+- [x] 6. Recordatorios de fechas (5 días y 1 día antes): preferencia por pareja y push desde el cron para mesarios (primer año), aniversarios y cumpleaños; el cumpleaños se le avisa solo a la pareja; entre 9:00 y 22:00 de Lima y respetando No molestar (migración `0015`, ya aplicada en Neon)
 - [x] 7. Recordatorios de planes agendados para los dos: 1 día antes ("Hoy" o "Mañana") y 2 horas antes, desde el cron (migración `0014`, ya aplicada en Neon). El de 2 horas necesita que el cron corra cada 15 minutos (EventBridge); con el cron diario de Vercel puede no llegar
-- [ ] 8. Sexo (registro): guardarlo en `users`; decide si se muestra el ciclo
-- [ ] 9. Conóceme: las 6 respuestas
+- [x] 8. Sexo (registro): se guarda en `users.sex` (migración `0016`, ya aplicada en Neon) y decide si se muestra el ciclo en Yo y Ajustes. Sale en "Descargar mis datos" y se borra con la cuenta. Falta poder cambiarlo después del registro (hoy solo se elige en el perfil)
+- [x] 9. Conóceme: las 6 respuestas se guardan en `about_me` (migración `0017`, ya aplicada en Neon) al salir de cada casilla; la pareja las ve en `/pareja`. Salen en "Descargar mis datos" y se borran con la cuenta. Pendiente: dárselas al coach con IA con permiso
 - [ ] 10. Lenguaje del amor: resultado y si se comparte
 - [ ] 11. Foto de perfil: subirla como foto privada y mostrarla a la pareja
 - [ ] 12. Conoce a tu pareja (`/pareja`): leer 9, 10 y 11 de la base

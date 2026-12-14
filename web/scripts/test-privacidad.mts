@@ -502,3 +502,74 @@ assert.deepEqual(await deleteAccount(db, storage, { userId: pair.y, confirm: "BO
 assert.equal((await getFlowState(db, pair.x))?.couple?.status, "capsule");
 
 console.log("OK: ciclo cifrado, borrar cuenta y descargar datos");
+
+/* ───────────── Sexo (decide si se muestra el ciclo) ───────────── */
+{
+  const id = await upsertGoogleUser(db, { googleId: "g-sexo", email: "sexo@x.com", name: "Rafa" });
+  assert.equal((await getFlowState(db, id))?.user.sex ?? null, null, "sin elegir: null");
+  await updateProfile(db, id, { name: "Rafa", birthDate: "2002-02-02", sex: "hombre" });
+  assert.equal((await getFlowState(db, id))?.user.sex, "hombre", "se guarda en la cuenta");
+  // Guardar el perfil sin elegir no borra lo que ya había
+  await updateProfile(db, id, { name: "Rafa", birthDate: "2002-02-02" });
+  assert.equal((await getFlowState(db, id))?.user.sex, "hombre");
+  await updateProfile(db, id, { name: "Rafa", birthDate: "2002-02-02", sex: "nd" });
+  const exp = (await buildUserExport(db, id)) as { cuenta: { sexo: string | null } };
+  assert.equal(exp.cuenta.sexo, "nd", "sale en Descargar mis datos");
+  await deleteAccount(db, storage, { userId: id, confirm: CONFIRM_WORD });
+  const [after] = await db.select().from(schema.users).where(eq(schema.users.id, id));
+  assert.equal(after.sex, null, "Borrar mi cuenta lo quita");
+  // El valor no puede ser otro que los tres del enum
+  await assert.rejects(
+    db
+      .update(schema.users)
+      .set({ sex: "otro" as "nd" })
+      .where(eq(schema.users.id, id)),
+    "la base rechaza un valor fuera de la lista",
+  );
+  console.log("OK: sexo en la cuenta");
+}
+
+/* ───────────── Conóceme ───────────── */
+{
+  const { MAX_ANSWER_ABOUT, PREGUNTA_IDS, getAboutMe, saveAboutMe } =
+    await import("../src/lib/conoceme");
+  const { z } = await import("zod");
+  const a = await upsertGoogleUser(db, {
+    googleId: "g-conoceme-a",
+    email: "a@c.com",
+    name: "Alma",
+  });
+  const b = await upsertGoogleUser(db, {
+    googleId: "g-conoceme-b",
+    email: "b@c.com",
+    name: "Beto",
+  });
+  assert.deepEqual(await getAboutMe(db, a), {}, "empieza vacío");
+  await saveAboutMe(db, { userId: a, questionId: "comida", answer: "  ceviche   con   camote " });
+  await saveAboutMe(db, { userId: a, questionId: "lugar", answer: "x".repeat(300) });
+  await saveAboutMe(db, { userId: b, questionId: "comida", answer: "lomo saltado" });
+  let mine = await getAboutMe(db, a);
+  assert.equal(mine.comida, "ceviche con camote", "se limpian los espacios");
+  assert.equal(mine.lugar.length, MAX_ANSWER_ABOUT, "se recorta a 120");
+  assert.equal((await getAboutMe(db, b)).comida, "lomo saltado", "cada persona tiene las suyas");
+  // Cambiar y borrar
+  await saveAboutMe(db, { userId: a, questionId: "comida", answer: "anticuchos" });
+  await saveAboutMe(db, { userId: a, questionId: "lugar", answer: "   " });
+  mine = await getAboutMe(db, a);
+  assert.deepEqual(mine, { comida: "anticuchos" }, "vacío = se borra");
+  // Solo los ids de la lista
+  assert.equal(z.enum(PREGUNTA_IDS).safeParse("comida").success, true);
+  assert.equal(z.enum(PREGUNTA_IDS).safeParse("clave").success, false);
+  // Descargar mis datos y borrar cuenta
+  const exp = (await buildUserExport(db, a)) as {
+    conoceme: { pregunta: string; respuesta: string }[];
+  };
+  assert.deepEqual(
+    exp.conoceme.map((r) => [r.pregunta, r.respuesta]),
+    [["comida", "anticuchos"]],
+  );
+  await deleteAccount(db, storage, { userId: a, confirm: CONFIRM_WORD });
+  assert.deepEqual(await getAboutMe(db, a), {}, "Borrar mi cuenta las borra");
+  assert.equal((await getAboutMe(db, b)).comida, "lomo saltado", "las de otra persona no se tocan");
+  console.log("OK: Conóceme");
+}
