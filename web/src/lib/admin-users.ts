@@ -11,6 +11,8 @@ export type AdminUserRow = {
   /** Estado del espacio actual: sin espacio, esperando pareja, activo o en cápsula. */
   space: "none" | "pending" | "active" | "capsule" | "archived" | "deleted";
   partnerName: string | null;
+  /** Desactivada por el equipo (null = activa). */
+  disabledAt: Date | null;
 };
 
 /** Cuentas no borradas, de la más nueva a la más vieja. `q` busca en nombre o correo. */
@@ -30,6 +32,7 @@ export async function listUsersForAdmin(
       name: users.name,
       email: users.email,
       createdAt: users.createdAt,
+      disabledAt: users.disabledAt,
       status: couples.status,
       partnerName: partner.name,
     })
@@ -56,5 +59,6 @@ export async function listUsersForAdmin(
     createdAt: r.createdAt,
     space: (r.status ?? "none") as AdminUserRow["space"],
     partnerName: r.partnerName,
+    disabledAt: r.disabledAt,
   }));
 }

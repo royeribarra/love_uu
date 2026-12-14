@@ -10,6 +10,7 @@ import { users } from "@/db/schema";
 import { deleteAccount } from "@/lib/account";
 import { FEATURE_IDS, notifyFeatureLaunch } from "@/lib/proximamente";
 import { markFeedbackRead } from "@/lib/feedback";
+import { setAccountDisabled } from "@/lib/account-status";
 import { approvePayment, rejectPayment } from "@/lib/payments";
 import { sendToPartner, sendToUser } from "@/lib/push";
 import { requireAdmin } from "@/lib/session";
@@ -146,4 +147,24 @@ export async function markFeedbackAction(fd: FormData) {
   if (id.success) await markFeedbackRead(await getDb(), id.data, field(fd, "read") === "1");
   revalidatePath("/admin/comentarios");
   redirect(`/admin/comentarios${view}`);
+}
+
+/* ───────────── Desactivar / reactivar cuentas ───────────── */
+
+export async function setUserDisabledAction(fd: FormData) {
+  const admin = await requireAdmin(); // se comprueba aquí también: el formulario no es una barrera
+  const id = z.uuid().safeParse(field(fd, "id"));
+  const q = field(fd, "q").slice(0, 80);
+  const disable = field(fd, "disable") === "1";
+  const back = (msg: string) =>
+    redirect(`/admin/usuarios?${new URLSearchParams({ ...(q ? { q } : {}), msg })}`);
+  if (!id.success) return back("error");
+  if (id.data === admin.user.id) return back("self");
+  if (disable && field(fd, "confirm") !== "1") return back("confirm-off");
+  const ok = await setAccountDisabled(await getDb(), id.data, disable);
+  console.info(
+    `[admin] cuenta ${id.data} ${disable ? "desactivada" : "reactivada"} por ${admin.user.id}`,
+  );
+  revalidatePath("/admin/usuarios");
+  return back(ok ? (disable ? "off" : "on") : "error");
 }

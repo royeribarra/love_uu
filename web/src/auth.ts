@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { getDb } from "@/db";
 import { fakeAuthEnabled } from "@/lib/flags";
 import { upsertGoogleUser } from "@/lib/couple";
+import { isDisabledGoogleId, isDisabledUser } from "@/lib/account-status";
 import authConfig from "./auth.config";
 
 const fakeProvider = Credentials({
@@ -32,10 +33,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: fakeAuthEnabled ? [...authConfig.providers, fakeProvider] : authConfig.providers,
   callbacks: {
-    signIn({ account, profile }) {
-      if (account?.provider === "fake") return fakeAuthEnabled;
+    async signIn({ account, profile, user }) {
+      const off = "/registro?entrar=1&cuenta=desactivada"; // cuenta desactivada por el equipo
+      if (account?.provider === "fake") {
+        if (!fakeAuthEnabled) return false;
+        return user?.id && (await isDisabledUser(await getDb(), user.id)) ? off : true;
+      }
       // Google: solo cuentas con correo verificado.
-      return account?.provider === "google" && profile?.email_verified === true;
+      if (account?.provider !== "google" || profile?.email_verified !== true) return false;
+      return profile.sub && (await isDisabledGoogleId(await getDb(), profile.sub)) ? off : true;
     },
     async jwt({ token, account, profile, user }) {
       // Solo en el inicio de sesión: enlazamos la cuenta con nuestro usuario.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { deleteUserAction } from "@/app/admin/acciones";
+import { deleteUserAction, setUserDisabledAction } from "@/app/admin/acciones";
 import { getDb } from "@/db";
 import { listUsersForAdmin, type AdminUserRow } from "@/lib/admin-users";
 import { CONFIRM_WORD } from "@/lib/constants";
@@ -21,7 +21,10 @@ const MSG: Record<string, string> = {
   ok: "Cuenta borrada.",
   confirm: `Para borrar escribe ${CONFIRM_WORD} en la casilla de esa cuenta.`,
   self: "No puedes borrar tu propia cuenta desde aquí.",
-  error: "No se pudo borrar la cuenta.",
+  error: "No se pudo hacer el cambio.",
+  off: "Cuenta desactivada: ya no puede entrar. Puedes reactivarla cuando quieras.",
+  on: "Cuenta reactivada.",
+  "confirm-off": "Para desactivar, marca la casilla de esa cuenta.",
 };
 
 const when = (d: Date) =>
@@ -62,9 +65,10 @@ export default async function Page({ searchParams }: PageProps<"/admin/usuarios"
         Usuarios
       </h1>
       <p style={{ margin: 0, fontSize: "13px", color: "#7A5A55" }}>
-        Borrar una cuenta es lo mismo que &quot;Borrar mi cuenta&quot;: se borran sus datos
-        personales, se cierra su espacio (su pareja recibe el aviso) y se conservan los pagos. No se
-        puede deshacer. Esa persona puede volver a registrarse con la misma cuenta de Google.
+        Desactivar impide entrar a la app sin borrar nada, y se puede deshacer con Reactivar. Borrar
+        una cuenta es lo mismo que &quot;Borrar mi cuenta&quot;: se borran sus datos personales, se
+        cierra su espacio (su pareja recibe el aviso) y se conservan los pagos. No se puede
+        deshacer. Esa persona puede volver a registrarse con la misma cuenta de Google.
       </p>
       <form style={{ display: "flex", gap: "8px" }}>
         <input
@@ -130,6 +134,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/usuarios"
               <b>
                 {u.name}
                 {isMe && " (tú)"}
+                {u.disabledAt && " · desactivada"}
               </b>
               <span
                 style={{
@@ -148,6 +153,48 @@ export default async function Page({ searchParams }: PageProps<"/admin/usuarios"
               {u.email ?? "sin correo"} · se registró el {when(u.createdAt)}
               {u.partnerName && ` · con ${u.partnerName}`}
             </div>
+            {!isMe && (
+              <form
+                action={setUserDisabledAction}
+                style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "4px" }}
+              >
+                <input type="hidden" name="id" value={u.id} />
+                <input type="hidden" name="q" value={q} />
+                <input type="hidden" name="disable" value={u.disabledAt ? "0" : "1"} />
+                {!u.disabledAt && (
+                  <label
+                    style={{
+                      display: "flex",
+                      gap: "6px",
+                      alignItems: "center",
+                      fontSize: "13px",
+                      flex: 1,
+                    }}
+                  >
+                    <input type="checkbox" name="confirm" value="1" required />
+                    No podrá entrar a la app
+                  </label>
+                )}
+                <button
+                  type="submit"
+                  style={{
+                    minHeight: "40px",
+                    borderRadius: "10px",
+                    border: "1px solid #A03A69",
+                    background: u.disabledAt ? "#A03A69" : "#FFFFFF",
+                    color: u.disabledAt ? "#FFFFFF" : "#A03A69",
+                    fontWeight: 800,
+                    padding: "0 12px",
+                    font: "inherit",
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                    marginLeft: u.disabledAt ? "auto" : undefined,
+                  }}
+                >
+                  {u.disabledAt ? "Reactivar" : "Desactivar"}
+                </button>
+              </form>
+            )}
             {!isMe && (
               <form
                 action={deleteUserAction}

@@ -1,9 +1,9 @@
 "use client";
 
-import { SoloSiCiclo, type Sexo } from "@/components/Sexo";
+import { SEXO_OPTIONS, SoloSiCiclo, type Sexo } from "@/components/Sexo";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { updateSettingsAction } from "@/app/(app)/acciones";
+import { setSexAction, updateSettingsAction } from "@/app/(app)/acciones";
 import { signOutAction } from "@/app/actions";
 import { InstallRow } from "@/components/InstallApp";
 import { PushRow } from "@/components/PushRow";
@@ -73,6 +73,17 @@ export default function AjustesClient({
   sex: Sexo | null;
 }) {
   const [v, setV] = useState(initial);
+  const [sexo, setSexo] = useState<Sexo | null>(sex);
+  function chooseSex(next: Sexo) {
+    const prev = sexo;
+    setSexo(next);
+    start(async () => {
+      if (!(await setSexAction(next))) {
+        setSexo(prev);
+        setStatus("No se pudo guardar. Inténtalo de nuevo.");
+      }
+    });
+  }
   const [status, setStatus] = useState<string | null>(null);
   const [, start] = useTransition();
   const quietOn = v.dndStart !== v.dndEnd;
@@ -224,7 +235,7 @@ export default function AjustesClient({
                   onChange={(e) => set({ shareCareMode: e.target.checked })}
                 />
               </div>
-              <SoloSiCiclo sex={sex}>
+              <SoloSiCiclo sex={sexo}>
                 <Link className="it" href="/ciclo">
                   <span>Registro de ciclo</span>
                   <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>
@@ -243,6 +254,48 @@ export default function AjustesClient({
           }}
         >
           {status}
+        </div>
+
+        <div className="sec">Sobre ti</div>
+        <div className="box" style={{ padding: "12px 14px", gap: "8px" }}>
+          <span id="sexo-ajustes" style={{ fontSize: "15px" }}>
+            Eres
+          </span>
+          <div
+            role="radiogroup"
+            aria-labelledby="sexo-ajustes"
+            style={{ display: "flex", gap: "6px" }}
+          >
+            {SEXO_OPTIONS.map(([k, label]) => {
+              const on = sexo === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => !on && chooseSex(k)}
+                  style={{
+                    flex: "1 1 0",
+                    minHeight: "44px",
+                    borderRadius: "12px",
+                    fontFamily: "inherit",
+                    fontWeight: 800,
+                    fontSize: "13px",
+                    cursor: "pointer",
+                    background: on ? "#A03A69" : "#FFFFFF",
+                    color: on ? "#FFFFFF" : "#3B2220",
+                    border: `2px solid ${on ? "#A03A69" : "#E3D3CC"}`,
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <span style={{ fontSize: "12px", color: "#7A5A55" }}>
+            Solo lo usamos para mostrarte el registro de ciclo. {partner} no lo ve.
+          </span>
         </div>
 
         <div className="sec">Cuenta</div>
@@ -284,7 +337,7 @@ export default function AjustesClient({
             </button>
           </form>
           {closed && (
-            <SoloSiCiclo sex={sex}>
+            <SoloSiCiclo sex={sexo}>
               <Link className="it" href="/ciclo">
                 <span>Registro de ciclo</span>
                 <span className="v">{cycleOn ? "Activado ›" : "Desactivado ›"}</span>

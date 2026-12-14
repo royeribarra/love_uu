@@ -169,6 +169,13 @@
       "when": 1797212807681,
       "tag": "0023_notificaciones_leidas",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797218353302,
+      "tag": "0024_desactivar_cuenta",
+      "breakpoints": true
     }
   ]
 }

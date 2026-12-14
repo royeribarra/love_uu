@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { saveAboutMeAction } from "@/app/(app)/acciones";
 import { PREGUNTAS } from "@/lib/conoceme-preguntas";
 import { LANGS, type Lang } from "@/lib/lenguaje-data";
@@ -25,6 +25,14 @@ export function Conoceme({
   lenguaje: Lang | null;
 }) {
   const [open, setOpen] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  // Desde «Conoce a…» se llega con /animo#conoceme: se abre y se muestra.
+  useEffect(() => {
+    if (window.location.hash !== "#conoceme") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- depende del hash, que solo existe en el navegador
+    setOpen(true);
+    card.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
   const [answers, setAnswers] = useState<Record<string, string>>(initial);
   const saved = useRef<Record<string, string>>(initial);
   const [, startTransition] = useTransition();
@@ -49,12 +57,14 @@ export function Conoceme({
   return (
     <>
       <div
+        ref={card}
         style={{
           background: "#FFFFFF",
           borderRadius: "20px",
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
+          scrollMarginTop: "16px",
         }}
       >
         <button

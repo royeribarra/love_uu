@@ -771,3 +771,57 @@ console.log("OK: ciclo cifrado, borrar cuenta y descargar datos");
   );
   console.log("OK: Ayúdanos a mejorar");
 }
+
+/* ───────────── Desactivar / reactivar una cuenta (admin) ───────────── */
+{
+  const { isDisabledGoogleId, isDisabledUser, setAccountDisabled } =
+    await import("../src/lib/account-status");
+  const { listUsersForAdmin } = await import("../src/lib/admin-users");
+  const pair = await makeCouple("Dino", "Elsa");
+  await db.insert(schema.pushSubscriptions).values({
+    userId: pair.x,
+    endpoint: "https://push.example/desactivar",
+    p256dh: "p".repeat(20),
+    auth: "a".repeat(16),
+  });
+  assert.ok(await getFlowState(db, pair.x), "activa: entra");
+  assert.equal(await setAccountDisabled(db, pair.x, true), true);
+  assert.equal(
+    await setAccountDisabled(db, pair.x, true),
+    false,
+    "desactivar dos veces no cambia nada",
+  );
+  assert.equal(await getFlowState(db, pair.x), null, "desactivada: no entra a ninguna pantalla");
+  assert.equal(await isDisabledUser(db, pair.x), true);
+  const [u] = await db.select().from(schema.users).where(eq(schema.users.id, pair.x));
+  assert.equal(await isDisabledGoogleId(db, u.googleId!), true, "el login con Google la reconoce");
+  assert.equal(
+    (
+      await db
+        .select()
+        .from(schema.pushSubscriptions)
+        .where(eq(schema.pushSubscriptions.userId, pair.x))
+    ).length,
+    0,
+    "no le llegan avisos",
+  );
+  // No se borra nada: su pareja y su espacio siguen igual
+  const elsa = await getFlowState(db, pair.y);
+  assert.equal(elsa?.couple?.status, "active", "el espacio sigue activo");
+  assert.equal(elsa?.partner?.name, "Dino");
+  const row = (await listUsersForAdmin(db, { q: "Dino" }))[0];
+  assert.ok(row.disabledAt, "el admin la ve desactivada");
+  // Reactivar
+  assert.equal(await setAccountDisabled(db, pair.x, false), true);
+  assert.equal(await isDisabledUser(db, pair.x), false);
+  assert.ok(await getFlowState(db, pair.x), "reactivada: vuelve a entrar");
+  assert.equal(
+    await setAccountDisabled(db, pair.x, false),
+    false,
+    "reactivar una activa no cambia nada",
+  );
+  // Una cuenta borrada no se puede desactivar
+  await deleteAccount(db, storage, { userId: pair.y, confirm: CONFIRM_WORD });
+  assert.equal(await setAccountDisabled(db, pair.y, true), false);
+  console.log("OK: desactivar y reactivar cuentas");
+}

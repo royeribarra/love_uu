@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { EntrarConGoogle } from "@/components/EntrarConGoogle";
 import { PET_CSS } from "@/lib/ui";
 
 /**
  * Landing de venta: lo primero que ve quien entra a Love uu sin sesión. Cuenta qué se puede
  * hacer, en qué se diferencia de otras apps y cuánto cuesta, e invita a registrarse.
- * Todo es estático; los botones llevan a /registro.
+ * Todo es estático; los botones llevan a /registro, salvo «Iniciar sesión», que va directo a
+ * Google (EntrarConGoogle).
  */
 
 const styles = `${PET_CSS}
@@ -190,8 +192,7 @@ export function Landing() {
             >
               <Logo />
               <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                <Link
-                  href="/registro?entrar=1"
+                <EntrarConGoogle
                   style={{
                     fontWeight: 800,
                     fontSize: "13px",
@@ -204,7 +205,7 @@ export function Landing() {
                   }}
                 >
                   Iniciar sesión
-                </Link>
+                </EntrarConGoogle>
                 <Link
                   href="/registro"
                   style={{
@@ -492,8 +493,7 @@ export function Landing() {
               >
                 {CTA}
               </Link>
-              <Link
-                href="/registro?entrar=1"
+              <EntrarConGoogle
                 style={{
                   color: "#FFFFFF",
                   fontWeight: 800,
@@ -504,7 +504,7 @@ export function Landing() {
                 }}
               >
                 Ya tengo cuenta · Iniciar sesión
-              </Link>
+              </EntrarConGoogle>
               <div style={{ fontSize: "12px", color: "#F7D5DC" }}>
                 <Link href="/terminos" style={{ color: "#F7D5DC" }}>
                   Términos

@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { getFlowState } from "@/lib/couple";
 import { fakeAuthEnabled, googleAuthEnabled } from "@/lib/flags";
 import { safePath } from "@/lib/session";
+import { isDisabledUser } from "@/lib/account-status";
 import { AnnounceSignOut } from "@/components/SessionWatch";
 import type { Metadata } from "next";
 
@@ -18,13 +19,18 @@ a{color:#A03A69}a:hover{color:#3B2220}
 `;
 
 export default async function Page({ searchParams }: PageProps<"/registro">) {
-  const { callbackUrl: raw, salio, entrar, error } = await searchParams;
+  const { callbackUrl: raw, salio, entrar, error, cuenta } = await searchParams;
   // Con Google, entrar y crear la cuenta es el mismo botón: si ya existe, entra a su espacio.
   const signIn = entrar === "1";
   const callbackUrl = safePath(typeof raw === "string" ? raw : null);
   const session = await auth();
   if (session?.user?.id && (await getFlowState(await getDb(), session.user.id)))
     redirect(callbackUrl ?? "/continuar");
+  // Desactivada por el equipo: al intentar entrar, o si tenía la sesión abierta.
+  const disabled =
+    cuenta === "desactivada" ||
+    (!!session?.user?.id && (await isDisabledUser(await getDb(), session.user.id)));
+  const support = process.env.SUPPORT_EMAIL;
 
   return (
     <>
@@ -117,13 +123,15 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
             color: "#7A5A55",
           }}
         >
-          {error === "AccessDenied"
-            ? "No pudimos entrar con esa cuenta de Google. Usa una cuenta con el correo verificado."
-            : error
-              ? "No se pudo completar el inicio de sesión. Inténtalo de nuevo: ya lo dejamos listo."
-              : signIn
-                ? "Qué bueno verte de nuevo. Entra con la misma cuenta de Google con la que te registraste."
-                : "Una pregunta al día, zumbidos que se sienten y sus recuerdos, solo para ustedes."}
+          {disabled
+            ? `Tu cuenta está desactivada.${support ? ` Si crees que es un error, escríbenos a ${support}.` : ""}`
+            : error === "AccessDenied"
+              ? "No pudimos entrar con esa cuenta de Google. Usa una cuenta con el correo verificado."
+              : error
+                ? "No se pudo completar el inicio de sesión. Inténtalo de nuevo: ya lo dejamos listo."
+                : signIn
+                  ? "Qué bueno verte de nuevo. Entra con la misma cuenta de Google con la que te registraste."
+                  : "Una pregunta al día, zumbidos que se sienten y sus recuerdos, solo para ustedes."}
         </p>
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
           {fakeAuthEnabled && (

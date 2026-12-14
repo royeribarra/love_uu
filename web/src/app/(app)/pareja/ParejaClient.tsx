@@ -188,7 +188,11 @@ export default function ParejaClient({
         })}
       </div>
       <div style={{ fontSize: "12px", color: "#7A5A55", textAlign: "center" }}>
-        {partner} eligió mostrarte esto. Tú decides lo tuyo en Yo › Conóceme.
+        {partner} eligió mostrarte esto. Tú decides lo tuyo en{" "}
+        <Link href="/animo#conoceme" style={{ color: "#A03A69", fontWeight: 800 }}>
+          Yo › Conóceme
+        </Link>
+        .
       </div>
     </div>
   );

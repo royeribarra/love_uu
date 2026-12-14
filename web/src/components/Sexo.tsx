@@ -8,7 +8,7 @@ import { useState, type ReactNode } from "react";
  */
 export type Sexo = "mujer" | "hombre" | "nd";
 
-const OPTIONS: [Sexo, string][] = [
+export const SEXO_OPTIONS: [Sexo, string][] = [
   ["mujer", "Mujer"],
   ["hombre", "Hombre"],
   ["nd", "Prefiero no decirlo"],
@@ -22,7 +22,7 @@ export function SexoField({ initial }: { initial: Sexo | null }) {
         Eres
       </span>
       <div role="radiogroup" aria-labelledby="sexo-label" style={{ display: "flex", gap: "6px" }}>
-        {OPTIONS.map(([k, label]) => {
+        {SEXO_OPTIONS.map(([k, label]) => {
           const on = sexo === k;
           return (
             <button

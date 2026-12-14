@@ -75,6 +75,8 @@ export const users = pgTable(
     termsVersion: text("terms_version"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    /** Desactivada por el equipo (/admin/usuarios): no puede entrar. Se puede reactivar. */
+    disabledAt: timestamp("disabled_at", { withTimezone: true }),
   },
   (t) => [check("users_login_method", sql`${t.phone} is not null or ${t.googleId} is not null`)],
 );

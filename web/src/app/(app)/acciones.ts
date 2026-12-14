@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
+import { users } from "@/db/schema";
 import { sendMessage, sendPhotoMessage, type ChatItem } from "@/lib/chat";
 import { todayLima, weekStart } from "@/lib/dates";
 import {
@@ -473,5 +475,17 @@ export async function markAvisosReadAction(ids: string[]): Promise<boolean> {
   if (!parsed.success) return false;
   const state = await requireAccount();
   await markAvisosRead(await getDb(), state.user.id, parsed.data);
+  return true;
+}
+
+/* ───────────── Sexo (Ajustes): decide si se muestra el registro de ciclo ───────────── */
+
+export async function setSexAction(sex: string): Promise<boolean> {
+  const parsed = z.enum(["mujer", "hombre", "nd"]).safeParse(sex);
+  if (!parsed.success) return false;
+  const state = await requireAccount();
+  await (await getDb()).update(users).set({ sex: parsed.data }).where(eq(users.id, state.user.id));
+  revalidatePath("/ajustes");
+  revalidatePath("/animo");
   return true;
 }

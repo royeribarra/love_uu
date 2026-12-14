@@ -107,7 +107,7 @@ export type FlowState = {
 
 export async function getFlowState(db: Db, userId: string): Promise<FlowState | null> {
   const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
-  if (!user || user.deletedAt) return null;
+  if (!user || user.deletedAt || user.disabledAt) return null; // borrada o desactivada
 
   const [mine] = await db
     .select({ couple: couples, rulesAcceptedAt: coupleMembers.rulesAcceptedAt })

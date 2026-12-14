@@ -97,8 +97,10 @@ export const usesBlob = () =>
 let cached: Storage | undefined;
 export function getStorage(): Storage {
   if (cached) return cached;
-  if (process.env.S3_BUCKET) {
-    cached = s3Storage(process.env.S3_BUCKET, process.env.S3_REGION ?? "us-east-1");
+  // En Amplify, la integración de S3 define BUCKET_NAME y BUCKET_REGION y da los permisos.
+  const bucket = process.env.S3_BUCKET || process.env.BUCKET_NAME;
+  if (bucket) {
+    cached = s3Storage(bucket, process.env.S3_REGION || process.env.BUCKET_REGION || "us-east-1");
   } else if (usesBlob()) cached = vercelBlobStorage();
   else if (process.env.NODE_ENV !== "production") {
     cached = localStorage(path.join(process.cwd(), ".data", "uploads"));
