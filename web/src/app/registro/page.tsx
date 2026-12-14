@@ -18,7 +18,7 @@ a{color:#A03A69}a:hover{color:#3B2220}
 `;
 
 export default async function Page({ searchParams }: PageProps<"/registro">) {
-  const { callbackUrl: raw, salio, entrar } = await searchParams;
+  const { callbackUrl: raw, salio, entrar, error } = await searchParams;
   // Con Google, entrar y crear la cuenta es el mismo botón: si ya existe, entra a su espacio.
   const signIn = entrar === "1";
   const callbackUrl = safePath(typeof raw === "string" ? raw : null);
@@ -117,9 +117,13 @@ export default async function Page({ searchParams }: PageProps<"/registro">) {
             color: "#7A5A55",
           }}
         >
-          {signIn
-            ? "Qué bueno verte de nuevo. Entra con la misma cuenta de Google con la que te registraste."
-            : "Una pregunta al día, zumbidos que se sienten y sus recuerdos, solo para ustedes."}
+          {error === "AccessDenied"
+            ? "No pudimos entrar con esa cuenta de Google. Usa una cuenta con el correo verificado."
+            : error
+              ? "No se pudo completar el inicio de sesión. Inténtalo de nuevo: ya lo dejamos listo."
+              : signIn
+                ? "Qué bueno verte de nuevo. Entra con la misma cuenta de Google con la que te registraste."
+                : "Una pregunta al día, zumbidos que se sienten y sus recuerdos, solo para ustedes."}
         </p>
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
           {fakeAuthEnabled && (

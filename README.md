@@ -110,6 +110,7 @@ Estado: desplegado en `https://www.love-uu.me` (también `https://love-uu.amplif
 - *`ERR_INVALID_URL` con la cadena de Neon:* el valor se pegó con comillas. En Amplify los valores van sin comillas.
 - *`/api/auth/error?error=Configuration`:* falta una variable de Auth.js en el entorno correcto (`production`), o no se volvió a desplegar tras agregarla.
 - *Google devuelve al dominio `amplify.app`:* `AUTH_URL` apunta al dominio viejo.
+- *`[auth][error] InvalidCheck: pkceCodeVerifier value could not be parsed`:* el login empezó con un `AUTH_SECRET` y terminó con otro (se cambió y hubo un redeploy a mitad del login). Ya no se ve "Server error": `/api/entrar/error` limpia las cookies temporales y vuelve a `/registro` con "Inténtalo de nuevo". Para cambiar el secreto sin cortar sesiones, usa `AUTH_SECRET_1` (ver `web/.env.example`).
 - *`/animo` o `/ajustes` dan error:* revisa `CYCLE_ENCRYPTION_KEY` (32 bytes en base64, de `openssl rand -base64 32`).
 
 **Neon desde la CLI:** `neon init` y `neon deploy` escriben las cadenas en `web/.env.local`, que es la de desarrollo. Muévelas a `web/.env.neon` (ignorado por git) y migra con la cadena sin pooler: `DATABASE_URL="$DATABASE_URL_UNPOOLED" npm run db:migrate`.
